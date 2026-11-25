@@ -18,7 +18,7 @@ import filterSelection from './utils/selection/filter-selection';
 import excludeSelection from './utils/selection/exclude-selection';
 import traverseSelection from './utils/selection/traverse-selection';
 import countSelectedElements from './utils/count/count';
-import { swapSelectedElements } from './utils/swap/swap-position';
+import { reorderSelectedElements, swapSelectedElements } from './utils/swap/swap-position';
 import { fitToParent } from './utils/fit/fit';
 import setFill from './utils/color/replace-fill';
 import setAutolayoutBehavior from './utils/autolayout/set-autolayout-behavior';
@@ -1189,6 +1189,14 @@ const rawPropList: Record<string, PropItem> = {
         message: 'Convert current line height to px',
         action: ({ param, value, nodes }) => setTextSpacing({ param, value, nodes }),
       },
+      lha: {
+        name: 'Line Height to Auto',
+        shortcut: 'lha',
+        description: 'Reset line height to Auto using lha.',
+        hasValue: false,
+        message: 'Reset line height to Auto',
+        action: ({ param, value, nodes }) => setTextSpacing({ param, value, nodes }),
+      },
     },
   },
 
@@ -1259,6 +1267,20 @@ const rawPropList: Record<string, PropItem> = {
                 action: ({ param, nodes }) => swapSelectedElements({ param, nodes }),
               },
             },
+          },
+          reverse: {
+            name: 'Reverse positions',
+            shortcut: 'reverse',
+            hasValue: false,
+            message: 'Reverse positions',
+            action: ({ nodes }) => reorderSelectedElements('reverse', nodes),
+          },
+          rotate: {
+            name: 'Rotate positions',
+            shortcut: 'rotate',
+            hasValue: false,
+            message: 'Rotate positions',
+            action: ({ nodes }) => reorderSelectedElements('rotate', nodes),
           },
         },
       },

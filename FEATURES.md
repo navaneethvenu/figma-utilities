@@ -1,11 +1,21 @@
-# V23 candidate scope, unreleased
+# Version 24 candidate scope, unreleased
 
-Based on published V22 e99d5bd336ac68ce9837e983253aae2a697714aa, with engine/suggestion fixes only. No new command actions, smart auto-layout, richer paint operations, text editing/style commands, each loops or node creation.
+This candidate is based on published main `96ea3df4cee3a5709f284e3482c243b0e16d46af`. Native Figma smoke testing is pending; current verification is mocked or source-based unless stated otherwise.
 
-The existing actionless sel catalog container is excluded from executable discovery. V22 and this candidate have the same 126 executable actions. All action bodies and action implementation files remain unchanged from V22.
+## Included
 
-Shared tokenization/validation, exact case-sensitive ranking, name discovery separate from values, next-command completion, checked examples and plain-range parsing are the intended changes. New suggestion metadata contains no new actions.
+- Existing `swap`, `swapx`, and `swapy` commands use the reviewed contextual behavior for free-positioned geometry, auto-layout order slots, cross-container moves, restriction preflight, and rollback. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts`, `scripts/contextual-swap-harness.ts`, and validated component commit `7059951`.
+- Existing `reverse` and `rotate` commands are included with visual reading-order semantics for free-positioned layers and deterministic sibling-slot semantics for auto-layout. Typed shortcuts and display names are distinct and unambiguous: `reverse`/“Reverse positions” and `rotate`/“Rotate positions”. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts` and the contextual-swap harness.
+- Existing `lhp` and `lhpx` handle AUTO, mixed-font, mixed-size, and mixed-line-height text ranges by measuring or converting each styled range. `lha` resets line height to Auto. Evidence: `src/plugin/set-properties/utils/text/set-text-spacing.ts`, `scripts/verify-lineheight-smoke.cjs`, and reviewed lineage `29a6abf`, `ccd38d0`, `d5e5f53`, `7f7b989`, `395949f`.
+- The recovered Nov 7 approval authorizes the mixed-font/range rebuild and `lha` naming. Record IDs: `wamid.HBgMOTE5ODk1MjYxMzEyFQIAEhggQUNBMTM2MEM0RjBEODFGREZGQzVEMjdDMTFDMkNEQjkA` and `wamid.HBgMOTE5ODk1MjYxMzEyFQIAEhggQUNCMzUyQkYwNzEzNkZBNUEyNDQyODYyRUI2QjVFNDEA`. Full scope details are in `review-work/version24-swap-lineheight-scope.md`.
 
-Verification is source and mocked-engine/action coverage unless explicitly recorded otherwise. No live Figma check or publication is claimed.
+## Catalog and exclusions
 
-Verification on 2026-11-24: all 52 original grammar checks passed; 30,511 generated engine cases / 77,979 labels passed; all 504 examples parse. Mocked range/progression/rotation actions pass. Application typecheck with skipLibCheck and production build pass. scripts/verify-v23-scope.cjs proves the exact 126-action V22 set, identical catalog action bodies, unchanged utils/controller/executor. Strict typecheck has the known baseline dependency declaration conflicts. Live Figma check deferred because the Mac was actively in use.
+- Published baseline: 126 executable commands. Candidate catalog: 129. The only catalog addition is the authorized `lha`; `swap`, `swapx`, `swapy`, `reverse`, `rotate`, `lhp`, and `lhpx` retain existing syntax.
+- Excluded: `inv`/image inversion, prepend/append, arrange, align, distribute/order, supported-property group fixes, whole dev engine/suggestion work, and other new syntax. No separate reviewed source-plus-approval evidence settled those items for this candidate.
+- The actionless `sel` container remains excluded from executable discovery.
+
+## Verification boundary
+
+- Production build and application typecheck use the candidate source. Focused line-height and contextual-swap harnesses are mocked; they do not establish native Figma behavior.
+- No release publication, main movement, or release-ledger update is recorded here.
