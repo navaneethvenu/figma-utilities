@@ -67,7 +67,6 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
       continue;
     }
     const fullOriginal = target.node.characters;
-    const original = fullOriginal.slice(target.start, target.end);
     const styledSegments = typeof (target.node as any).getStyledTextSegments === 'function'
       ? (target.node as any).getStyledTextSegments(['fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'letterSpacing', 'lineHeight'])
       : [];
@@ -82,11 +81,11 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
     } catch (error) {
       try {
         const currentLength = target.node.characters.length;
-        target.node.deleteCharacters(target.start, currentLength);
+        target.node.deleteCharacters(0, currentLength);
         if (fullOriginal) target.node.insertCharacters(0, fullOriginal, 'BEFORE');
         for (const segment of styledSegments ?? []) {
-          const start = Math.max(target.start, segment.start);
-          const end = Math.min(target.start + original.length, segment.end);
+          const start = segment.start;
+          const end = segment.end;
           if (end <= start) continue;
           const node = target.node as any;
           if (segment.fontName && typeof node.setRangeFontName === 'function') node.setRangeFontName(start, end, segment.fontName);
