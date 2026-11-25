@@ -1016,8 +1016,24 @@ function nameSearch(query: string, commands: Record<string, PropItem>): Suggesti
   });
 }
 
+const TEXT_DISCOVERY: readonly { aliases: readonly string[]; data: string; name: string }[] = [
+  { aliases: ['t', 'text', 'content'], data: 't:"text"', name: 't:"text" - Set text content' },
+  { aliases: ['append', 'text', 'content'], data: 'append:"text"', name: 'append:"text" - Append text' },
+  { aliases: ['prepend', 'text', 'content'], data: 'prepend:"text"', name: 'prepend:"text" - Prepend text' },
+  { aliases: ['replace', 'find', 'first', 'text', 'content'], data: 'replace:"find"=>"replace"', name: 'replace:"find"=>"replace" - Replace first match' },
+  { aliases: ['replaceall', 'replace', 'find', 'all', 'text', 'content'], data: 'replaceall:"find"=>"replace"', name: 'replaceall:"find"=>"replace" - Replace all matches' },
+];
+
+function textCommandSuggestions(query: string): Suggestion[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized || normalized.includes(' ') || normalized.includes(':')) return [];
+  return TEXT_DISCOVERY.filter((entry) => entry.aliases.includes(normalized)).map(({ data, name }) => ({ data, name }));
+}
+
 export default function getSuggestions({ query }: getSuggestionsProps): Suggestion[] {
   if (!query) return [];
+  const textSuggestions = textCommandSuggestions(query);
+  if (textSuggestions.length > 0) return textSuggestions;
   const commands = commandCatalog;
   let tokens: string[];
   try {

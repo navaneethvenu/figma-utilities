@@ -10,6 +10,8 @@ for(const input of ['wh120,80','sc:w200','sc:*w2','++h40/2','++h10..20-5..15','w
 for(const input of ['s120,80','scw200','sch120','+++h40','ah','af','afi','st2','sti','fitx','+fillw','saF00','siF00','sd'])test('reject '+input,()=>assert.throws(()=>parse({property:input})));
 for(const input of ['fitw','fith','fillw','fillh','hugw','hugh','w50%','wh80%,50%'])test('suggest '+input,()=>assert(suggest({query:input}).some(x=>x.data===input&&!x.name.includes('Error:'))));
 test('axis chain suggestion',()=>assert(suggest({query:'fillw hugh'}).some(x=>x.data==='fillw hugh')));
+for(const [query,data] of [['t','t:"text"'],['append','append:"text"'],['prepend','prepend:"text"'],['replace','replace:"find"=>"replace"'],['replaceall','replaceall:"find"=>"replace"'],['content','t:"text"'],['find','replace:"find"=>"replace"'],['all','replaceall:"find"=>"replace"']])test('text suggestion '+query,()=>assert(suggest({query}).some(x=>x.data===data&&!x.name.includes('Error:'))));
+test('operator and origin chain parse',()=>{const parsed=parse({command:'c:++w40/2'});assert.deepEqual(parsed.map(x=>[x.param,x.value,x.originModifier,x.modified]),[['c:','',true,undefined],['++w40/2','',undefined,true]]);});
 test('no new paint commands',()=>{for(const x of ['s','sa','si','sd','fa','fi','fd'])assert(!catalog[x]?.action,x)});
 const stroke=require('../src/plugin/set-properties/utils/stroke/set-stroke-width.ts').default;
 const align=require('../src/plugin/set-properties/utils/stroke/set-stroke-align.ts').default;
