@@ -23,7 +23,10 @@ function expandReplacement(template: string, match: RegExpExecArray, whole: stri
       return match.groups ? (match.groups[name] ?? '') : token;
     }
     const digits = token.slice(1);
-    if (digits[0] === '0') return digits.length === 2 && match.length > 1 ? (match[1] ?? '') : token;
+    if (digits[0] === '0') {
+      const zeroPrefixedIndex = Number(digits.slice(1));
+      return zeroPrefixedIndex > 0 && zeroPrefixedIndex < match.length ? (match[zeroPrefixedIndex] ?? '') : token;
+    }
     const index = Number(digits);
     if (index < match.length) return match[index] ?? '';
     if (digits.length === 2 && Number(digits[0]) < match.length) return `${match[Number(digits[0])] ?? ''}${digits[1]}`;
@@ -44,7 +47,7 @@ function mutation(from: string, to: string, all: boolean) {
     const regex = new RegExp(literal[1], flags);
     const fn: any = (value: string) => value.replace(regex, replacement);
     const collector = new RegExp(literal[1], flags.includes('g') ? flags : `${flags}g`);
-    fn.editList = (value: string) => { collector.lastIndex = 0; const edits = []; let match: RegExpExecArray | null; while ((match = collector.exec(value))) { edits.push({ start: match.index, end: match.index + match[0].length, value: expandReplacement(replacement, match, value) }); if (!all) break; if (match[0] === '') { const codePoint = value.codePointAt(collector.lastIndex); collector.lastIndex += codePoint && codePoint > 0xffff ? 2 : 1; } } return edits; };
+    fn.editList = (value: string) => { collector.lastIndex = 0; const edits = []; let match: RegExpExecArray | null; while ((match = collector.exec(value))) { edits.push({ start: match.index, end: match.index + match[0].length, value: expandReplacement(replacement, match, value) }); if (!all) break; if (match[0] === '') { const codePoint = value.codePointAt(collector.lastIndex); collector.lastIndex += flags.includes('u') && codePoint && codePoint > 0xffff ? 2 : 1; } } return edits; };
     return fn;
   }
   const fn: any = all ? (value: string) => value.split(source).join(replacement) : (value: string) => { const i = value.indexOf(source); return i < 0 ? value : `${value.slice(0, i)}${replacement}${value.slice(i + source.length)}`; };
@@ -63,6 +66,11 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot update text on ${target.node.name}: required fonts are not loaded/available (${error instanceof Error ? error.message : String(error)})` });
       continue;
     }
+    const fullOriginal = target.node.characters;
+    const original = fullOriginal.slice(target.start, target.end);
+    const styledSegments = typeof (target.node as any).getStyledTextSegments === 'function'
+      ? (target.node as any).getStyledTextSegments(['fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'letterSpacing', 'lineHeight'])
+      : [];
     try {
       const current = target.node.characters;
       const replacement = label === 'append' || label === 'prepend' ? change('') : change(current.slice(target.start, target.end));
@@ -72,6 +80,26 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
       else { const edits = (change as any).editList ? (change as any).editList(current.slice(target.start, target.end)) : [{ start: 0, end: target.end - target.start, value: replacement }]; for (const edit of edits.reverse()) { target.node.deleteCharacters(target.start + edit.start, target.start + edit.end); if (edit.value) target.node.insertCharacters(target.start + edit.start, edit.value, 'BEFORE'); } }
       succeeded++;
     } catch (error) {
+      try {
+        const currentLength = target.node.characters.length;
+        target.node.deleteCharacters(target.start, currentLength);
+        if (fullOriginal) target.node.insertCharacters(0, fullOriginal, 'BEFORE');
+        for (const segment of styledSegments ?? []) {
+          const start = Math.max(target.start, segment.start);
+          const end = Math.min(target.start + original.length, segment.end);
+          if (end <= start) continue;
+          const node = target.node as any;
+          if (segment.fontName && typeof node.setRangeFontName === 'function') node.setRangeFontName(start, end, segment.fontName);
+          if (segment.fontSize !== undefined && typeof node.setRangeFontSize === 'function') node.setRangeFontSize(start, end, segment.fontSize);
+          if (segment.fills && typeof node.setRangeFills === 'function') node.setRangeFills(start, end, segment.fills);
+          if (segment.textCase && typeof node.setRangeTextCase === 'function') node.setRangeTextCase(start, end, segment.textCase);
+          if (segment.textDecoration && typeof node.setRangeTextDecoration === 'function') node.setRangeTextDecoration(start, end, segment.textDecoration);
+          if (segment.letterSpacing && typeof node.setRangeLetterSpacing === 'function') node.setRangeLetterSpacing(start, end, segment.letterSpacing);
+          if (segment.lineHeight && typeof node.setRangeLineHeight === 'function') node.setRangeLineHeight(start, end, segment.lineHeight);
+        }
+      } catch (rollbackError) {
+        notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Could not restore text on ${target.node.name}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}` });
+      }
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot update text on ${target.node.name}: ${error instanceof Error ? error.message : String(error)}` });
     }
   }
