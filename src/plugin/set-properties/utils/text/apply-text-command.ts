@@ -1,0 +1,89 @@
+import { notifyWarning } from '../../../utils/error';
+import { ErrorType } from '../../../utils/errorType';
+
+type TextTarget = { node: TextNode; start: number; end: number };
+const Q = '"((?:\\\\.|[^"\\\\])*)"';
+const SET = new RegExp(`^t:?${Q}$`);
+const APPEND = new RegExp(`^(?:append|\\+t):?${Q}$`);
+const PREPEND = new RegExp(`^(?:prepend|pre:\\+t):?${Q}$`);
+const POST = new RegExp(`^(?:post:\\+t):?${Q}$`);
+const FIRST = new RegExp(`^(?:replace|t):?${Q}=>${Q}$`);
+const ALL = new RegExp(`^(?:replaceall|all:t):?${Q}=>${Q}$`);
+
+function decode(value: string) { return value.replace(/\\(.)/g, '$1'); }
+function expandReplacement(template: string, match: RegExpExecArray, whole: string): string {
+  const offset = match.index ?? 0;
+  return template.replace(/\$\$|\$&|\$`|\$'|\$\d{1,2}|\$<[^>]+>/g, (token) => {
+    if (token === '$$') return '$';
+    if (token === '$&') return match[0];
+    if (token === '$`') return whole.slice(0, offset);
+    if (token === "$'") return whole.slice(offset + match[0].length);
+    if (token.startsWith('$<')) {
+      const name = token.slice(2, -1);
+      return match.groups ? (match.groups[name] ?? '') : token;
+    }
+    const digits = token.slice(1);
+    if (digits[0] === '0') return digits.length === 2 && match.length > 1 ? (match[1] ?? '') : token;
+    const index = Number(digits);
+    if (index < match.length) return match[index] ?? '';
+    if (digits.length === 2 && Number(digits[0]) < match.length) return `${match[Number(digits[0])] ?? ''}${digits[1]}`;
+    return token;
+  });
+}
+function targets(nodes: readonly SceneNode[]): TextTarget[] {
+  const range = figma.currentPage.selectedTextRange;
+  if (range) return [{ node: range.node, start: range.start, end: range.end }];
+  return nodes.filter((node): node is TextNode => node.type === 'TEXT').map((node) => ({ node, start: 0, end: node.characters.length }));
+}
+function mutation(from: string, to: string, all: boolean) {
+  const source = decode(from), replacement = decode(to);
+  if (!source) throw new Error(`${ErrorType.INVALID_VAL}: replace "from" cannot be empty`);
+  const literal = source.match(/^\/([\s\S]*)\/([dgimsuy]*)$/);
+  if (literal) {
+    let flags = literal[2] || ''; flags = all ? (flags.includes('g') ? flags : `${flags}g`) : flags.replace('g', '');
+    const regex = new RegExp(literal[1], flags);
+    const fn: any = (value: string) => value.replace(regex, replacement);
+    const collector = new RegExp(literal[1], flags.includes('g') ? flags : `${flags}g`);
+    fn.editList = (value: string) => { collector.lastIndex = 0; const edits = []; let match: RegExpExecArray | null; while ((match = collector.exec(value))) { edits.push({ start: match.index, end: match.index + match[0].length, value: expandReplacement(replacement, match, value) }); if (!all) break; if (match[0] === '') { const codePoint = value.codePointAt(collector.lastIndex); collector.lastIndex += codePoint && codePoint > 0xffff ? 2 : 1; } } return edits; };
+    return fn;
+  }
+  const fn: any = all ? (value: string) => value.split(source).join(replacement) : (value: string) => { const i = value.indexOf(source); return i < 0 ? value : `${value.slice(0, i)}${replacement}${value.slice(i + source.length)}`; };
+  fn.editList = (value: string) => { const ranges = []; let fromIndex = 0; while (fromIndex <= value.length) { const index = value.indexOf(source, fromIndex); if (index < 0) break; ranges.push({ start: index, end: index + source.length, value: replacement }); if (!all) break; fromIndex = index + source.length; } return ranges; };
+  return fn;
+}
+async function apply(nodes: readonly SceneNode[], change: (value: string) => string, label: string) {
+  const list = targets(nodes);
+  if (!list.length) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: ${label} is only applicable on text nodes`);
+  let succeeded = 0;
+  for (const target of list) {
+    try {
+      const fonts = target.node.characters.length ? target.node.getRangeAllFontNames(0, target.node.characters.length) : target.node.fontName === figma.mixed ? [] : [target.node.fontName];
+      for (const font of fonts) await figma.loadFontAsync(font);
+    } catch (error) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot update text on ${target.node.name}: required fonts are not loaded/available (${error instanceof Error ? error.message : String(error)})` });
+      continue;
+    }
+    try {
+      const current = target.node.characters;
+      const replacement = label === 'append' || label === 'prepend' ? change('') : change(current.slice(target.start, target.end));
+      if (label === 'append') { if (replacement) target.node.insertCharacters(target.end, replacement, 'AFTER'); }
+      else if (label === 'prepend') { if (replacement) target.node.insertCharacters(target.start, replacement, 'BEFORE'); }
+      else if (label === 'text') { target.node.deleteCharacters(target.start, target.end); if (replacement) target.node.insertCharacters(target.start, replacement, 'BEFORE'); }
+      else { const edits = (change as any).editList ? (change as any).editList(current.slice(target.start, target.end)) : [{ start: 0, end: target.end - target.start, value: replacement }]; for (const edit of edits.reverse()) { target.node.deleteCharacters(target.start + edit.start, target.start + edit.end); if (edit.value) target.node.insertCharacters(target.start + edit.start, edit.value, 'BEFORE'); } }
+      succeeded++;
+    } catch (error) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot update text on ${target.node.name}: ${error instanceof Error ? error.message : String(error)}` });
+    }
+  }
+  if (succeeded === 0) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: ${label} failed for all selected text nodes`);
+}
+export default async function applyTextCommand(token: string, nodes: readonly SceneNode[]) {
+  let match: RegExpMatchArray | null;
+  if ((match = token.match(PREPEND))) { const value = decode(match[1]); if (!value) return; return apply(nodes, (current) => `${value}${current}`, 'prepend'); }
+  if ((match = token.match(APPEND)) || (match = token.match(POST))) { const value = decode(match[1]); if (!value) return; return apply(nodes, (current) => `${current}${value}`, 'append'); }
+  if ((match = token.match(ALL))) return apply(nodes, mutation(match[1], match[2], true), 'replaceall');
+  if ((match = token.match(FIRST))) return apply(nodes, mutation(match[1], match[2], false), 'replace');
+  const setMatch = token.match(SET);
+  if (setMatch) return apply(nodes, () => decode(setMatch[1]), 'text');
+  throw new Error(`${ErrorType.INVALID_CMD}: ${token}`);
+}
