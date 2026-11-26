@@ -23,8 +23,10 @@ const TEXT_QUOTED = '"((?:\\\\.|[^"\\\\])*)"';
 
 function parseTextCommandToken(token: string): ParsedParameter | null {
   const forms = [
-    new RegExp(`^t:?${TEXT_QUOTED}(?:=>${TEXT_QUOTED})?$`),
-    new RegExp(`^(?:replace|replaceall|append|prepend):?${TEXT_QUOTED}(?:=>${TEXT_QUOTED})?$`),
+    new RegExp(`^t:?${TEXT_QUOTED}$`),
+    new RegExp(`^t:?${TEXT_QUOTED}=>${TEXT_QUOTED}$`),
+    new RegExp(`^(?:replace|replaceall):?${TEXT_QUOTED}=>${TEXT_QUOTED}$`),
+    new RegExp(`^(?:append|prepend):?${TEXT_QUOTED}$`),
     new RegExp(`^(?:\\+t|pre:\\+t|post:\\+t):?${TEXT_QUOTED}$`),
     new RegExp(`^all:t:?${TEXT_QUOTED}=>${TEXT_QUOTED}$`),
   ];

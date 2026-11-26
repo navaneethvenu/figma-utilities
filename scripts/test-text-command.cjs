@@ -14,6 +14,7 @@ async function run() {
   let n = text('Hello'); await apply('append:"!"', [n]); assert.equal(n.characters, 'Hello!');
   n = text('Hello'); await apply('prepend:">"', [n]); assert.equal(n.characters, '>Hello');
   n = text('one two one'); await apply('replace:"one"=>"X"', [n]); assert.equal(n.characters, 'X two one'); await apply('replaceall:"one"=>"Y"', [n]); assert.equal(n.characters, 'X two Y');
+  n = text('old and old'); await apply('t:"old"=>"new"', [n]); assert.equal(n.characters, 'new and old');
   n = text('a1 b22'); await apply('replace:"/([a-z])(\\\\d+)/"=>"<$1:$2>"', [n]); assert.equal(n.characters, '<a:1> b22'); await apply('replaceall:"/\\\\d+/"=>"N"', [n]); assert.equal(n.characters, '<a:N> bN');
   n = text('cat dog'); await apply('replaceall:"/\\\\w+(?= dog)/"=>"X"', [n]); assert.equal(n.characters, 'X dog');
   const firstRegex = text('a1'), secondRegex = text('b2'); await apply('replace:"/([a-z])(\\\\d)/"=>"$1-$10"', [firstRegex, secondRegex]); assert.equal(firstRegex.characters, 'a-a0'); assert.equal(secondRegex.characters, 'b-b0');

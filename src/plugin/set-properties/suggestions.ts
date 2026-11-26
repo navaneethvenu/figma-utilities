@@ -687,6 +687,12 @@ function getCommandSuggestions({ query }: getSuggestionsProps) {
       continue;
     }
 
+    try {
+      if (parseParameters({ suggestion: token }).some((parameter) => parameter.textCommand)) continue;
+    } catch {
+      // Continue through the normal command error path for malformed text.
+    }
+
     const parsed = splitToken(token, flattenedCommands);
     if (!parsed) {
       return buildErrorSuggestion(query, `Invalid command token "${token}"`);
@@ -1025,15 +1031,62 @@ const TEXT_DISCOVERY: readonly { aliases: readonly string[]; data: string; name:
 ];
 
 function textCommandSuggestions(query: string): Suggestion[] {
+  const quoted = query.trim().match(/^(text|content|find):(\"(?:\\\\.|[^\"\\\\])*\")$/i);
+  if (quoted) {
+    const value = quoted[2];
+    if (quoted[1].toLowerCase() === 'find') return [{ data: `replace:${value}=>\"replacement\"`, name: `replace:${value}=>\"replacement\" - Replace first match` }];
+    return [{ data: `t:${value}`, name: `t:${value} - Set text` }];
+  }
   const normalized = query.trim().toLowerCase();
   if (!normalized || normalized.includes(' ') || normalized.includes(':')) return [];
   return TEXT_DISCOVERY.filter((entry) => entry.aliases.includes(normalized)).map(({ data, name }) => ({ data, name }));
+}
+
+function textQuerySuggestion(query: string): Suggestion[] | null {
+  const trimmed = query.trim();
+  let tokens: string[];
+  try {
+    tokens = tokenizeParameterInput(trimmed, true).flatMap(splitOriginPrefixedToken);
+  } catch {
+    return null;
+  }
+  const textToken = tokens.find((token) => /^(?:t|replace|replaceall|append|prepend|\+t|pre:\+t|post:\+t|all:t)(?::|\")/i.test(token));
+  if (!textToken) return null;
+  try {
+    const parsed = parseParameters({ suggestion: trimmed });
+    if (parsed.some((parameter) => parameter.textCommand) && parsed.every((parameter) => parameter.raw || parameter.param)) {
+      const action = textActionLabel(textToken);
+      return [{ data: trimmed, name: `${trimmed} - ${action}` }];
+    }
+  } catch {
+    // A complete text token followed by another incomplete token should use
+    // the existing pending-value/error path for that later token.
+    if (tokens.length > 1) {
+      const lastToken = tokens[tokens.length - 1];
+      const parsedLast = splitToken(lastToken, commandCatalog);
+      const lastCommand = parsedLast ? commandCatalog[parsedLast.param] : undefined;
+      if (lastCommand?.hasValue && parsedLast?.value === '') return null;
+      return [{ data: trimmed, name: `${trimmed} - Error: invalid command after text command` }];
+    }
+    // Fall through to a non-executable, text-specific error suggestion.
+  }
+  return [{ data: trimmed, name: `${trimmed} - Error: complete a quoted text command` }];
+}
+
+function textActionLabel(token: string): string {
+  if (/^(?:replaceall|all:t)/i.test(token)) return 'Replace all matches';
+  if (/^replace/i.test(token) || /^t.*=>/.test(token)) return 'Replace first match';
+  if (/^(?:append|post:\+t|\+t)/i.test(token)) return 'Append text';
+  if (/^(?:prepend|pre:\+t)/i.test(token)) return 'Prepend text';
+  return 'Set text';
 }
 
 export default function getSuggestions({ query }: getSuggestionsProps): Suggestion[] {
   if (!query) return [];
   const textSuggestions = textCommandSuggestions(query);
   if (textSuggestions.length > 0) return textSuggestions;
+  const textQuery = textQuerySuggestion(query);
+  if (textQuery) return textQuery;
   const commands = commandCatalog;
   let tokens: string[];
   try {

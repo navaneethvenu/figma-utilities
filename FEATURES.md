@@ -23,5 +23,5 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 ## Verification boundary
 
-- Production build and application typecheck use the candidate source. Focused line-height and contextual-swap harnesses are mocked; prior native evidence does not establish the expanded arrange, text, or general-fill behavior.
+- Production build and application typecheck use the candidate source. Nov 26 native smoke passed only narrow alignment (`al`), plain text replacement, and solid-fill inversion paths. It does not establish styled text transaction rollback, gradient inversion, image inversion, or the broader expanded behavior; focused harnesses remain source/mock evidence for those paths.
 - No release publication, main movement, or release-ledger update is recorded here.
