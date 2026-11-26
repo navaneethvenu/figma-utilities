@@ -2,6 +2,7 @@ import parseParameters from './parse-params';
 import { tokenizeParameterInput } from './tokenize-input';
 import { getHistory } from './history';
 import { flattenCommands, PropItem, propList } from './prop-list';
+import { getSwapPaletteCopy } from './utils/swap/swap-position';
 import { getOriginLabel, ORIGIN_TOKENS, parseOriginToken, splitOriginPrefixedToken, TransformOrigin } from './origin';
 
 const commandCatalog = flattenCommands(propList, {});
@@ -28,6 +29,74 @@ type CandidateBucket = 'exact' | 'example' | 'next' | 'error';
 interface SuggestionCandidate extends Suggestion {
   score: number;
   bucket: CandidateBucket;
+}
+
+function buildTextCommandSuggestions(values: string[]): Suggestion[] {
+  const lastToken = values[values.length - 1] ?? '';
+  const isTexty =
+    lastToken !== '' &&
+    /^(?:t|t:|\+t|\+t:|pre(?:pend)?|post:\+t|all:t|all:t:|split|split:|\*t|up|upp|upper|low|lower|sent|sentence|tit|title|append|replace)/i.test(
+      lastToken
+    );
+  if (!isTexty) return [];
+
+  // Live payload suggestions while typing quoted text commands.
+  const livePatterns: Array<{ re: RegExp; desc: string }> = [
+    { re: /^t:?"(?:\\.|[^"\\])*"?$/, desc: 'Set text content' },
+    { re: /^\+t:?"(?:\\.|[^"\\])*"?$/, desc: 'Append text' },
+    { re: /^pre:\+t:?"(?:\\.|[^"\\])*"?$/, desc: 'Prepend text' },
+    { re: /^post:\+t:?"(?:\\.|[^"\\])*"?$/, desc: 'Append text (explicit)' },
+    { re: /^t:?"(?:\\.|[^"\\])*"=>(?:"(?:\\.|[^"\\])*"?)?$/, desc: 'Replace first (literal or /regex/flags)' },
+    { re: /^all:t:?"(?:\\.|[^"\\])*"=>(?:"(?:\\.|[^"\\])*"?)?$/, desc: 'Replace all (literal or /regex/flags)' },
+    { re: /^\*t\d*$/, desc: 'Repeat text N times' },
+    { re: /^split:?$/, desc: 'Split by space delimiter' },
+    { re: /^split:?"(?:\\.|[^"\\])*"?$/, desc: 'Split text into sibling clones' },
+  ];
+  for (const item of livePatterns) {
+    if (item.re.test(lastToken)) {
+      const base = values
+        .slice(0, values.length - 1)
+        .filter(Boolean)
+        .join(' ');
+      const data = base ? `${base} ${lastToken}` : lastToken;
+      return [{ name: `${data} - ${canExecute(data) ? item.desc : 'Complete the quoted text command'}`, data }];
+    }
+  }
+
+  const templates: Array<{ name: string; token: string; desc: string }> = [
+    { name: 't', token: 't""', desc: 'Set text content' },
+    { name: 'append', token: '+t""', desc: 'Append text' },
+    { name: 'prepend', token: 'pre:+t""', desc: 'Prepend text' },
+    { name: 'append', token: 'post:+t""', desc: 'Append text (explicit)' },
+    { name: 'replace', token: 't""=>""', desc: 'Replace first (literal or /regex/flags)' },
+    { name: 'replace-all', token: 'all:t""=>""', desc: 'Replace all (literal or /regex/flags)' },
+    { name: 'repeat', token: '*t2', desc: 'Repeat text 2x' },
+    { name: 'split', token: 'split', desc: 'Split by space delimiter' },
+    { name: 'split', token: 'split""', desc: 'Split text into sibling clones' },
+    { name: 'upper', token: 'upper', desc: 'Transform actual text to uppercase' },
+    { name: 'lower', token: 'lower', desc: 'Transform actual text to lowercase' },
+    { name: 'sentence', token: 'sentence', desc: 'Transform actual text to sentence case' },
+    { name: 'title', token: 'title', desc: 'Transform actual text to title case' },
+  ];
+
+  const base = values
+    .slice(0, values.length - 1)
+    .filter(Boolean)
+    .join(' ');
+  const prefix = lastToken.toLowerCase();
+  const matches = templates
+    .filter((item) => prefix === '' || item.name.startsWith(prefix) || item.token.toLowerCase().startsWith(prefix))
+    .sort((a, b) => {
+      const score = (item: typeof templates[number]) =>
+        item.name === prefix ? 3 : item.token.toLowerCase() === prefix ? 2 : item.name.startsWith(prefix) ? 1 : 0;
+      return score(b) - score(a);
+    });
+  if (matches.length === 0) return [];
+
+  return matches.slice(0, 10).map((item) => {
+    const data = base ? `${base} ${item.token}` : item.token;
+    return { name: `${data} - ${item.desc}`, data };
+  });
 }
 
 function isSequentialPrefix(prefix: string) {
@@ -652,6 +721,17 @@ export function fuzzyNameScore(query: string, name: string) {
 function getCommandSuggestions({ query }: getSuggestionsProps) {
   const flattenedCommands = commandCatalog;
 
+  const contextualToken = query.trim().toLowerCase();
+  const contextualCommand = contextualToken === 'swap positions' || contextualToken === 'swap' ? 'swap'
+    : contextualToken === 'swapx' ? 'swapx'
+      : contextualToken === 'swapy' ? 'swapy'
+        : contextualToken === 'reverse positions' || contextualToken === 'reverse' ? 'reverse'
+          : contextualToken === 'rotate positions' || contextualToken === 'rotate' ? 'rotate' : null;
+  if (contextualCommand) {
+    const copy = getSwapPaletteCopy(contextualCommand, figma.currentPage.selection ?? []);
+    return [{ name: copy.name, data: copy.data }];
+  }
+
   if (!query) return [];
 
   const values = tokenizeParameterInput(query, true)
@@ -660,6 +740,9 @@ function getCommandSuggestions({ query }: getSuggestionsProps) {
     .filter((value) => value.trim() !== '');
   if (query.endsWith(' ')) values.push('');
   if (values.length === 0) return [];
+
+  const textSuggestions = buildTextCommandSuggestions(values);
+  if (textSuggestions.length > 0) return textSuggestions;
 
   const lastToken = values[values.length - 1];
 
@@ -687,12 +770,8 @@ function getCommandSuggestions({ query }: getSuggestionsProps) {
       continue;
     }
 
-    try {
-      if (parseParameters({ suggestion: token }).some((parameter) => parameter.textCommand)) continue;
-    } catch {
-      // Continue through the normal command error path for malformed text.
-    }
-
+    const shared = parseParameters({ context: token });
+    if (shared.some((item) => item.textCommand || item.eachCommand)) continue;
     const parsed = splitToken(token, flattenedCommands);
     if (!parsed) {
       return buildErrorSuggestion(query, `Invalid command token "${token}"`);
@@ -973,8 +1052,8 @@ function getSuggestedCommands(item: BindedCommand, flattenedCommands: Record<str
     const aExact = a.command.shortcut === item.command.shortcut ? 1 : 0;
     const bExact = b.command.shortcut === item.command.shortcut ? 1 : 0;
     if (aExact !== bExact) return bExact - aExact;
-    const aNameScore = a.nameMatchScore ?? fuzzyNameScore(nameQuery, a.command.name) ?? 0;
-    const bNameScore = b.nameMatchScore ?? fuzzyNameScore(nameQuery, b.command.name) ?? 0;
+    const aNameScore = a.nameMatchScore ?? fuzzyNameScore(nameQuery, a.command.searchText ?? a.command.name) ?? 0;
+    const bNameScore = b.nameMatchScore ?? fuzzyNameScore(nameQuery, b.command.searchText ?? b.command.name) ?? 0;
     if (aNameScore !== bNameScore) return bNameScore - aNameScore;
     return a.command.shortcut.length - b.command.shortcut.length;
   });
@@ -1022,72 +1101,20 @@ function nameSearch(query: string, commands: Record<string, PropItem>): Suggesti
   });
 }
 
-const TEXT_DISCOVERY: readonly { aliases: readonly string[]; data: string; name: string }[] = [
-  { aliases: ['t', 'text', 'content'], data: 't:"text"', name: 't:"text" - Set text content' },
-  { aliases: ['append', 'text', 'content'], data: 'append:"text"', name: 'append:"text" - Append text' },
-  { aliases: ['prepend', 'text', 'content'], data: 'prepend:"text"', name: 'prepend:"text" - Prepend text' },
-  { aliases: ['replace', 'find', 'first', 'text', 'content'], data: 'replace:"find"=>"replace"', name: 'replace:"find"=>"replace" - Replace first match' },
-  { aliases: ['replaceall', 'replace', 'find', 'all', 'text', 'content'], data: 'replaceall:"find"=>"replace"', name: 'replaceall:"find"=>"replace" - Replace all matches' },
-];
-
-function textCommandSuggestions(query: string): Suggestion[] {
-  const quoted = query.trim().match(/^(text|content|find):(\"(?:\\\\.|[^\"\\\\])*\")$/i);
-  if (quoted) {
-    const value = quoted[2];
-    if (quoted[1].toLowerCase() === 'find') return [{ data: `replace:${value}=>\"replacement\"`, name: `replace:${value}=>\"replacement\" - Replace first match` }];
-    return [{ data: `t:${value}`, name: `t:${value} - Set text` }];
-  }
-  const normalized = query.trim().toLowerCase();
-  if (!normalized || normalized.includes(' ') || normalized.includes(':')) return [];
-  return TEXT_DISCOVERY.filter((entry) => entry.aliases.includes(normalized)).map(({ data, name }) => ({ data, name }));
-}
-
-function textQuerySuggestion(query: string): Suggestion[] | null {
-  const trimmed = query.trim();
-  let tokens: string[];
-  try {
-    tokens = tokenizeParameterInput(trimmed, true).flatMap(splitOriginPrefixedToken);
-  } catch {
-    return null;
-  }
-  const textToken = tokens.find((token) => /^(?:t|replace|replaceall|append|prepend|\+t|pre:\+t|post:\+t|all:t)(?::|\")/i.test(token));
-  if (!textToken) return null;
-  try {
-    const parsed = parseParameters({ suggestion: trimmed });
-    if (parsed.some((parameter) => parameter.textCommand) && parsed.every((parameter) => parameter.raw || parameter.param)) {
-      const action = textActionLabel(textToken);
-      return [{ data: trimmed, name: `${trimmed} - ${action}` }];
-    }
-  } catch {
-    // A complete text token followed by another incomplete token should use
-    // the existing pending-value/error path for that later token.
-    if (tokens.length > 1) {
-      const lastToken = tokens[tokens.length - 1];
-      const parsedLast = splitToken(lastToken, commandCatalog);
-      const lastCommand = parsedLast ? commandCatalog[parsedLast.param] : undefined;
-      if (lastCommand?.hasValue && parsedLast?.value === '') return null;
-      return [{ data: trimmed, name: `${trimmed} - Error: invalid command after text command` }];
-    }
-    // Fall through to a non-executable, text-specific error suggestion.
-  }
-  return [{ data: trimmed, name: `${trimmed} - Error: complete a quoted text command` }];
-}
-
-function textActionLabel(token: string): string {
-  if (/^(?:replaceall|all:t)/i.test(token)) return 'Replace all matches';
-  if (/^replace/i.test(token) || /^t.*=>/.test(token)) return 'Replace first match';
-  if (/^(?:append|post:\+t|\+t)/i.test(token)) return 'Append text';
-  if (/^(?:prepend|pre:\+t)/i.test(token)) return 'Prepend text';
-  return 'Set text';
-}
-
 export default function getSuggestions({ query }: getSuggestionsProps): Suggestion[] {
   if (!query) return [];
-  const textSuggestions = textCommandSuggestions(query);
-  if (textSuggestions.length > 0) return textSuggestions;
-  const textQuery = textQuerySuggestion(query);
-  if (textQuery) return textQuery;
   const commands = commandCatalog;
+  const exactCommand = Object.values(commands).find((command) => command.shortcut === query.trim());
+  if (exactCommand && exactCommand.hasValue === false) {
+    return [{ data: exactCommand.shortcut, name: `${exactCommand.shortcut} - ${exactCommand.name}` }];
+  }
+  const textDiscovery: Record<string, string> = {
+    text: 't:"text"', content: 't:"text"', find: 'replace:"find"=>"replace"',
+    first: 'replace:"find"=>"replace"', all: 'replaceall:"find"=>"replace"',
+    append: 'append:"text"', prepend: 'prepend:"text"', replace: 'replace:"find"=>"replace"',
+  };
+  const discoveredText = textDiscovery[query.trim().toLowerCase()];
+  if (discoveredText) return [{ data: discoveredText, name: `${discoveredText} - Text command` }];
   let tokens: string[];
   try {
     tokens = tokenizeParameterInput(query, true).flatMap(splitOriginPrefixedToken);
@@ -1095,6 +1122,7 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
     return buildErrorSuggestion(query, String(error));
   }
   const trailing = /\s$/.test(query);
+  const last = trailing ? '' : tokens[tokens.length - 1] ?? '';
   const context = trailing ? tokens : tokens.slice(0, -1);
   // A phrase is name intent only when it is not an executable/partial command chain.
   if (
@@ -1131,6 +1159,18 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
       return buildPendingValueSuggestions(command, context.slice(0, index));
     }
     return buildErrorSuggestion(query, `Invalid earlier command or value "${token}"`);
+  }
+  if (/^each/.test(last) && !canExecute(last))
+    return buildErrorSuggestion(query, 'Complete each(commands) or each1..3(commands)');
+  if (last) {
+    try {
+      const parsed = parseParameters({ last });
+      if (parsed.some((item) => item.eachCommand)) {
+        return [{ data: query, name: `${query} - Loop over selection or range (body validated when run)` }];
+      }
+    } catch {
+      /* Incomplete final input is handled by completion below. */
+    }
   }
   try {
     return getCommandSuggestions({ query });

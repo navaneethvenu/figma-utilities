@@ -38,6 +38,105 @@ function targets(nodes: readonly SceneNode[]): TextTarget[] {
   if (range) return [{ node: range.node, start: range.start, end: range.end }];
   return nodes.filter((node): node is TextNode => node.type === 'TEXT').map((node) => ({ node, start: 0, end: node.characters.length }));
 }
+
+function splitParent(node: BaseNode | null): (BaseNode & ChildrenMixin) | null {
+  if (!node || !('children' in node) || !('insertChild' in node)) return null;
+  return node as BaseNode & ChildrenMixin;
+}
+
+function trimTextNode(node: TextNode, start: number, end: number) {
+  if (end < node.characters.length) node.deleteCharacters(end, node.characters.length);
+  if (start > 0) node.deleteCharacters(0, start);
+}
+
+const SPLIT_STYLE_FIELDS = ['fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'textDecorationStyle', 'textDecorationOffset', 'textDecorationThickness', 'textDecorationColor', 'textDecorationSkipInk', 'letterSpacing', 'lineHeight', 'hyperlink', 'listOptions', 'listSpacing', 'indentation', 'paragraphIndent', 'paragraphSpacing', 'textStyleId', 'fillStyleId', 'boundVariables', 'openTypeFeatures', 'textStyleOverrides'];
+async function restoreSplitText(node: TextNode, original: string, segments: any[]) {
+  if (node.characters.length) node.deleteCharacters(0, node.characters.length);
+  if (original) node.insertCharacters(0, original, 'BEFORE');
+  for (const segment of segments) {
+    const n = node as any;
+    const setters: Record<string, string> = { fontName: 'setRangeFontName', fontSize: 'setRangeFontSize', fills: 'setRangeFills', textCase: 'setRangeTextCase', textDecoration: 'setRangeTextDecoration', textDecorationStyle: 'setRangeTextDecorationStyle', textDecorationOffset: 'setRangeTextDecorationOffset', textDecorationThickness: 'setRangeTextDecorationThickness', textDecorationColor: 'setRangeTextDecorationColor', textDecorationSkipInk: 'setRangeTextDecorationSkipInk', letterSpacing: 'setRangeLetterSpacing', lineHeight: 'setRangeLineHeight', hyperlink: 'setRangeHyperlink', listOptions: 'setRangeListOptions', listSpacing: 'setRangeListSpacing', indentation: 'setRangeIndentation', paragraphIndent: 'setRangeParagraphIndent', paragraphSpacing: 'setRangeParagraphSpacing' };
+    if (segment.textStyleId !== undefined && segment.textStyleId !== figma.mixed) {
+      if (typeof n.setRangeTextStyleIdAsync === 'function') await n.setRangeTextStyleIdAsync(segment.start, segment.end, segment.textStyleId);
+      else if (typeof n.setRangeTextStyleId === 'function') n.setRangeTextStyleId(segment.start, segment.end, segment.textStyleId);
+    }
+    if (segment.fillStyleId !== undefined && segment.fillStyleId !== figma.mixed) {
+      if (typeof n.setRangeFillStyleIdAsync === 'function') await n.setRangeFillStyleIdAsync(segment.start, segment.end, segment.fillStyleId);
+      else if (typeof n.setRangeFillStyleId === 'function') n.setRangeFillStyleId(segment.start, segment.end, segment.fillStyleId);
+    }
+    const nullableUnsupported = new Set(['textDecorationStyle', 'textDecorationOffset', 'textDecorationThickness', 'textDecorationColor', 'textDecorationSkipInk']);
+    for (const field of Object.keys(setters)) if (segment[field] !== undefined && !(nullableUnsupported.has(field) && segment[field] === null)) n[setters[field]](segment.start, segment.end, segment[field]);
+  }
+}
+
+async function loadTextFonts(node: TextNode) {
+  const fonts = node.characters.length > 0
+    ? node.getRangeAllFontNames(0, node.characters.length)
+    : node.fontName === figma.mixed ? [] : [node.fontName as FontName];
+  const seen = new Set<string>();
+  for (const font of fonts) {
+    const key = `${font.family}:${font.style}`;
+    if (!seen.has(key)) { seen.add(key); await figma.loadFontAsync(font); }
+  }
+}
+
+async function applySplit(nodes: readonly SceneNode[], delimiterRaw: string) {
+  const delimiter = decode(delimiterRaw);
+  if (!delimiter) throw new Error(`${ErrorType.INVALID_VAL}: split delimiter cannot be empty`);
+  if (figma.currentPage.selectedTextRange) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: split does not support an active text range`);
+  const ordered = [...nodes]
+    .filter((node): node is TextNode => node.type === 'TEXT')
+    .sort((a, b) => {
+      const ap = a.parent && 'children' in a.parent ? a.parent.children.indexOf(a) : 0;
+      const bp = b.parent && 'children' in b.parent ? b.parent.children.indexOf(b) : 0;
+      return ap - bp;
+    });
+  if (!ordered.length) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: split is only applicable on text nodes`);
+  const nextSelection: SceneNode[] = [];
+  for (const node of ordered) {
+    const parts = node.characters.split(delimiter);
+    const parent = splitParent(node.parent);
+    const created: TextNode[] = [];
+    const originalCharacters = node.characters;
+    const originalChildren = parent ? [...parent.children] : null;
+    let originalMutated = false;
+    let originalStyles: any[] = [];
+    try {
+      await loadTextFonts(node);
+      const getStyledTextSegments = (node as any).getStyledTextSegments;
+      if (typeof getStyledTextSegments !== 'function' || !(originalStyles = getStyledTextSegments.call(node, SPLIT_STYLE_FIELDS) as any[]).length)
+        throw new Error('styled text snapshot API is unavailable');
+      if (originalStyles.some((segment) => Object.keys(segment.boundVariables ?? {}).length > 0 || Object.keys(segment.openTypeFeatures ?? {}).length > 0 || (segment.textStyleOverrides?.length ?? 0) > 0))
+        throw new Error('bound variables, OpenType features, or text-style overrides cannot be restored safely');
+      let covered = 0;
+      if (!originalStyles.every((segment) => Number.isInteger(segment.start) && Number.isInteger(segment.end) && segment.start === covered && segment.end > segment.start && segment.end <= originalCharacters.length && (covered = segment.end))) throw new Error('styled text snapshot is incomplete');
+      const setters: Record<string, string> = { fontName: 'setRangeFontName', fontSize: 'setRangeFontSize', fills: 'setRangeFills', textCase: 'setRangeTextCase', textDecoration: 'setRangeTextDecoration', textDecorationStyle: 'setRangeTextDecorationStyle', textDecorationOffset: 'setRangeTextDecorationOffset', textDecorationThickness: 'setRangeTextDecorationThickness', textDecorationColor: 'setRangeTextDecorationColor', textDecorationSkipInk: 'setRangeTextDecorationSkipInk', letterSpacing: 'setRangeLetterSpacing', lineHeight: 'setRangeLineHeight', hyperlink: 'setRangeHyperlink', listOptions: 'setRangeListOptions', listSpacing: 'setRangeListSpacing', indentation: 'setRangeIndentation', paragraphIndent: 'setRangeParagraphIndent', paragraphSpacing: 'setRangeParagraphSpacing' };
+      if (covered !== originalCharacters.length || originalStyles.some((segment) => Object.keys(setters).some((field) => segment[field] !== undefined && typeof (node as any)[setters[field]] !== 'function') || (segment.textStyleId !== undefined && segment.textStyleId !== figma.mixed && typeof (node as any).setRangeTextStyleIdAsync !== 'function' && typeof (node as any).setRangeTextStyleId !== 'function') || (segment.fillStyleId !== undefined && segment.fillStyleId !== figma.mixed && typeof (node as any).setRangeFillStyleIdAsync !== 'function' && typeof (node as any).setRangeFillStyleId !== 'function'))) throw new Error('styled text snapshot cannot be restored safely');
+      const base = parent ? parent.children.indexOf(node) : -1;
+      for (let i = 1; i < parts.length; i++) {
+        const clone = node.clone() as TextNode;
+        created.push(clone);
+        await loadTextFonts(clone);
+        if (parent && base >= 0) parent.insertChild(Math.min(base + i, parent.children.length), clone);
+        const start = parts.slice(0, i).reduce((offset, part) => offset + part.length + delimiter.length, 0);
+        trimTextNode(clone, start, start + parts[i].length);
+      }
+      originalMutated = true;
+      trimTextNode(node, 0, parts[0]?.length ?? 0);
+      nextSelection.push(node, ...created);
+    } catch (error) {
+      for (const clone of created.reverse()) { try { clone.remove(); } catch {} }
+      if (originalMutated) {
+        try { await restoreSplitText(node, originalCharacters, originalStyles); } catch (rollbackError) { notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Could not restore split text on ${node.name}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}` }); }
+      }
+      if (originalMutated && parent && originalChildren) {
+        try { originalChildren.forEach((child, index) => parent.insertChild(index, child)); } catch { /* best effort */ }
+      }
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot split text on ${node.name}: ${error instanceof Error ? error.message : String(error)}` });
+    }
+  }
+  if (nextSelection.length) figma.currentPage.selection = nextSelection;
+}
 function mutation(from: string, to: string, all: boolean) {
   const source = decode(from), replacement = decode(to);
   if (!source) throw new Error(`${ErrorType.INVALID_VAL}: replace "from" cannot be empty`);
@@ -190,6 +289,24 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
   if (succeeded === 0) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: ${label} failed for all selected text nodes`);
 }
 export default async function applyTextCommand(token: string, nodes: readonly SceneNode[]) {
+  if (/^(upper|lower|sentence|title)$/i.test(token)) {
+    const mode = token.toLowerCase();
+    const transform = (value: string) => {
+      if (mode === 'upper') return value.toLocaleUpperCase();
+      if (mode === 'lower') return value.toLocaleLowerCase();
+      if (mode === 'title') return value.replace(/\S+/g, word => word.charAt(0).toLocaleUpperCase() + word.slice(1).toLocaleLowerCase());
+      let cap = true;
+      return Array.from(value.toLocaleLowerCase()).map(ch => {
+        if (cap && /[A-Za-z]/.test(ch)) { cap = false; return ch.toLocaleUpperCase(); }
+        if (/[.!?]/.test(ch)) cap = true;
+        return ch;
+      }).join('');
+    };
+    return apply(nodes, transform, mode);
+  }
+  const splitMatch = token.match(new RegExp(`^split:?${Q}$`));
+  if (splitMatch) return applySplit(nodes, splitMatch[1]);
+  if (token === 'split' || token === 'split:') return applySplit(nodes, ' ');
   let match: RegExpMatchArray | null;
   if ((match = token.match(PREPEND))) { const value = decode(match[1]); if (!value) return; return apply(nodes, (current) => `${value}${current}`, 'prepend'); }
   if ((match = token.match(APPEND)) || (match = token.match(POST))) { const value = decode(match[1]); if (!value) return; return apply(nodes, (current) => `${current}${value}`, 'append'); }

@@ -138,24 +138,9 @@ for (const shortcut of ['al', 'ac', 'ar', 'at', 'am', 'ab', 'front', 'fwd', 'bac
 for (const [query, data] of [['text', 't:"text"'], ['content', 't:"text"'], ['find', 'replace:"find"=>"replace"'], ['first', 'replace:"find"=>"replace"'], ['all', 'replaceall:"find"=>"replace"'], ['append', 'append:"text"'], ['prepend', 'prepend:"text"']]) {
   assert(suggest({ query }).some((result) => result.data === data), `Missing canonical text suggestion ${query}`);
 }
-for (const query of [
-  'alx',
-  'aly',
-  'fa#123456',
-  'fi1#123456',
-  's#123456',
-  'sa#123456',
-  'si1#123456',
-  'sd',
-  'fw700',
-  'ts14',
-  'taL',
-  'ttupper',
-  'uc',
-  'nr',
-  'each(w100)',
-])
-  assert(!valid(query), `Feature leaked from dev: ${query}`);
+for (const query of ['alx', 'aly']) assert(!valid(query), `Removed Auto Layout alias still parses: ${query}`);
+for (const query of ['fa#123456', 'fi1#123456', 's#123456', 'sa#123456', 'si1#123456', 'sd', 'fw700', 'ts14', 'taL', 'ttupper', 'uc', 'nr', 'each(w100)'])
+  assert(valid(query), `Integrated built command does not parse: ${query}`);
 check('each(');
 check('t"unfinished');
 console.log(

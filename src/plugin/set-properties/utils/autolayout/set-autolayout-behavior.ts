@@ -125,6 +125,16 @@ export default function setAutolayoutBehavior({ command, value, nodes }: SetAuto
         }
         break;
 
+      case 'afi':
+        applyAxisMode('both', setMode, 'FIXED');
+        break;
+      case 'awfi':
+        applyAxisMode('width', setMode, 'FIXED');
+        break;
+      case 'ahfi':
+        applyAxisMode('height', setMode, 'FIXED');
+        break;
+
       default:
         notifyError({
           type: ErrorType.INVALID_VAL,
