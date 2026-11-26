@@ -17,7 +17,7 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 ## Catalog and exclusions
 
-- Published baseline: 126 executable declarations. The current source adds authorized `lha`, `reverse`, `rotate`, `inv`, six alignment actions, and six arrange actions; text mutations are parser commands backed by the ported text pipeline rather than catalog declarations. Generated-catalog tooling is absent in this published-main candidate, so the final flattened count must be regenerated from the release source before publication. Existing `swap`, `swapx`, `swapy`, `lhp`, and `lhpx` retain their syntax.
+- Published baseline: 126 executable declarations. The current source has 142 flattened executable entries, excluding parser-only text mutations, after adding authorized `lha`, `reverse`, `rotate`, `inv`, six alignment actions, and six arrange actions. The source/mock catalog audit records 568 executable examples, 34,247 generated cases, and 84,681 suggestion labels; these are not native Figma evidence. Existing `swap`, `swapx`, `swapy`, `lhp`, and `lhpx` retain their syntax.
 - Current-round implementation adds the reviewed arrange/alignment family, text mutation family, and safe fill inversion described above. Suggestions and command-name discovery must expose canonical names and aliases without changing existing learned command behavior.
 - The actionless `sel` container remains excluded from executable discovery.
 
