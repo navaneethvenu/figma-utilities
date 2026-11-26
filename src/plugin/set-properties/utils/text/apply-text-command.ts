@@ -92,6 +92,32 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update text on ${target.node.name}; bound variables, OpenType overrides, or text-style overrides cannot be restored` });
       continue;
     }
+    if (!fullOriginal) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update empty text on ${target.node.name}; original typography cannot be restored after a host failure` });
+      continue;
+    }
+    const missingSetter = styledSegments.some((segment) => {
+      const node = target.node as any;
+      return (segment.fontName !== undefined && typeof node.setRangeFontName !== 'function') ||
+        (segment.fontSize !== undefined && typeof node.setRangeFontSize !== 'function') ||
+        (segment.fills !== undefined && typeof node.setRangeFills !== 'function') ||
+        (segment.textCase !== undefined && typeof node.setRangeTextCase !== 'function') ||
+        (segment.textDecoration !== undefined && typeof node.setRangeTextDecoration !== 'function') ||
+        (segment.letterSpacing !== undefined && typeof node.setRangeLetterSpacing !== 'function') ||
+        (segment.lineHeight !== undefined && typeof node.setRangeLineHeight !== 'function') ||
+        (segment.hyperlink !== undefined && typeof node.setRangeHyperlink !== 'function') ||
+        (segment.listOptions !== undefined && typeof node.setRangeListOptions !== 'function') ||
+        (segment.listSpacing !== undefined && typeof node.setRangeListSpacing !== 'function') ||
+        (segment.indentation !== undefined && typeof node.setRangeIndentation !== 'function') ||
+        (segment.paragraphIndent !== undefined && typeof node.setRangeParagraphIndent !== 'function') ||
+        (segment.paragraphSpacing !== undefined && typeof node.setRangeParagraphSpacing !== 'function') ||
+        (segment.textStyleId !== undefined && segment.textStyleId !== figma.mixed && typeof node.setRangeTextStyleIdAsync !== 'function' && typeof node.setRangeTextStyleId !== 'function') ||
+        (segment.fillStyleId !== undefined && segment.fillStyleId !== figma.mixed && typeof node.setRangeFillStyleIdAsync !== 'function' && typeof node.setRangeFillStyleId !== 'function');
+    });
+    if (missingSetter) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update text on ${target.node.name}; required restoration setter is unavailable` });
+      continue;
+    }
     try {
       const current = target.node.characters;
       const replacement = label === 'append' || label === 'prepend' ? change('') : change(current.slice(target.start, target.end));
@@ -110,6 +136,14 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
           const end = segment.end;
           if (end <= start) continue;
           const node = target.node as any;
+          if (segment.textStyleId && segment.textStyleId !== figma.mixed) {
+            if (typeof node.setRangeTextStyleIdAsync === 'function') await node.setRangeTextStyleIdAsync(start, end, segment.textStyleId);
+            else node.setRangeTextStyleId(start, end, segment.textStyleId);
+          }
+          if (segment.fillStyleId && segment.fillStyleId !== figma.mixed) {
+            if (typeof node.setRangeFillStyleIdAsync === 'function') await node.setRangeFillStyleIdAsync(start, end, segment.fillStyleId);
+            else node.setRangeFillStyleId(start, end, segment.fillStyleId);
+          }
           if (segment.fontName && typeof node.setRangeFontName === 'function') node.setRangeFontName(start, end, segment.fontName);
           if (segment.fontSize !== undefined && typeof node.setRangeFontSize === 'function') node.setRangeFontSize(start, end, segment.fontSize);
           if (segment.fills && typeof node.setRangeFills === 'function') node.setRangeFills(start, end, segment.fills);
@@ -128,8 +162,6 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
           if (segment.indentation !== undefined && typeof node.setRangeIndentation === 'function') node.setRangeIndentation(start, end, segment.indentation);
           if (segment.paragraphIndent !== undefined && typeof node.setRangeParagraphIndent === 'function') node.setRangeParagraphIndent(start, end, segment.paragraphIndent);
           if (segment.paragraphSpacing !== undefined && typeof node.setRangeParagraphSpacing === 'function') node.setRangeParagraphSpacing(start, end, segment.paragraphSpacing);
-          if (segment.textStyleId && segment.textStyleId !== figma.mixed && typeof node.setRangeTextStyleId === 'function') node.setRangeTextStyleId(start, end, segment.textStyleId);
-          if (segment.fillStyleId && segment.fillStyleId !== figma.mixed && typeof node.setRangeFillStyleId === 'function') node.setRangeFillStyleId(start, end, segment.fillStyleId);
         }
       } catch (rollbackError) {
         notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Could not restore text on ${target.node.name}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}` });
