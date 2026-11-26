@@ -70,17 +70,21 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
     let styledSegments: any[];
     try {
       fullOriginal = target.node.characters;
-      styledSegments = typeof (target.node as any).getStyledTextSegments === 'function'
-        ? (target.node as any).getStyledTextSegments([
-            'fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'textDecorationStyle',
-            'textDecorationOffset', 'textDecorationThickness', 'textDecorationColor', 'textDecorationSkipInk',
-            'letterSpacing', 'lineHeight', 'textStyleId', 'fillStyleId', 'hyperlink', 'listOptions',
-            'listSpacing', 'indentation', 'paragraphIndent', 'paragraphSpacing', 'openTypeFeatures',
-            'boundVariables', 'textStyleOverrides',
-          ])
-        : [];
+      const getStyledTextSegments = (target.node as any).getStyledTextSegments;
+      if (typeof getStyledTextSegments !== 'function') throw new Error('styled text snapshot API is unavailable');
+      styledSegments = getStyledTextSegments.call(target.node, [
+        'fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'textDecorationStyle',
+        'textDecorationOffset', 'textDecorationThickness', 'textDecorationColor', 'textDecorationSkipInk',
+        'letterSpacing', 'lineHeight', 'textStyleId', 'fillStyleId', 'hyperlink', 'listOptions',
+        'listSpacing', 'indentation', 'paragraphIndent', 'paragraphSpacing', 'openTypeFeatures',
+        'boundVariables', 'textStyleOverrides',
+      ]);
     } catch (error) {
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot snapshot text on ${target.node.name}; no mutation performed (${error instanceof Error ? error.message : String(error)})` });
+      continue;
+    }
+    if (fullOriginal && styledSegments.length === 0) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update text on ${target.node.name}; styled text snapshot is incomplete` });
       continue;
     }
     const unsupportedSnapshot = styledSegments.some((segment) =>
@@ -103,6 +107,11 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
         (segment.fills !== undefined && typeof node.setRangeFills !== 'function') ||
         (segment.textCase !== undefined && typeof node.setRangeTextCase !== 'function') ||
         (segment.textDecoration !== undefined && typeof node.setRangeTextDecoration !== 'function') ||
+        (segment.textDecorationStyle !== undefined && typeof node.setRangeTextDecorationStyle !== 'function') ||
+        (segment.textDecorationOffset !== undefined && typeof node.setRangeTextDecorationOffset !== 'function') ||
+        (segment.textDecorationThickness !== undefined && typeof node.setRangeTextDecorationThickness !== 'function') ||
+        (segment.textDecorationColor !== undefined && typeof node.setRangeTextDecorationColor !== 'function') ||
+        (segment.textDecorationSkipInk !== undefined && typeof node.setRangeTextDecorationSkipInk !== 'function') ||
         (segment.letterSpacing !== undefined && typeof node.setRangeLetterSpacing !== 'function') ||
         (segment.lineHeight !== undefined && typeof node.setRangeLineHeight !== 'function') ||
         (segment.hyperlink !== undefined && typeof node.setRangeHyperlink !== 'function') ||
