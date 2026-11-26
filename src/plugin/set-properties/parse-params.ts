@@ -12,12 +12,25 @@ export interface ParsedParameter {
   modified?: boolean;
   scopedScaleModifier?: boolean;
   originModifier?: boolean;
+  textCommand?: boolean;
 }
 
 const commandCatalog = flattenCommands(propList, {});
 const sortedCommands = Object.values(commandCatalog).sort((a, b) => b.shortcut.length - a.shortcut.length);
 
 const OP_PREFIX_RE = /^(\+\+|--|\*\*|\/\/|\+|-|\*|\/)?/;
+const TEXT_QUOTED = '"((?:\\\\.|[^"\\\\])*)"';
+
+function parseTextCommandToken(token: string): ParsedParameter | null {
+  const forms = [
+    new RegExp(`^t:?${TEXT_QUOTED}(?:=>${TEXT_QUOTED})?$`),
+    new RegExp(`^(?:replace|replaceall|append|prepend):?${TEXT_QUOTED}(?:=>${TEXT_QUOTED})?$`),
+    new RegExp(`^(?:\\+t|pre:\\+t|post:\\+t):?${TEXT_QUOTED}$`),
+    new RegExp(`^all:t:?${TEXT_QUOTED}=>${TEXT_QUOTED}$`),
+  ];
+  if (forms.some((form) => form.test(token))) return { param: token, value: '', raw: token, textCommand: true };
+  return null;
+}
 
 function parseToken(token: string): ParsedParameter | null {
   const commands = sortedCommands;
@@ -77,6 +90,8 @@ export default function parseParameters(parameters: { [key: string]: string }): 
       .filter((value) => value.trim() !== '');
 
     for (const value of values) {
+      const textCommand = parseTextCommandToken(value);
+      if (textCommand) { parsedParams.push(textCommand); continue; }
       const parsedOrigin = parseOriginToken(value);
       if (parsedOrigin) {
         parsedParams.push({ param: value, value: '', raw: value, originModifier: true });

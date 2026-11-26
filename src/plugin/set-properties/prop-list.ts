@@ -28,6 +28,9 @@ import setOpacity from './utils/opacity/set-opacity';
 import setGap from './utils/autolayout/set-gap';
 import setTextSpacing from './utils/text/set-text-spacing';
 import duplicateSelection from './utils/duplicate/duplicate';
+import { invertImageFills } from './utils/color/invert-image-fills';
+import { arrangeLayers } from './utils/arrange/reorder';
+import { alignLayers } from './utils/arrange/align';
 
 export interface PropItem {
   name: string;
@@ -975,6 +978,12 @@ const rawPropList: Record<string, PropItem> = {
     shortcut: 'colour',
     type: 'GROUP',
     subcommands: {
+      inv: {
+        name: 'Invert fills', shortcut: 'inv', hasValue: false,
+        description: 'Invert selected solid, gradient, and image fills while preserving alpha and paint metadata.',
+        message: 'Invert fills',
+        action: async ({ nodes }) => { figma.showUI(__html__, { visible: false }); await invertImageFills(nodes); },
+      },
       //Replace Fill
       f: {
         name: 'Replace Fill Color',
@@ -1284,6 +1293,18 @@ const rawPropList: Record<string, PropItem> = {
           },
         },
       },
+      al: { name: 'Align Left', shortcut: 'al', hasValue: false, action: ({ nodes }) => alignLayers('al', nodes) },
+      ac: { name: 'Align Center', shortcut: 'ac', hasValue: false, action: ({ nodes }) => alignLayers('ac', nodes) },
+      ar: { name: 'Align Right', shortcut: 'ar', hasValue: false, action: ({ nodes }) => alignLayers('ar', nodes) },
+      at: { name: 'Align Top', shortcut: 'at', hasValue: false, action: ({ nodes }) => alignLayers('at', nodes) },
+      am: { name: 'Align Middle', shortcut: 'am', hasValue: false, action: ({ nodes }) => alignLayers('am', nodes) },
+      ab: { name: 'Align Bottom', shortcut: 'ab', hasValue: false, action: ({ nodes }) => alignLayers('ab', nodes) },
+      front: { name: 'Bring to Front', shortcut: 'front', hasValue: false, action: ({ nodes }) => arrangeLayers('front', nodes) },
+      fwd: { name: 'Bring Forward', shortcut: 'fwd', hasValue: false, action: ({ nodes }) => arrangeLayers('fwd', nodes) },
+      back: { name: 'Send to Back', shortcut: 'back', hasValue: false, action: ({ nodes }) => arrangeLayers('back', nodes) },
+      bwd: { name: 'Send Backward', shortcut: 'bwd', hasValue: false, action: ({ nodes }) => arrangeLayers('bwd', nodes) },
+      dh: { name: 'Distribute Horizontally', shortcut: 'dh', hasValue: false, action: ({ nodes }) => arrangeLayers('dh', nodes) },
+      dv: { name: 'Distribute Vertically', shortcut: 'dv', hasValue: false, action: ({ nodes }) => arrangeLayers('dv', nodes) },
       wf: {
         name: 'Wrap in Frame',
         shortcut: 'wf',

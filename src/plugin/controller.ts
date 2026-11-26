@@ -1,5 +1,10 @@
 import setProperties from './set-properties/set-properties';
 import getSuggestions, { getDefaultSuggestions } from './set-properties/suggestions';
+import { handleInvertImageResponse } from './set-properties/utils/color/invert-image-fills';
+
+figma.ui.onmessage = (message) => {
+  if (message?.type === 'hotkey-invert-image-result') handleInvertImageResponse(message);
+};
 
 figma.parameters.on('input', async ({ key, query, result }) => {
   let suggestions: { name: string; data: any }[] = [];

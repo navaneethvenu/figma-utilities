@@ -131,12 +131,14 @@ for (const query of [
   assert(valid(query), `Expected accepted input ${query}`);
   check(query);
 }
-assert(
-  !commands.some((command) => ['al', 'fa', 'fd', 's', 'fw', 'ts', 'nr', 'lha'].includes(command.shortcut)),
-  'Extra dev catalog entries'
-);
+assert.strictEqual(new Set(commands.map((command) => command.shortcut)).size, commands.length, 'Duplicate canonical shortcuts');
+for (const shortcut of ['al', 'ac', 'ar', 'at', 'am', 'ab', 'front', 'fwd', 'back', 'bwd', 'dh', 'dv', 'inv', 'lha', 'reverse', 'rotate']) {
+  assert(commands.some((command) => command.shortcut === shortcut), `Missing current candidate command ${shortcut}`);
+}
+for (const [query, data] of [['text', 't:"text"'], ['content', 't:"text"'], ['find', 'replace:"find"=>"replace"'], ['first', 'replace:"find"=>"replace"'], ['all', 'replaceall:"find"=>"replace"'], ['append', 'append:"text"'], ['prepend', 'prepend:"text"']]) {
+  assert(suggest({ query }).some((result) => result.data === data), `Missing canonical text suggestion ${query}`);
+}
 for (const query of [
-  'al',
   'alx',
   'aly',
   'fa#123456',
@@ -150,10 +152,8 @@ for (const query of [
   'taL',
   'ttupper',
   'uc',
-  'lha',
   'nr',
   'each(w100)',
-  't"hello"',
 ])
   assert(!valid(query), `Feature leaked from dev: ${query}`);
 check('each(');
