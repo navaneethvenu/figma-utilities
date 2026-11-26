@@ -66,10 +66,32 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot update text on ${target.node.name}: required fonts are not loaded/available (${error instanceof Error ? error.message : String(error)})` });
       continue;
     }
-    const fullOriginal = target.node.characters;
-    const styledSegments = typeof (target.node as any).getStyledTextSegments === 'function'
-      ? (target.node as any).getStyledTextSegments(['fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'letterSpacing', 'lineHeight'])
-      : [];
+    let fullOriginal: string;
+    let styledSegments: any[];
+    try {
+      fullOriginal = target.node.characters;
+      styledSegments = typeof (target.node as any).getStyledTextSegments === 'function'
+        ? (target.node as any).getStyledTextSegments([
+            'fontName', 'fontSize', 'fills', 'textCase', 'textDecoration', 'textDecorationStyle',
+            'textDecorationOffset', 'textDecorationThickness', 'textDecorationColor', 'textDecorationSkipInk',
+            'letterSpacing', 'lineHeight', 'textStyleId', 'fillStyleId', 'hyperlink', 'listOptions',
+            'listSpacing', 'indentation', 'paragraphIndent', 'paragraphSpacing', 'openTypeFeatures',
+            'boundVariables', 'textStyleOverrides',
+          ])
+        : [];
+    } catch (error) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot snapshot text on ${target.node.name}; no mutation performed (${error instanceof Error ? error.message : String(error)})` });
+      continue;
+    }
+    const unsupportedSnapshot = styledSegments.some((segment) =>
+      Object.keys(segment.boundVariables ?? {}).length > 0 ||
+      Object.keys(segment.openTypeFeatures ?? {}).length > 0 ||
+      (segment.textStyleOverrides?.length ?? 0) > 0
+    );
+    if (unsupportedSnapshot) {
+      notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update text on ${target.node.name}; bound variables, OpenType overrides, or text-style overrides cannot be restored` });
+      continue;
+    }
     try {
       const current = target.node.characters;
       const replacement = label === 'append' || label === 'prepend' ? change('') : change(current.slice(target.start, target.end));
@@ -93,8 +115,21 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
           if (segment.fills && typeof node.setRangeFills === 'function') node.setRangeFills(start, end, segment.fills);
           if (segment.textCase && typeof node.setRangeTextCase === 'function') node.setRangeTextCase(start, end, segment.textCase);
           if (segment.textDecoration && typeof node.setRangeTextDecoration === 'function') node.setRangeTextDecoration(start, end, segment.textDecoration);
+          if (segment.textDecorationStyle && typeof node.setRangeTextDecorationStyle === 'function') node.setRangeTextDecorationStyle(start, end, segment.textDecorationStyle);
+          if (segment.textDecorationOffset && typeof node.setRangeTextDecorationOffset === 'function') node.setRangeTextDecorationOffset(start, end, segment.textDecorationOffset);
+          if (segment.textDecorationThickness && typeof node.setRangeTextDecorationThickness === 'function') node.setRangeTextDecorationThickness(start, end, segment.textDecorationThickness);
+          if (segment.textDecorationColor && typeof node.setRangeTextDecorationColor === 'function') node.setRangeTextDecorationColor(start, end, segment.textDecorationColor);
+          if (segment.textDecorationSkipInk !== undefined && typeof node.setRangeTextDecorationSkipInk === 'function') node.setRangeTextDecorationSkipInk(start, end, segment.textDecorationSkipInk);
           if (segment.letterSpacing && typeof node.setRangeLetterSpacing === 'function') node.setRangeLetterSpacing(start, end, segment.letterSpacing);
           if (segment.lineHeight && typeof node.setRangeLineHeight === 'function') node.setRangeLineHeight(start, end, segment.lineHeight);
+          if (segment.hyperlink !== undefined && typeof node.setRangeHyperlink === 'function') node.setRangeHyperlink(start, end, segment.hyperlink);
+          if (segment.listOptions && typeof node.setRangeListOptions === 'function') node.setRangeListOptions(start, end, segment.listOptions);
+          if (segment.listSpacing !== undefined && typeof node.setRangeListSpacing === 'function') node.setRangeListSpacing(start, end, segment.listSpacing);
+          if (segment.indentation !== undefined && typeof node.setRangeIndentation === 'function') node.setRangeIndentation(start, end, segment.indentation);
+          if (segment.paragraphIndent !== undefined && typeof node.setRangeParagraphIndent === 'function') node.setRangeParagraphIndent(start, end, segment.paragraphIndent);
+          if (segment.paragraphSpacing !== undefined && typeof node.setRangeParagraphSpacing === 'function') node.setRangeParagraphSpacing(start, end, segment.paragraphSpacing);
+          if (segment.textStyleId && segment.textStyleId !== figma.mixed && typeof node.setRangeTextStyleId === 'function') node.setRangeTextStyleId(start, end, segment.textStyleId);
+          if (segment.fillStyleId && segment.fillStyleId !== figma.mixed && typeof node.setRangeFillStyleId === 'function') node.setRangeFillStyleId(start, end, segment.fillStyleId);
         }
       } catch (rollbackError) {
         notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Could not restore text on ${target.node.name}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}` });
