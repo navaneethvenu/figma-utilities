@@ -79,11 +79,20 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
         'listSpacing', 'indentation', 'paragraphIndent', 'paragraphSpacing', 'openTypeFeatures',
         'boundVariables', 'textStyleOverrides',
       ]);
+      if (!Array.isArray(styledSegments)) throw new Error('styled text snapshot is not an array');
     } catch (error) {
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot snapshot text on ${target.node.name}; no mutation performed (${error instanceof Error ? error.message : String(error)})` });
       continue;
     }
-    if (fullOriginal && styledSegments.length === 0) {
+    let covered = 0;
+    const validCoverage = styledSegments.length > 0 && styledSegments.every((segment) => {
+      const start = segment?.start;
+      const end = segment?.end;
+      const valid = Number.isInteger(start) && Number.isInteger(end) && start === covered && end > start && end <= fullOriginal.length && (!segment.characters || segment.characters.length === end - start);
+      if (valid) covered = end;
+      return valid;
+    }) && covered === fullOriginal.length;
+    if (!validCoverage) {
       notifyWarning({ type: ErrorType.UNSUPPORTED_PROP, message: `Cannot safely update text on ${target.node.name}; styled text snapshot is incomplete` });
       continue;
     }
