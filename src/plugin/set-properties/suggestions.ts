@@ -1106,7 +1106,20 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
   const commands = commandCatalog;
   const exactCommand = Object.values(commands).find((command) => command.shortcut === query.trim());
   if (exactCommand && exactCommand.hasValue === false) {
-    return [{ data: exactCommand.shortcut, name: `${exactCommand.shortcut} - ${exactCommand.name}` }];
+    const exact = { data: exactCommand.shortcut, name: `${exactCommand.shortcut} - ${exactCommand.name}` };
+    // The exact command stays first (it is what Enter runs). Related commands follow, so a group name such as
+    // "swap" still lists its siblings (swapf, swapx, swapy) instead of hiding them.
+    const wanted = query.trim().toLowerCase();
+    const relatedCommands = Object.fromEntries(
+      Object.entries(commands).filter(
+        ([key, command]) =>
+          key !== exactCommand.shortcut &&
+          (key.toLowerCase().startsWith(wanted) ||
+            command.name.toLowerCase().split(/[^a-z0-9]+/).includes(wanted))
+      )
+    );
+    const related = nameSearch(query, relatedCommands).filter((item) => item.data !== exact.data);
+    return [exact, ...related];
   }
   const textDiscovery: Record<string, string> = {
     text: 't:"text"', content: 't:"text"', find: 'replace:"find"=>"replace"',

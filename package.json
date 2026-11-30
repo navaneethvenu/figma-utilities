@@ -9,7 +9,9 @@
     "build:watch": "webpack --mode=development --watch",
     "docs:commands": "node scripts/generate-commands.cjs",
     "test:image-invert": "node scripts/test-invert-image.cjs",
-    "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' "
+    "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' ",
+    "prebuild": "node scripts/verify-command-searchability.cjs",
+    "test:search": "node scripts/verify-command-searchability.cjs"
   },
   "dependencies": {
     "react": "^18.2.0",

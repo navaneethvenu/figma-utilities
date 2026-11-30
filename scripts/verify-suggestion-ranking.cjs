@@ -50,4 +50,12 @@ for (const [query, expectedTop] of Object.entries(expected)) {
   }
 }
 
+// Searching "swap" must list the swap commands, not only the swap group (reported Nov 30).
+{
+  const swapResults = suggestions({ query: 'swap' }).map((item) => item.data);
+  const need = ['swapf', 'swapx', 'swapy'];
+  const missing = need.filter((token) => !swapResults.includes(token));
+  if (missing.length > 0) throw new Error(`Search "swap" is missing: ${missing.join(', ')}`);
+}
+
 console.log('PASS: exact-value ranking and regression cases');
