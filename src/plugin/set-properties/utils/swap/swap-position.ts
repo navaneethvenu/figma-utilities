@@ -78,73 +78,78 @@ function snapshotOf(node: SceneNode, parent: Parent, index: number): Snapshot {
   const anchor = isGridParent(parent) && !gridUsesLayerOrder(parent) ? gridAnchor(node) : null;
   return anchor ? { node, parent, index, x: node.x, y: node.y, gridRow: anchor.row, gridCol: anchor.col } : { node, parent, index, x: node.x, y: node.y };
 }
-function setGridSpans(child: GridChild, rowSpan: number, colSpan: number) {
-  if (gridSpan(child.gridRowSpan) !== rowSpan) child.gridRowSpan = rowSpan;
-  if (gridSpan(child.gridColumnSpan) !== colSpan) child.gridColumnSpan = colSpan;
-}
-function moveAndShapeGridChild(child: GridChild, cell: GridCell, span: { row: number; col: number }) {
-  child.setGridChildPosition(cell.row, cell.col);
-  setGridSpans(child, span.row, span.col);
-}
-function restoreGridChild(child: GridChild, cell: GridCell, span: { row: number; col: number }) {
-  try { setGridSpans(child, Math.min(gridSpan(child.gridRowSpan), span.row), Math.min(gridSpan(child.gridColumnSpan), span.col)); } catch (_) { /* best effort grid restoration */ }
+function restoreGridChild(child: GridChild, cell: GridCell) {
   try { child.setGridChildPosition(cell.row, cell.col); } catch (_) { /* best effort grid restoration */ }
-  try { setGridSpans(child, span.row, span.col); } catch (_) { /* best effort grid restoration */ }
+}
+function gridPlacementCandidates(parent: GridParent, exclude: readonly SceneNode[], rowSpan: number, colSpan: number, near: GridCell, ownAnchor: GridCell): GridCell[] {
+  const rows = typeof parent.gridRowCount === 'number' ? parent.gridRowCount : 0;
+  const cols = typeof parent.gridColumnCount === 'number' ? parent.gridColumnCount : 0;
+  const out: GridCell[] = [];
+  for (let row = 0; row + rowSpan <= rows; row += 1) {
+    for (let col = 0; col + colSpan <= cols; col += 1) {
+      if (row === ownAnchor.row && col === ownAnchor.col) continue;
+      if (gridAreaTaken(parent, { row, col }, rowSpan, colSpan, exclude)) continue;
+      out.push({ row, col });
+    }
+  }
+  out.sort((m, n) => (Math.abs(m.row - near.row) + Math.abs(m.col - near.col)) - (Math.abs(n.row - near.row) + Math.abs(n.col - near.col)) || m.row - n.row || m.col - n.col);
+  return out.slice(0, 25);
 }
 function swapGridChildren(parent: GridParent, a: SceneNode, b: SceneNode, axis: '' | 'x' | 'y') {
   const anchorA = gridAnchor(a);
   const anchorB = gridAnchor(b);
   if (!anchorA || !anchorB) return report('These layers cannot be swapped: grid placement is unavailable for the selected layers');
+  // A swap never changes spans or sizes: each item keeps its own footprint and only positions move.
   const spanA = { row: gridSpan((a as GridChild).gridRowSpan), col: gridSpan((a as GridChild).gridColumnSpan) };
   const spanB = { row: gridSpan((b as GridChild).gridRowSpan), col: gridSpan((b as GridChild).gridColumnSpan) };
-  // Full swap exchanges footprints: each item takes the other's anchor and span, so the
-  // destination region is always exactly the region the other item just vacated.
   const targetA: GridCell = axis === 'x' ? { row: anchorA.row, col: anchorB.col } : axis === 'y' ? { row: anchorB.row, col: anchorA.col } : { row: anchorB.row, col: anchorB.col };
   const targetB: GridCell = axis === 'x' ? { row: anchorB.row, col: anchorA.col } : axis === 'y' ? { row: anchorA.row, col: anchorB.col } : { row: anchorA.row, col: anchorA.col };
-  const spanTargetA = axis === 'x' ? { row: spanA.row, col: spanB.col } : axis === 'y' ? { row: spanB.row, col: spanA.col } : { row: spanB.row, col: spanB.col };
-  const spanTargetB = axis === 'x' ? { row: spanB.row, col: spanA.col } : axis === 'y' ? { row: spanA.row, col: spanB.col } : { row: spanA.row, col: spanA.col };
-  if (targetA.row === anchorA.row && targetA.col === anchorA.col && spanTargetA.row === spanA.row && spanTargetA.col === spanA.col) return;
+  if (targetA.row === anchorA.row && targetA.col === anchorA.col) return;
+  let finalA = targetA;
+  let finalB = targetB;
   if (axis) {
-    if (gridAreasOverlap(targetA, spanTargetA.row, spanTargetA.col, targetB, spanTargetB.row, spanTargetB.col)) return report('These layers cannot be swapped: their grid spans overlap when swapped');
-    if (gridAreaTaken(parent, targetA, spanTargetA.row, spanTargetA.col, [a, b]) || gridAreaTaken(parent, targetB, spanTargetB.row, spanTargetB.col, [a, b])) return report('These layers cannot be swapped: destination grid cells are occupied');
+    if (gridAreasOverlap(targetA, spanA.row, spanA.col, targetB, spanB.row, spanB.col)) return report('These layers cannot be swapped: their grid spans overlap when swapped');
+    if (gridAreaTaken(parent, targetA, spanA.row, spanA.col, [a, b]) || gridAreaTaken(parent, targetB, spanB.row, spanB.col, [a, b])) return report('These layers cannot be swapped: destination grid cells are occupied');
+  } else {
+    const candidatesA = gridPlacementCandidates(parent, [a, b], spanA.row, spanA.col, anchorB, anchorA);
+    const candidatesB = gridPlacementCandidates(parent, [a, b], spanB.row, spanB.col, anchorA, anchorB);
+    let bestScore = Infinity;
+    let found = false;
+    for (const ca of candidatesA) {
+      for (const cb of candidatesB) {
+        if (gridAreasOverlap(ca, spanA.row, spanA.col, cb, spanB.row, spanB.col)) continue;
+        const score = Math.abs(ca.row - anchorB.row) + Math.abs(ca.col - anchorB.col) + Math.abs(cb.row - anchorA.row) + Math.abs(cb.col - anchorA.col);
+        if (score < bestScore) { bestScore = score; finalA = ca; finalB = cb; found = true; }
+      }
+    }
+    if (!found) return report('These layers cannot be swapped: no room to trade places without resizing');
   }
   const childA = a as GridChild;
   const childB = b as GridChild;
-  const scratchSpan = { row: Math.min(spanA.row, spanTargetA.row), col: Math.min(spanA.col, spanTargetA.col) };
-  try {
-    setGridSpans(childA, scratchSpan.row, scratchSpan.col);
-  } catch (error) {
-    restoreGridChild(childA, anchorA, spanA);
-    return report(`These layers cannot be swapped: ${(error as Error).message}`);
-  }
-  let scratch = findFreeGridCell(parent, scratchSpan.row, scratchSpan.col, [
-    { cell: targetA, rowSpan: spanTargetA.row, colSpan: spanTargetA.col },
-    { cell: targetB, rowSpan: spanTargetB.row, colSpan: spanTargetB.col },
+  const scratch = findFreeGridCell(parent, spanA.row, spanA.col, [
+    { cell: finalA, rowSpan: spanA.row, colSpan: spanA.col },
+    { cell: finalB, rowSpan: spanB.row, colSpan: spanB.col },
   ]);
+  let scratchCell = scratch;
   let addedRows = 0;
-  if (!scratch) {
-    if (parent.gridAutoTracks === 'ROWS') {
-      restoreGridChild(childA, anchorA, spanA);
-      return report('These layers cannot be swapped: the grid has no free cell to move through');
-    }
+  if (!scratchCell) {
+    if (parent.gridAutoTracks === 'ROWS') return report('These layers cannot be swapped: the grid has no free cell to move through');
     try {
       const oldRows = typeof parent.gridRowCount === 'number' ? parent.gridRowCount : 0;
-      parent.gridRowCount = oldRows + scratchSpan.row;
-      scratch = { row: oldRows, col: 0 };
-      addedRows = scratchSpan.row;
+      parent.gridRowCount = oldRows + spanA.row;
+      scratchCell = { row: oldRows, col: 0 };
+      addedRows = spanA.row;
     } catch (error) {
-      restoreGridChild(childA, anchorA, spanA);
       return report(`These layers cannot be swapped: ${(error as Error).message}`);
     }
   }
   try {
-    childA.setGridChildPosition(scratch.row, scratch.col);
-    setGridSpans(childB, Math.min(spanB.row, spanTargetB.row), Math.min(spanB.col, spanTargetB.col));
-    moveAndShapeGridChild(childB, targetB, spanTargetB);
-    moveAndShapeGridChild(childA, targetA, spanTargetA);
+    childA.setGridChildPosition(scratchCell.row, scratchCell.col);
+    childB.setGridChildPosition(finalB.row, finalB.col);
+    childA.setGridChildPosition(finalA.row, finalA.col);
   } catch (error) {
-    restoreGridChild(childB, anchorB, spanB);
-    restoreGridChild(childA, anchorA, spanA);
+    restoreGridChild(childB, anchorB);
+    restoreGridChild(childA, anchorA);
     return report(`These layers cannot be swapped: ${(error as Error).message}`);
   } finally {
     if (addedRows) { try { parent.gridRowCount = parent.gridRowCount - addedRows; } catch (_) { /* best effort grid restoration */ } }
