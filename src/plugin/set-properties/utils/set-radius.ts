@@ -11,7 +11,13 @@ interface setRadiusProps {
 export default function setRadius({ param, value, nodes }: setRadiusProps) {
   const radius = parseNumberWithOptionalUnit(value, ['px']);
 
-  for (const node of nodes) {
+  // In a mixed selection, skip layers that have no corner radius (e.g. text) and apply to the rest.
+  // Only report "not applicable" when nothing in the selection supports radius.
+  const radiusTypes = ['FRAME', 'RECTANGLE', 'POLYGON', 'ELLIPSE', 'STAR', 'VECTOR'];
+  const supportedNodes = nodes.filter((n) => radiusTypes.includes(n.type));
+  const targetNodes = supportedNodes.length > 0 ? supportedNodes : nodes;
+
+  for (const node of targetNodes) {
     const nodeTypeCheck =
       node.type === 'FRAME' ||
       node.type === 'RECTANGLE' ||
