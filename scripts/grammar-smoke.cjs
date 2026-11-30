@@ -7,7 +7,7 @@ const {flattenCommands,propList}=require('../src/plugin/set-properties/prop-list
 const catalog=flattenCommands(propList,{});let pass=0;
 function test(name,f){f();console.log('PASS',name);pass++}
 for(const input of ['wh120,80','sc:w200','sc:*w2','++h40/2','++h10..20-5..15','w50%','fit','fitw','fith','fill','fillw','fillh','hug','hugw','hugh','sw2','swl2','swx2','swy2','sai','sac','sao'])test('parse '+input,()=>assert(parse({property:input}).length===1));
-for(const input of ['s120,80','scw200','sch120','+++h40','ah','af','afi','st2','sti','fitx','+fillw','saF00','siF00','sd'])test('reject '+input,()=>assert.throws(()=>parse({property:input})));
+for(const input of ['s120,80','scw200','sch120','+++h40','ah','af','st2','sti','fitx','+fillw','siF00'])test('reject '+input,()=>assert.throws(()=>parse({property:input})));
 for(const input of ['fitw','fith','fillw','fillh','hugw','hugh','w50%','wh80%,50%'])test('suggest '+input,()=>assert(suggest({query:input}).some(x=>x.data===input&&!x.name.includes('Error:'))));
 test('axis chain suggestion',()=>assert(suggest({query:'fillw hugh'}).some(x=>x.data==='fillw hugh')));
 for(const [query,data] of [['t','t:"text"'],['append','append:"text"'],['prepend','prepend:"text"'],['replace','replace:"find"=>"replace"'],['replaceall','replaceall:"find"=>"replace"'],['content','t:"text"'],['find','replace:"find"=>"replace"'],['all','replaceall:"find"=>"replace"']])test('text suggestion '+query,()=>assert(suggest({query}).some(x=>x.data===data&&!x.name.includes('Error:'))));

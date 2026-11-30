@@ -40,4 +40,14 @@ for (const [query, expectedTop] of Object.entries(expected)) {
   }
 }
 
+// Searching the word "text" must list the text commands (user-confirmed Oct 21 fix), not only the t"" template.
+{
+  const textResults = suggestions({ query: 'text' }).map((item) => item.data);
+  const need = ['lhp', 'lha', 'lhpx', 'lc', 'uc', 'tc', 'lcr', 'ucr', 'senr'];
+  const missing = need.filter((token) => !textResults.includes(token));
+  if (missing.length > 0 || textResults.length < 15) {
+    throw new Error(`Search "text" is missing text commands: ${missing.join(', ')} (got ${textResults.length})`);
+  }
+}
+
 console.log('PASS: exact-value ranking and regression cases');

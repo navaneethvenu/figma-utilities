@@ -1114,7 +1114,21 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
     append: 'append:"text"', prepend: 'prepend:"text"', replace: 'replace:"find"=>"replace"',
   };
   const discoveredText = textDiscovery[query.trim().toLowerCase()];
-  if (discoveredText) return [{ data: discoveredText, name: `${discoveredText} - Text command` }];
+  if (discoveredText) {
+    const discovered = [{ data: discoveredText, name: `${discoveredText} - Text command` }];
+    if (query.trim().toLowerCase() !== 'text') return discovered;
+    // Searching "text" also lists every command in the text group (font, spacing, case, rewrite).
+    const group = Object.values(commands)
+      .filter((command) => command.action && /(^|\s)text(\s|$)/i.test(command.searchText ?? ''))
+      .sort((x, y) => x.shortcut.length - y.shortcut.length || x.shortcut.localeCompare(y.shortcut))
+      .slice(0, 23)
+      .map((command) => {
+        const example = getCommandExamples(command)[0];
+        const data = command.hasValue ? example?.token ?? command.shortcut : command.shortcut;
+        return { data, name: `${data} - ${command.name}${command.hasValue && !example ? ' (Enter Value)' : ''}` };
+      });
+    return [...discovered, ...group.filter((item) => item.data !== discoveredText)];
+  }
   let tokens: string[];
   try {
     tokens = tokenizeParameterInput(query, true).flatMap(splitOriginPrefixedToken);
