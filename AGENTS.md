@@ -32,3 +32,7 @@ The published baseline is `main` at the verified release commit. `dev` is not pu
 ## Reporting
 
 Report the exact branch, commit, changed files, commands and results, native evidence, unresolved risks, and remaining scope. Do not call a candidate release-ready from static checks alone. Keep the final release notes concise and state what was not verified.
+
+## Figma dev plugin binding
+
+Regular Figma and Figma Beta must load the Hotkey development build only from this folder (figma-utils). No agent or Paseo session may import its own Hotkey manifest into regular Figma or Beta, and nobody repoints or reloads the manifest. Run `python3 ~/.cache/instinct/hotkey-precheck.py` before any native smoke and after any Hotkey agent task. It must print only PASS.
