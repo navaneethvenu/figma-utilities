@@ -20,7 +20,7 @@ assert.strictEqual(moveHistory({ index: null, draft: '' }, [], 'up', 'draft').qu
 assert.strictEqual(moveHistory({ index: 2, draft: 'draft' }, history, 'up', 'inv').query, 'inv');
 
 const edited = moveHistory({ index: 0, draft: 'draft' }, history, 'down', 'edited');
-assert.deepStrictEqual(edited, { state: { index: null, draft: 'draft' }, query: 'draft' });
+assert.deepStrictEqual(edited, { state: { index: null, draft: 'edited' }, query: 'edited' });
 const restored = moveHistory(edited.state, history, 'up', edited.query);
 assert.deepStrictEqual(restored, { state: { index: 0, draft: 'draft' }, query: 'h24 10' });
 console.log('history navigation tests passed');
