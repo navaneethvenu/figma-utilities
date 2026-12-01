@@ -8,6 +8,18 @@ interface Suggestion {
   data: string;
 }
 
+function splitSuggestion(item: Suggestion) {
+  const separator = item.name.indexOf(' - ');
+  if (separator < 0) return { shortcut: item.data, label: item.name };
+  return { shortcut: item.name.slice(0, separator), label: item.name.slice(separator + 3) };
+}
+
+function errorMessage(item: Suggestion | undefined) {
+  if (!item) return '';
+  const { label } = splitSuggestion(item);
+  return label.startsWith('Error:') ? label : '';
+}
+
 function App() {
   const [query, setQuery] = React.useState('');
   const [items, setItems] = React.useState<Suggestion[]>([]);
@@ -96,14 +108,17 @@ function App() {
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    historyState.current = { index: null, draft: '' };
+    historyState.current = { index: null, draft: e.target.value };
     setQuery(e.target.value);
     setStatus('');
     sendQuery(e.target.value);
   };
 
   const pick = (item: Suggestion) => {
-    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: item.data } }, '*');
+    if (errorMessage(item)) return;
+    historyState.current = { index: null, draft: item.data };
+    setQuery(item.data);
+    setStatus('');
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -118,14 +133,24 @@ function App() {
         input?.setSelectionRange(result.query.length, result.query.length);
       });
       setStatus('');
-      sendQuery(result.query);
+    } else if (e.key === 'n' && e.ctrlKey) {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, items.length - 1));
+    } else if (e.key === 'p' && e.ctrlKey) {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === 'Enter') {
+      e.preventDefault();
+      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: query } }, '*');
+    } else if (e.key === 'Tab') {
       e.preventDefault();
       if (items[active]) pick(items[active]);
     } else if (e.key === 'Escape') {
       parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*');
     }
   };
+
+  const activeError = errorMessage(items[0]);
 
   React.useEffect(() => {
     listRef.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
@@ -143,19 +168,26 @@ function App() {
         autoComplete="off"
       />
       <ul className="palette-list" ref={listRef}>
-        {items.map((item, i) => (
-          <li
-            key={`${item.data}-${i}`}
-            className={i === active ? 'active' : ''}
-            onMouseEnter={() => setActive(i)}
-            onClick={() => pick(item)}
-          >
-            {item.name}
-          </li>
-        ))}
+        {items.map((item, i) => {
+          const { shortcut, label } = splitSuggestion(item);
+          if (label.startsWith('Error:')) return null;
+          return (
+            <li
+              key={`${item.data}-${i}`}
+              className={i === active ? 'active' : ''}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => pick(item)}
+            >
+              <span className="palette-shortcut">{shortcut}</span>
+              <span className="palette-command">{label}</span>
+            </li>
+          );
+        })}
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
-      <div className="palette-footer">{status || (items[active] ? items[active].data : '')}</div>
+      <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
+        {status || activeError || (items[active] ? `Ctrl+P/Ctrl+N to move · Enter to run · ${items[active].data}` : 'Ctrl+P/Ctrl+N to move · Enter to run')}
+      </div>
     </div>
   );
 }

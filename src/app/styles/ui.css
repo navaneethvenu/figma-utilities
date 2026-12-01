@@ -38,6 +38,21 @@ body {
   text-overflow: ellipsis;
 }
 
+.palette-shortcut {
+  display: inline-block;
+  min-width: 58px;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.palette-command {
+  color: #c8c8c8;
+}
+
+.palette-list li.active .palette-command {
+  color: #fff;
+}
+
 .palette-list li.active {
   background: #0d99ff;
   color: #fff;
@@ -56,4 +71,8 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.palette-footer.error {
+  color: #ff8a8a;
 }
