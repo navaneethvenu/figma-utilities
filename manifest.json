@@ -1,6 +1,6 @@
 {
   "name": "Hotkey",
-"id": "1504713278524433842",
+  "id": "1504713278524433842",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
@@ -9,7 +9,10 @@
     "allowedDomains": ["none"]
   },
   "documentAccess": "dynamic-page",
- 
+  "menu": [
+    {
+      "name": "Set Property",
+      "command": "set-property",
       "parameters": [
         {
           "name": "Property",
@@ -18,6 +21,12 @@
           "description": "Set Property",
           "allowFreeform": false
         }
-      ]
-   
+      ],
+      "parameterOnly": true
+    },
+    {
+      "name": "Hotkey palette",
+      "command": "palette"
+    }
+  ]
 }

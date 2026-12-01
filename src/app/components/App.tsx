@@ -1,30 +1,28 @@
 import React from 'react';
-import logo from '../assets/logo.svg';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 
+interface Suggestion {
+  name: string;
+  data: string;
+}
+
 function App() {
-  // Template UI is currently not wired to plugin runtime execution.
-  const textbox = React.useRef<HTMLInputElement>(undefined);
+  const [query, setQuery] = React.useState('');
+  const [items, setItems] = React.useState<Suggestion[]>([]);
+  const [active, setActive] = React.useState(0);
+  const [status, setStatus] = React.useState('');
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const pending = React.useRef(0);
 
-  const countRef = React.useCallback((element: HTMLInputElement) => {
-    if (element) element.value = '5';
-    textbox.current = element;
-  }, []);
-
-  const onCreate = () => {
-    const count = parseInt(textbox.current.value, 10);
-    parent.postMessage({ pluginMessage: { type: 'create-rectangles', count } }, '*');
-  };
-
-  const onCancel = () => {
-    parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
-  };
-
+  // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
-    // This is how we read messages sent from the plugin controller
+    inputRef.current?.focus();
     window.onmessage = async (event) => {
-      const payload = event.data.pluginMessage;
+      const payload = event.data?.pluginMessage;
+      if (!payload) return;
+      // LIVE production path: image inversion for inv on image fills. Never drop this.
       if (payload?.type === 'hotkey-invert-image') {
         let bitmap: ImageBitmap | undefined;
         try {
@@ -70,25 +68,80 @@ function App() {
         }
         return;
       }
-
-      const { type, message } = payload;
-      if (type === 'create-rectangles') {
-        console.log(`Figma Says: ${message}`);
+      if (payload.type === 'hotkey-suggestions') {
+        if (payload.req !== pending.current) return; // stale response
+        setItems(payload.items || []);
+        setActive(0);
+      } else if (payload.type === 'hotkey-executed') {
+        setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
+        if (payload.ok) {
+          setQuery('');
+          setItems([]);
+          inputRef.current?.focus();
+        }
       }
     };
   }, []);
 
+  const sendQuery = (q: string) => {
+    pending.current += 1;
+    parent.postMessage({ pluginMessage: { type: 'hotkey-query', query: q, req: pending.current } }, '*');
+  };
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+    setStatus('');
+    sendQuery(e.target.value);
+  };
+
+  const pick = (item: Suggestion) => {
+    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: item.data } }, '*');
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, items.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (items[active]) pick(items[active]);
+    } else if (e.key === 'Escape') {
+      parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*');
+    }
+  };
+
+  React.useEffect(() => {
+    listRef.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
   return (
-    <div>
-      <img src={logo} />
-      <h2>Rectangle Creator</h2>
-      <p>
-        Count: <input ref={countRef} />
-      </p>
-      <button id="create" onClick={onCreate}>
-        Create
-      </button>
-      <button onClick={onCancel}>Cancel</button>
+    <div className="palette" onKeyDown={onKeyDown}>
+      <input
+        ref={inputRef}
+        className="palette-input"
+        value={query}
+        onChange={onChange}
+        placeholder="Type a command..."
+        spellCheck={false}
+        autoComplete="off"
+      />
+      <ul className="palette-list" ref={listRef}>
+        {items.map((item, i) => (
+          <li
+            key={`${item.data}-${i}`}
+            className={i === active ? 'active' : ''}
+            onMouseEnter={() => setActive(i)}
+            onClick={() => pick(item)}
+          >
+            {item.name}
+          </li>
+        ))}
+        {!items.length && query && <li className="empty">No matching commands</li>}
+      </ul>
+      <div className="palette-footer">{status || (items[active] ? items[active].data : '')}</div>
     </div>
   );
 }

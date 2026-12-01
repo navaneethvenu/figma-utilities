@@ -2,8 +2,38 @@ import setProperties from './set-properties/set-properties';
 import getSuggestions, { getDefaultSuggestions } from './set-properties/suggestions';
 import { handleInvertImageResponse } from './set-properties/utils/color/invert-image-fills';
 
-figma.ui.onmessage = (message) => {
-  if (message?.type === 'hotkey-invert-image-result') handleInvertImageResponse(message);
+figma.ui.onmessage = async (message) => {
+  if (!message || typeof message !== 'object') return;
+  if (message.type === 'hotkey-invert-image-result') {
+    handleInvertImageResponse(message);
+    return;
+  }
+  if (message.type === 'hotkey-query') {
+    const query = String(message.query ?? '');
+    const items = query.trim()
+      ? getSuggestions({ query }) ?? []
+      : await getDefaultSuggestions();
+    figma.ui.postMessage({ type: 'hotkey-suggestions', req: message.req ?? 0, items });
+    return;
+  }
+  if (message.type === 'hotkey-execute') {
+    const command = String(message.command ?? '').trim();
+    if (!command) return;
+    try {
+      await setProperties({ property: command } as Parameters<typeof setProperties>[0]);
+      figma.ui.postMessage({ type: 'hotkey-executed', ok: true, command });
+    } catch (error) {
+      figma.ui.postMessage({
+        type: 'hotkey-executed',
+        ok: false,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+    return;
+  }
+  if (message.type === 'hotkey-close') {
+    figma.closePlugin();
+  }
 };
 
 figma.parameters.on('input', async ({ key, query, result }) => {
@@ -33,8 +63,14 @@ figma.parameters.on('input', async ({ key, query, result }) => {
 });
 
 figma.on('run', async ({ parameters }: RunEvent) => {
-  if (parameters !== null && parameters !== undefined) {
+  const typed = typeof parameters?.property === 'string' ? parameters.property.trim() : '';
+  if (typed) {
     await setProperties(parameters);
+    figma.closePlugin();
+    return;
   }
-  figma.closePlugin();
+  figma.showUI(__html__, { width: 520, height: 380, themeColors: true });
+  // Pre-paint the list before the first keystroke.
+  const defaults = await getDefaultSuggestions();
+  figma.ui.postMessage({ type: 'hotkey-suggestions', req: 0, items: defaults });
 });

@@ -6,6 +6,7 @@ import setRadius from './utils/set-radius';
 import setStrokeWidth from './utils/stroke/set-stroke-width';
 import setWidth from './utils/set-dimensions/set-width';
 import toggleClip from './utils/toggle-clip';
+import selectionOps from './utils/selection/selection-ops';
 import setSize from './utils/set-dimensions/set-size';
 import setScaleHeight from './utils/set-dimensions/set-scale-height';
 import setScaleWidth from './utils/set-dimensions/set-scale-width';
@@ -830,6 +831,14 @@ const rawPropList: Record<string, PropItem> = {
                   setQuickSelect({ param, nodes });
                 },
               },
+              sela: {
+                name: 'Select All Siblings',
+                shortcut: 'sela',
+                description: 'Select all sibling layers in the current container. With nothing selected, selects all top-level layers.',
+                hasValue: false,
+                allowsNegative: false,
+                action: ({ param, nodes }) => selectionOps({ param, nodes }),
+              },
               root: {
                 name: 'Select Root Ancestor (Strict)',
                 shortcut: 'root',
@@ -903,6 +912,80 @@ const rawPropList: Record<string, PropItem> = {
             },
           },
         },
+      },
+
+      //Selection Ops
+      group: {
+        name: 'Group Selection',
+        shortcut: 'group',
+        description: 'Group the selected layers. Layers must share one container.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      ungroup: {
+        name: 'Ungroup',
+        shortcut: 'ungroup',
+        description: 'Ungroup every selected group; non-groups are skipped.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      lock: {
+        name: 'Lock Layers',
+        shortcut: 'lock',
+        description: 'Lock the selected layers.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      unlock: {
+        name: 'Unlock Layers',
+        shortcut: 'unlock',
+        description: 'Unlock the selected layers.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      hide: {
+        name: 'Hide Layers',
+        shortcut: 'hide',
+        description: 'Hide the selected layers.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      show: {
+        name: 'Show Layers',
+        shortcut: 'show',
+        description: 'Show the selected layers.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      frame: {
+        name: 'Frame Selection',
+        shortcut: 'frame',
+        description: 'Wrap the selected layers in one frame, like Frame selection in Figma.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      alf: {
+        name: 'Auto-layout Frame',
+        shortcut: 'alf',
+        description: 'Wrap the selected layers in one auto-layout frame, direction inferred from layout. On a single selected frame, adds auto layout to it directly.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      rename: {
+        name: 'Rename Layers',
+        shortcut: 'rename',
+        description: 'Use rename:"name" to rename selected layers ($n numbers multiple layers).',
+        hasValue: true,
+        allowsNegative: false,
+        action: ({ param, value, nodes }) => selectionOps({ param, value, nodes }),
       },
 
       //Filter Selection
