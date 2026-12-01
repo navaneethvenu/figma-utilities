@@ -1,7 +1,6 @@
 import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
-import { moveHistory, HistoryNavigationState } from '../history-navigation';
 
 interface Suggestion {
   name: string;
@@ -11,16 +10,15 @@ interface Suggestion {
 function splitSuggestion(item: Suggestion) {
   const separator = item.name.indexOf(' - ');
   if (separator < 0) {
-    if (item.name === item.data) return { shortcut: '', label: item.name };
-    return { shortcut: item.data, label: item.name };
+    return { name: item.name || item.data, description: '' };
   }
-  return { shortcut: item.name.slice(0, separator), label: item.name.slice(separator + 3) };
+  return { name: item.name.slice(0, separator), description: item.name.slice(separator + 3) };
 }
 
 function errorMessage(item: Suggestion | undefined) {
   if (!item) return '';
-  const { label } = splitSuggestion(item);
-  return label.startsWith('Error:') ? label : '';
+  const { description } = splitSuggestion(item);
+  return description.startsWith('Error:') ? description : '';
 }
 
 function App() {
@@ -28,11 +26,11 @@ function App() {
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
   const [status, setStatus] = React.useState('');
-  const [history, setHistory] = React.useState<string[]>([]);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
   const pending = React.useRef(0);
-  const historyState = React.useRef<HistoryNavigationState>({ index: null, draft: '' });
+  const walkDraft = React.useRef('');
+  const walkMode = React.useRef<'empty' | 'typed'>('empty');
 
   // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
@@ -90,12 +88,11 @@ function App() {
         if (payload.req !== pending.current) return; // stale response
         setItems(payload.items || []);
         setActive(0);
-      } else if (payload.type === 'hotkey-history') {
-        setHistory(Array.isArray(payload.history) ? payload.history : []);
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
         if (payload.ok) {
-          historyState.current = { index: null, draft: '' };
+          walkDraft.current = '';
+          walkMode.current = 'empty';
           setQuery('');
           setItems([]);
           parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
@@ -113,29 +110,42 @@ function App() {
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    historyState.current = { index: null, draft: e.target.value };
+    walkDraft.current = e.target.value;
+    walkMode.current = e.target.value ? 'typed' : 'empty';
     setQuery(e.target.value);
+    setActive(0);
     setStatus('');
     sendQuery(e.target.value);
   };
 
   const fill = (item: Suggestion) => {
     if (errorMessage(item)) return;
-    historyState.current = { index: null, draft: item.data };
+    walkDraft.current = item.data;
+    walkMode.current = query ? 'typed' : 'empty';
+    const index = items.indexOf(item);
+    setActive(index < 0 ? 0 : index);
     setQuery(item.data);
     setStatus('');
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      input?.focus();
+      input?.setSelectionRange(item.data.length, item.data.length);
+    });
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const result = moveHistory(historyState.current, history, e.key === 'ArrowUp' ? 'up' : 'down', query);
-      historyState.current = result.state;
-      setQuery(result.query);
+      const hasTypedQuery = walkMode.current === 'typed';
+      const lastIndex = hasTypedQuery ? items.length : Math.max(items.length - 1, 0);
+      const next = e.key === 'ArrowDown' ? Math.min(active + 1, lastIndex) : Math.max(active - 1, 0);
+      setActive(next);
+      setQuery(next === items.length && hasTypedQuery ? walkDraft.current : items[next]?.data ?? query);
       requestAnimationFrame(() => {
         const input = inputRef.current;
         input?.focus();
-        input?.setSelectionRange(result.query.length, result.query.length);
+        const nextQuery = next === items.length && hasTypedQuery ? walkDraft.current : items[next]?.data ?? query;
+        input?.setSelectionRange(nextQuery.length, nextQuery.length);
       });
       setStatus('');
     } else if (e.key === 'n' && e.ctrlKey) {
@@ -174,8 +184,8 @@ function App() {
       />
       <ul className="palette-list" ref={listRef}>
         {items.map((item, i) => {
-          const { shortcut, label } = splitSuggestion(item);
-          if (label.startsWith('Error:')) return null;
+          const { name, description } = splitSuggestion(item);
+          if (description.startsWith('Error:')) return null;
           return (
             <li
               key={`${item.data}-${i}`}
@@ -183,15 +193,15 @@ function App() {
               onMouseEnter={() => setActive(i)}
               onClick={() => fill(item)}
             >
-              <span className="palette-shortcut">{shortcut}</span>
-              <span className="palette-command">{label}</span>
+              <span className="palette-name">{name}</span>
+              <span className="palette-description">{description}</span>
             </li>
           );
         })}
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || 'Up/Down history · Tab fill · Enter run · Esc close'}
+        {status || activeError || 'Up/Down list · Tab fill · Enter run · Esc close'}
       </div>
     </div>
   );

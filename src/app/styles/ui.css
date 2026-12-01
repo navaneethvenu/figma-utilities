@@ -30,6 +30,9 @@ body {
 }
 
 .palette-list li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 16px;
   padding: 7px 14px;
   font-size: 13px;
   cursor: pointer;
@@ -38,18 +41,19 @@ body {
   text-overflow: ellipsis;
 }
 
-.palette-shortcut {
-  display: inline-block;
-  min-width: 58px;
+.palette-name {
   color: #fff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.palette-command {
+.palette-description {
   color: #c8c8c8;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.palette-list li.active .palette-command {
+.palette-list li.active .palette-description {
   color: #fff;
 }
 

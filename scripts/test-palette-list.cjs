@@ -10,8 +10,8 @@ function assertIncludes(source, text, message) {
 
 assertIncludes(app, "e.key === 'n' && e.ctrlKey", 'palette list must support Ctrl+N navigation');
 assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctrl+P navigation');
-assertIncludes(app, 'palette-shortcut', 'suggestions must render a shortcut field');
-assertIncludes(app, 'palette-command', 'suggestions must render a command-name field');
+assertIncludes(app, 'palette-name', 'suggestions must render a command-name field');
+assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
 const typedCommand = 'h24 w100';
@@ -20,6 +20,9 @@ assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
 assertIncludes(app, "setQuery(item.data)", 'row selection must fill the input');
 assertIncludes(app, 'onClick={() => fill(item)}', 'clicking a row must fill without executing');
+assertIncludes(app, "e.key === 'ArrowUp' || e.key === 'ArrowDown'", 'arrows must walk visible rows');
+assertIncludes(app, 'const lastIndex = hasTypedQuery ? items.length', 'typed draft must be the final walk entry');
+assertIncludes(app, 'input?.focus();', 'keyboard walk must retain input focus after row fill');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperties({ property: command }", 'controller must execute typed input');
 assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
 assertIncludes(suggestions, "const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];", 'empty state must have useful fallback commands');
