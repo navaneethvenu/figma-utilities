@@ -4,6 +4,8 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 ## Included
 
+- Rename templates support `$n` for forward 1-based selection numbering and `$N` for reverse 1-based numbering. For the supplied selection order, the first layer gets the highest `$N` value and the last gets 1; both tokens can appear in one template. Evidence: `src/plugin/set-properties/utils/selection/selection-ops.ts` and `scripts/test-selection-ops.cjs` (source/mock verified; native Figma ordering is not verified here).
+
 - Existing `swap`, `swapx`, and `swapy` commands use the reviewed contextual behavior for free-positioned geometry, auto-layout order slots, cross-container moves, restriction preflight, and rollback. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts`, `scripts/contextual-swap-harness.ts`, and validated component commit `7059951`.
 - Existing `reverse` and `rotate` commands are included with visual reading-order semantics for free-positioned layers and deterministic sibling-slot semantics for auto-layout. Typed shortcuts and display names are distinct and unambiguous: `reverse`/“Reverse positions” and `rotate`/“Rotate positions”. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts` and the contextual-swap harness.
 - Existing `lhp` and `lhpx` handle AUTO, mixed-font, mixed-size, and mixed-line-height text ranges by measuring or converting each styled range. `lha` resets line height to Auto. Evidence: `src/plugin/set-properties/utils/text/set-text-spacing.ts`, `scripts/verify-lineheight-smoke.cjs`, and reviewed lineage `29a6abf`, `ccd38d0`, `d5e5f53`, `7f7b989`, `395949f`.
