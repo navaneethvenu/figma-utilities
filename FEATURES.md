@@ -20,6 +20,7 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 - Published baseline: 126 executable declarations. The integrated source generates 183 executable entries and 37 groups, excluding parser-only text mutations. The source/parser audit exercised 732 executable examples, 43,416 generated cases, and 105,788 suggestion labels. These are source/mock checks, not native Figma evidence. Existing `swap`, `swapx`, `swapy`, `lhp`, and `lhpx` retain their syntax.
 - Current-round implementation adds the reviewed arrange/alignment family, text mutation family, and safe fill inversion described above. Suggestions and command-name discovery must expose canonical names and aliases without changing existing learned command behavior.
+- `tidy` adds a Tidy Up Arrange command. It keeps selected siblings in their existing order, chooses a horizontal row when the selection's horizontal span is at least its vertical span and a vertical column otherwise, then equalizes the edge-to-edge gaps while preserving the outer bounds and sizes. It refuses fewer than two layers, mixed parents, auto-layout parents, locked layers, or rotated layers with a clear error. Source/mock verification only; no native Figma smoke was run.
 - The actionless `sel` container remains excluded from executable discovery.
 
 ## Verification boundary
