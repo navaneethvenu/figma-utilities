@@ -1,0 +1,14 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const ts = require('typescript');
+require.extensions['.ts'] = (m, f) => m._compile(ts.transpileModule(fs.readFileSync(f, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 }, fileName: f }).outputText, f);
+const errors = []; global.figma = { getSelectionColors: () => ({ paints: [{ type: 'SOLID', color: { r: 1, g: 0, b: 0 }, opacity: .4, boundVariables: {} }, { type: 'SOLID', color: { r: 0, g: 1, b: 0 }, opacity: .7, boundVariables: {} }] }), notify: () => {} };
+const swap = require(path.join(__dirname, '../src/plugin/set-properties/utils/swap/swap-colours.ts')).swapSelectedFills;
+const red = { type: 'SOLID', color: { r: 1, g: 0, b: 0 }, opacity: .4, boundVariables: {} }, green = { type: 'SOLID', color: { r: 0, g: 1, b: 0 }, opacity: .7, boundVariables: {} };
+const child = { type: 'RECTANGLE', fills: [red], strokes: [red], children: [] }; const parent = { type: 'FRAME', fills: [green], children: [child] }; swap({ nodes: [parent] }); assert.deepStrictEqual(parent.fills[0], red); assert.deepStrictEqual(child.fills[0], green); assert.deepStrictEqual(child.strokes, [red]);
+const expectRejected = (node, before) => { assert.throws(() => swap({ nodes: [node] }), /style-backed or variable-bound/); assert.strictEqual(JSON.stringify(node.fills), before); };
+const bound = { type: 'RECTANGLE', fills: [{ ...red, boundVariables: { color: { type: 'VARIABLE_ALIAS', id: 'VariableID:1' } } }], children: [] }; expectRejected(bound, JSON.stringify(bound.fills));
+const styled = { type: 'RECTANGLE', fillStyleId: 'S:1', fills: [red], children: [] }; expectRejected(styled, JSON.stringify(styled.fills));
+console.log('PASS: swapf exchanges selected fill paints through descendants and preserves strokes');
+console.log('Boundary: native Figma style/variable paint assignment and host failure injection remain unverified.');

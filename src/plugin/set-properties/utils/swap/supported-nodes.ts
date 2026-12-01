@@ -6,8 +6,6 @@ type UnsupportedNodes =
   | TableNode
   | SlideRowNode
   | SlideGridNode
-  | BooleanOperationNode
-  | SectionNode
   | InteractiveSlideElementNode
   | FigjamNodes;
 
@@ -16,8 +14,6 @@ const unsupportedNodes: NodeType[] = [
   'TABLE',
   'SLIDE_ROW',
   'SLIDE_GRID',
-  'BOOLEAN_OPERATION',
-  'SECTION',
   'INTERACTIVE_SLIDE_ELEMENT',
   ...figjamNodes,
 ];

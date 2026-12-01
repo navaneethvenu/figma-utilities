@@ -5,15 +5,20 @@
   "license": "ISC",
   "scripts": {
     "build": "webpack --mode=production",
+    "test:swap": "tsc --noEmit --skipLibCheck && rm -rf /private/tmp/contextual-swap-harness && tsc --outDir /private/tmp/contextual-swap-harness --module commonjs --noEmitOnError true --noUnusedLocals false --skipLibCheck && node /private/tmp/contextual-swap-harness/scripts/contextual-swap-harness.js",
     "build:watch": "webpack --mode=development --watch",
-    "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' "
+    "docs:commands": "node scripts/generate-commands.cjs",
+    "test:image-invert": "node scripts/test-invert-image.cjs",
+    "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' ",
+    "prebuild": "node scripts/verify-command-searchability.cjs",
+    "test:search": "node scripts/verify-command-searchability.cjs"
   },
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@figma/plugin-typings": "^1.112.0",
+    "@figma/plugin-typings": "^1.123.0",
     "@types/react": "^18.0.17",
     "@types/react-dom": "^18.0.6",
     "css-loader": "^6.7.1",
