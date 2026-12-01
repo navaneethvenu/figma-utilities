@@ -259,5 +259,6 @@ export default async function setProperties(parameters: { [key: string]: string 
   } catch (e: any) {
     console.log(e);
     figma.notify(e.message);
+    throw e;
   }
 }

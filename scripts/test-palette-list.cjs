@@ -12,6 +12,12 @@ assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctr
 assertIncludes(app, 'palette-shortcut', 'suggestions must render a shortcut field');
 assertIncludes(app, 'palette-command', 'suggestions must render a command-name field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
+assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
+assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
+assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
+assertIncludes(app, "setQuery(item.data)", 'row selection must fill the input');
+assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperties({ property: command }", 'controller must execute typed input');
+assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
 assertIncludes(suggestions, "const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];", 'empty state must have useful fallback commands');
 assertIncludes(suggestions, 'if (suggestions.length > 0) return suggestions;', 'history must remain the first empty-state source');
 
