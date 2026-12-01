@@ -173,15 +173,21 @@ function App() {
 
   return (
     <div className="palette" onKeyDown={onKeyDown}>
-      <input
-        ref={inputRef}
-        className="palette-input"
-        value={query}
-        onChange={onChange}
-        placeholder="Type a command..."
-        spellCheck={false}
-        autoComplete="off"
-      />
+      <div className="palette-header">
+        <div className="palette-brand"><span className="palette-flame" aria-hidden="true">🔥</span><span>Hotkey</span></div>
+        <button className="palette-close" type="button" aria-label="Close palette" onClick={() => parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*')}>×</button>
+      </div>
+      <div className="palette-input-row">
+        <input
+          ref={inputRef}
+          className="palette-input"
+          value={query}
+          onChange={onChange}
+          placeholder="Type a command..."
+          spellCheck={false}
+          autoComplete="off"
+        />
+      </div>
       <ul className="palette-list" ref={listRef}>
         {items.map((item, i) => {
           const { name, description } = splitSuggestion(item);
@@ -201,7 +207,7 @@ function App() {
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || 'Up/Down list · Tab fill · Enter run · Esc close'}
+        {status || activeError || <><span className="palette-keycap">↑↓</span><span>to traverse the list</span><span className="palette-keycap">Enter</span><span>run</span><span className="palette-keycap">Esc</span><span>Close</span></>}
       </div>
     </div>
   );

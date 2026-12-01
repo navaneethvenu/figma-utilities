@@ -75,7 +75,7 @@ figma.on('run', async ({ parameters }: RunEvent) => {
     figma.closePlugin();
     return;
   }
-  figma.showUI(__html__, { width: 520, height: 380, themeColors: true });
+  figma.showUI(__html__, { width: 616, height: 446, themeColors: true });
   // Pre-paint the list before the first keystroke.
   const defaults = await getDefaultSuggestions();
   figma.ui.postMessage({ type: 'hotkey-suggestions', req: 0, items: defaults });

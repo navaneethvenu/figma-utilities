@@ -23,6 +23,12 @@ assertIncludes(app, 'onClick={() => fill(item)}', 'clicking a row must fill with
 assertIncludes(app, "e.key === 'ArrowUp' || e.key === 'ArrowDown'", 'arrows must walk visible rows');
 assertIncludes(app, 'const lastIndex = hasTypedQuery ? items.length', 'typed draft must be the final walk entry');
 assertIncludes(app, 'input?.focus();', 'keyboard walk must retain input focus after row fill');
+assertIncludes(app, 'palette-header', 'warm palette must render a header');
+assertIncludes(app, 'palette-keycap', 'warm palette must render footer keycaps');
+assertIncludes(app, "onClick={() => fill(item)}", 'row click must remain fill-only');
+assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'width: 616px', 'warm palette must use the selected width');
+assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'linear-gradient', 'selected rows must use a warm gradient');
+assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), 'width: 616, height: 446', 'warm palette must open at the selected size');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperties({ property: command }", 'controller must execute typed input');
 assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
 assertIncludes(suggestions, "const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];", 'empty state must have useful fallback commands');
