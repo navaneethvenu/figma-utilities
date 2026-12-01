@@ -2033,6 +2033,7 @@ const rawPropList: Record<string, PropItem> = {
           bwd: { name: 'Send Backward', shortcut: 'bwd', hasValue: false, action: ({ nodes }) => arrangeLayers('bwd', nodes) },
           dh: { name: 'Distribute Horizontally', shortcut: 'dh', hasValue: false, action: ({ nodes }) => arrangeLayers('dh', nodes) },
           dv: { name: 'Distribute Vertically', shortcut: 'dv', hasValue: false, action: ({ nodes }) => arrangeLayers('dv', nodes) },
+          tidy: { name: 'Tidy Up', shortcut: 'tidy', hasValue: false, action: ({ nodes }) => arrangeLayers('tidy', nodes) },
         },
       },
       wf: {
