@@ -1,4 +1,5 @@
 const fs = require('fs');
+const assert = require('assert');
 
 const app = fs.readFileSync('src/app/components/App.tsx', 'utf8');
 const suggestions = fs.readFileSync('src/plugin/set-properties/suggestions.ts', 'utf8');

@@ -20,7 +20,10 @@ export function moveHistory(
   }
 
   if (state.index === null) return { state, query };
-  if (state.index === 0) return { state: { index: null, draft: query }, query };
+  if (state.index === 0) {
+    const draft = query === history[0] ? state.draft : query;
+    return { state: { index: null, draft }, query: draft };
+  }
 
   const nextIndex = state.index - 1;
   return { state: { index: nextIndex, draft: state.draft }, query: history[nextIndex] };
