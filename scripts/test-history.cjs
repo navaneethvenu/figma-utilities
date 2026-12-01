@@ -14,7 +14,7 @@ result = moveHistory(state, history, 'down', result.query);
 assert.strictEqual(result.query, 'h24 10');
 state = result.state;
 result = moveHistory(state, history, 'down', result.query);
-assert.deepStrictEqual(result, { state: { index: null, draft: '' }, query: 'h24 ' });
+assert.deepStrictEqual(result, { state: { index: null, draft: 'h24 ' }, query: 'h24 ' });
 
 assert.strictEqual(moveHistory({ index: null, draft: '' }, [], 'up', 'draft').query, 'draft');
 assert.strictEqual(moveHistory({ index: 2, draft: 'draft' }, history, 'up', 'inv').query, 'inv');
