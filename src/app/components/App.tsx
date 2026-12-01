@@ -119,7 +119,7 @@ function App() {
     sendQuery(e.target.value);
   };
 
-  const pick = (item: Suggestion) => {
+  const fill = (item: Suggestion) => {
     if (errorMessage(item)) return;
     historyState.current = { index: null, draft: item.data };
     setQuery(item.data);
@@ -149,7 +149,7 @@ function App() {
       parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: query } }, '*');
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      if (items[active]) pick(items[active]);
+      if (items[active]) fill(items[active]);
     } else if (e.key === 'Escape') {
       parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*');
     }
@@ -181,7 +181,7 @@ function App() {
               key={`${item.data}-${i}`}
               className={i === active ? 'active' : ''}
               onMouseEnter={() => setActive(i)}
-              onClick={() => pick(item)}
+              onClick={() => fill(item)}
             >
               <span className="palette-shortcut">{shortcut}</span>
               <span className="palette-command">{label}</span>

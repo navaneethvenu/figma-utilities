@@ -19,7 +19,7 @@ assert.strictEqual(typedCommand, 'h24 w100', 'Enter fixture must remain an exact
 assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
 assertIncludes(app, "setQuery(item.data)", 'row selection must fill the input');
-assertIncludes(app, 'onClick={() => pick(item)}', 'clicking a row must fill without executing');
+assertIncludes(app, 'onClick={() => fill(item)}', 'clicking a row must fill without executing');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperties({ property: command }", 'controller must execute typed input');
 assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
 assertIncludes(suggestions, "const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];", 'empty state must have useful fallback commands');
