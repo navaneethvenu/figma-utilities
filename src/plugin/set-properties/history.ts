@@ -1,5 +1,9 @@
 import { ParsedParameter } from './parse-params';
 
+export function historyEntryToCommand(entry: ParsedParameter[]): string {
+  return entry.map(({ param, value, raw }) => raw ?? `${param}${value}`).join(' ');
+}
+
 export async function addHistory(parsedParams: ParsedParameter[]) {
   try {
     // Read the existing history

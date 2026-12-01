@@ -1,6 +1,7 @@
 import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
+import { moveHistory, HistoryNavigationState } from '../history-navigation';
 
 interface Suggestion {
   name: string;
@@ -12,9 +13,11 @@ function App() {
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
   const [status, setStatus] = React.useState('');
+  const [history, setHistory] = React.useState<string[]>([]);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
   const pending = React.useRef(0);
+  const historyState = React.useRef<HistoryNavigationState>({ index: null, draft: '' });
 
   // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
@@ -72,15 +75,19 @@ function App() {
         if (payload.req !== pending.current) return; // stale response
         setItems(payload.items || []);
         setActive(0);
+      } else if (payload.type === 'hotkey-history') {
+        setHistory(Array.isArray(payload.history) ? payload.history : []);
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
         if (payload.ok) {
+          historyState.current = { index: null, draft: '' };
           setQuery('');
           setItems([]);
           inputRef.current?.focus();
         }
       }
     };
+    parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
   }, []);
 
   const sendQuery = (q: string) => {
@@ -89,6 +96,7 @@ function App() {
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    historyState.current = { index: null, draft: '' };
     setQuery(e.target.value);
     setStatus('');
     sendQuery(e.target.value);
@@ -99,12 +107,18 @@ function App() {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, items.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((a) => Math.max(a - 1, 0));
+      const result = moveHistory(historyState.current, history, e.key === 'ArrowUp' ? 'up' : 'down', query);
+      historyState.current = result.state;
+      setQuery(result.query);
+      requestAnimationFrame(() => {
+        const input = inputRef.current;
+        input?.focus();
+        input?.setSelectionRange(result.query.length, result.query.length);
+      });
+      setStatus('');
+      sendQuery(result.query);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (items[active]) pick(items[active]);

@@ -1,6 +1,7 @@
 import setProperties from './set-properties/set-properties';
 import getSuggestions, { getDefaultSuggestions } from './set-properties/suggestions';
 import { handleInvertImageResponse } from './set-properties/utils/color/invert-image-fills';
+import { getHistory, historyEntryToCommand } from './set-properties/history';
 
 figma.ui.onmessage = async (message) => {
   if (!message || typeof message !== 'object') return;
@@ -14,6 +15,11 @@ figma.ui.onmessage = async (message) => {
       ? getSuggestions({ query }) ?? []
       : await getDefaultSuggestions();
     figma.ui.postMessage({ type: 'hotkey-suggestions', req: message.req ?? 0, items });
+    return;
+  }
+  if (message.type === 'hotkey-history') {
+    const history = await getHistory();
+    figma.ui.postMessage({ type: 'hotkey-history', history: history.map(historyEntryToCommand) });
     return;
   }
   if (message.type === 'hotkey-execute') {
@@ -73,4 +79,6 @@ figma.on('run', async ({ parameters }: RunEvent) => {
   // Pre-paint the list before the first keystroke.
   const defaults = await getDefaultSuggestions();
   figma.ui.postMessage({ type: 'hotkey-suggestions', req: 0, items: defaults });
+  const history = await getHistory();
+  figma.ui.postMessage({ type: 'hotkey-history', history: history.map(historyEntryToCommand) });
 });
