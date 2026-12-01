@@ -27,7 +27,18 @@ module.exports = (env, argv) => ({
   },
 
   // Webpack tries these extensions for you if you omit the extension like "import './file'"
-  resolve: { extensions: ['.tsx', '.ts', '.jsx', '.js'] },
+  resolve: {
+    extensions: ['.tsx', '.ts', '.jsx', '.js'],
+    // Force a single React copy: without this, react/scheduler resolved from the
+    // sibling dev repo (~/Documents/Projects/figma-utils/node_modules) while other
+    // modules used this worktree's copies, producing two React instances and
+    // "Cannot read properties of null (reading 'useState')" at runtime.
+    alias: {
+      react: path.resolve(__dirname, 'node_modules/react'),
+      'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
+      scheduler: path.resolve(__dirname, 'node_modules/scheduler'),
+    },
+  },
 
   output: {
     filename: '[name].js',
