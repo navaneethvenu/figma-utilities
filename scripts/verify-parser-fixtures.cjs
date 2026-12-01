@@ -6,6 +6,7 @@ const { execFileSync } = require('child_process');
 const ts = require('typescript');
 
 const root = path.join(__dirname, '..');
+const catalog = require(path.join(root, 'docs/generated/commands.json')).commands;
 const baseline = '96ea3df4cee3a5709f284e3482c243b0e16d46af';
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hotkey-v23-parser-'));
 const archive = execFileSync('git', ['archive', '--format=tar', baseline, 'src/plugin'], { cwd: root });
@@ -27,10 +28,31 @@ const legacy = [
   'sc:w10..50', '+w10', '-h24',
 ];
 for (const token of legacy) assert.deepStrictEqual(parse(newParse, token), parse(oldParse, token), `published parser changed: ${token}`);
-for (const token of ['t:"hello"', 'replace:"a"=>"b"', 'replaceall:"a"=>"b"', 'append:"x"', 'prepend:"x"', 'split', 'split:","', 'ts14']) {
+for (const token of [
+  't:"hello"',
+  't:"a"=>"b"',
+  'all:t:"a"=>"b"',
+  'replace:"a"=>"b"',
+  'replaceall:"a"=>"b"',
+  'append:"x"',
+  'prepend:"x"',
+  '+t:"x"',
+  'pre:+t:"x"',
+  'post:+t:"x"',
+  '*t3',
+  'split',
+  'split:","',
+  'ts14',
+]) {
   const result = parse(newParse, token); assert.strictEqual(result.ok, true, `candidate parser rejected ${token}`);
 }
 assert.strictEqual(parse(newParse, 'fs14').ok, false, 'removed fs14 must remain rejected');
+for (const parserOnly of ['t', 'replace', 'replaceall', 'append', 'prepend', '+t', 'pre:+t', 'post:+t', '*t', 'split']) {
+  assert(!catalog.some((command) => command.token === parserOnly), `parser-only text form leaked into catalog: ${parserOnly}`);
+}
+for (const shortcut of ['uc', 'lc', 'tc', 'smc', 'ucr', 'lcr', 'tcr', 'senr', 'upper', 'lower', 'sentence', 'title']) {
+  assert(catalog.some((command) => command.token === shortcut), `missing text case catalog command: ${shortcut}`);
+}
 
 // Exercise the real candidate executor dispatch for representative parser-driven commands.
 const setProperties = require(path.join(root, 'src/plugin/set-properties/set-properties.ts')).default;
@@ -41,5 +63,5 @@ figma.currentPage.selection = [node];
 (async () => {
   await setProperties({ fixture: 'ts14' }); assert.strictEqual(node.fontSize, 14, 'ts14 executor dispatch failed');
   await setProperties({ fixture: 'uc' }); assert.strictEqual(node.textCase, 'UPPER', 'uc executor dispatch failed');
-console.log(`PASS: ${legacy.length} baseline parser fixtures equivalent, 8 candidate-only parser fixtures, and 2 executor dispatch assertions`);
+console.log(`PASS: ${legacy.length} baseline parser fixtures equivalent, parser-only text forms excluded from catalog, case command catalog coverage, and 2 executor dispatch assertions`);
 })().catch((error) => { console.error(error); process.exitCode = 1; });

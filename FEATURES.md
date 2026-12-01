@@ -15,6 +15,7 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 - Bare `inv` covers safe SOLID, GRADIENT_LINEAR/RADIAL/ANGULAR/DIAMOND, and IMAGE fills. Alpha, opacity, gradient-stop positions, transforms, blend mode, visibility, and unrelated paint metadata are preserved. Mixed fills, variable-bound paints, style-backed fills, unsupported paint types, unavailable images, UI failures, and assignment failures are skipped or reported without claiming success. This expanded behavior is source/mock verified only until native smoke.
 - Restored built command families include fill and stroke paint editing, node creation and text duplication, Auto Layout behavior, text case/formatting, `each(...)` selection/range loops, and `split` text cloning. `split` supports a default space delimiter and quoted delimiters, preserves source selection order, skips unsupported selected nodes, and reports font/clone failures without claiming a complete split. Evidence is in the restored utility modules, parser, command smoke suite, and feature-loss guard.
+- Text utility audit: parser-only mutations (`t`, `replace`, `replaceall`, `append`, `prepend`, legacy `+t`/`pre:+t`/`post:+t`, `*t`, and `split`) are executable through the parser but intentionally excluded from the generated command catalog; focused parser coverage now guards that boundary. Case/format commands are catalogued and executor-tested, but overlapping case vocabulary remains owner-sensitive.
 
 ## Catalog and exclusions
 
