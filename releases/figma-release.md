@@ -10,7 +10,7 @@
 
 ## Version 24
 
-- Published notes: approved by the owner at 22:09 IST on 2026-11-30 (review document hotkey-v24-release-notes-d94b7f18.md) and published verbatim.
+- Published notes: approved by the owner at 22:09 IST on 2026-11-30 and published verbatim; the exact final text is preserved in `releases/v24-published-notes.md` (verified byte-identical to the live Community page on 2026-12-01).
 - Scope: text operations (split, set/append/prepend/replace, styling and case rewrites), node creation and `each(...)` loops, fill and stroke add/insert/delete/invert and `swapf`, Auto Layout fixed sizing (`afi`, `awfi`, `ahfi`), axis-restricted `swapx`/`swapy`, `reverse`/`rotate`, alignment and arrange commands, line-height handling with `lha`, and parser/search suggestion parity.
 - 61 commands are new against the 126 published V23 action entries; the owner approved the new-command set before publish.
 - Preparation-round writer drafts for this release live on this branch (`releases/v24*.md`); their "draft" and "unreleased" status lines describe the preparation round, not the published state.
