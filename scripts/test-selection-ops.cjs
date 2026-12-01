@@ -91,5 +91,16 @@ assert.strictEqual(a3.name, 'btn 2');
 selectionOps({ param: 'rename', value: 'via-value', nodes: [b1] });
 assert.strictEqual(b1.name, 'via-value');
 
+// rename through the real parser: quoted template must reach selectionOps as param+value, not fail numeric validation
+{
+  const parseParameters = require('../src/plugin/set-properties/parse-params.ts').default;
+  const parsed = parseParameters({ parameters: 'rename:"smoke test $n"' });
+  assert.strictEqual(parsed.length, 1);
+  assert.strictEqual(parsed[0].param, 'rename');
+  selectionOps({ param: parsed[0].param, value: parsed[0].value, nodes: [a2, a3] });
+  assert.deepStrictEqual([a2.name, a3.name], ['smoke test 1', 'smoke test 2']);
+  assert.throws(() => parseParameters({ parameters: 'rename100' }));
+}
+
 console.log('PASS: selection-ops sela/group/ungroup/lock/unlock/hide/show/rename incl. cross-parent refusal and $n numbering');
 console.log('Boundary: native Figma selection ordering and group index behavior remain for the idle-window native check.');

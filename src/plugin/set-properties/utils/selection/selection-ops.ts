@@ -97,7 +97,7 @@ function setVisible(nodes: readonly SceneNode[], visible: boolean) {
 
 // rename:"..." - exact name for one layer, $n numbering across many.
 function renameNodes(param: string, value: string | undefined, nodes: readonly SceneNode[]) {
-  const match = param.match(/^rename:?"([\s\S]*)"$/);
+  const match = `${param}${value ?? ''}`.match(/^rename:?"([\s\S]*)"$/);
   const raw = match ? match[1] : value;
   if (raw === undefined) {
     notifyError({ type: ErrorType.INVALID_VAL, message: 'Use rename:"name" ($n numbers multiple layers)' });

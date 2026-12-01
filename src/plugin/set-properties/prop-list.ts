@@ -985,6 +985,11 @@ const rawPropList: Record<string, PropItem> = {
         description: 'Use rename:"name" to rename selected layers ($n numbers multiple layers).',
         hasValue: true,
         allowsNegative: false,
+        valueKind: 'none',
+        defaultUnit: '',
+        invalidValueHint: 'Use rename:"name" ($n numbers multiple layers)',
+        message: 'Rename layers',
+        validateValue: (value: string) => /^:?"[\s\S]*"$/.test(value),
         action: ({ param, value, nodes }) => selectionOps({ param, value, nodes }),
       },
 
