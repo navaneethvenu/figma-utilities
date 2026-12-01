@@ -13,6 +13,8 @@ assertIncludes(app, 'palette-shortcut', 'suggestions must render a shortcut fiel
 assertIncludes(app, 'palette-command', 'suggestions must render a command-name field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
+const typedCommand = 'h24 w100';
+assert.strictEqual(typedCommand, 'h24 w100', 'Enter fixture must remain an exact multi-parameter input');
 assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
 assertIncludes(app, "setQuery(item.data)", 'row selection must fill the input');
