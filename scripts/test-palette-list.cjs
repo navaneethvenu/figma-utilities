@@ -27,5 +27,8 @@ assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperti
 assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
 assertIncludes(suggestions, "const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];", 'empty state must have useful fallback commands');
 assertIncludes(suggestions, 'if (suggestions.length > 0) return suggestions;', 'history must remain the first empty-state source');
+assertIncludes(suggestions, 'const textDescriptions', 'history must resolve text command descriptions');
+assertIncludes(suggestions, 'command?.description', 'history must resolve catalog descriptions');
+assertIncludes(suggestions, 'replaceall: \'Replace all', 'parameterized history must use its base description');
 
 console.log('palette list contract: PASS');
