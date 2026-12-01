@@ -87,6 +87,15 @@ assert.strictEqual(a1.name, 'Hero');
 selectionOps({ param: 'rename:"btn $n"', nodes: [a2, a3] });
 assert.strictEqual(a2.name, 'btn 1');
 assert.strictEqual(a3.name, 'btn 2');
+// rename multi with $N: selection order is first to last, so the first gets the highest number
+selectionOps({ param: 'rename:"card $N"', nodes: [a1, a2, a3] });
+assert.deepStrictEqual([a1.name, a2.name, a3.name], ['card 3', 'card 2', 'card 1']);
+// mixed $n and $N use the same selection order
+selectionOps({ param: 'rename:"row $n of $N"', nodes: [a1, a2, a3] });
+assert.deepStrictEqual([a1.name, a2.name, a3.name], ['row 1 of 3', 'row 2 of 2', 'row 3 of 1']);
+// one layer gets 1 from either token
+selectionOps({ param: 'rename:"single $n-$N"', nodes: [a1] });
+assert.strictEqual(a1.name, 'single 1-1');
 // rename multi without $n: every layer gets exactly the name, no numbering
 selectionOps({ param: 'rename:"Card"', nodes: [a2, a3] });
 assert.strictEqual(a2.name, 'Card');
@@ -106,5 +115,5 @@ assert.strictEqual(b1.name, 'via-value');
   assert.throws(() => parseParameters({ parameters: 'rename100' }));
 }
 
-console.log('PASS: selection-ops sela/group/ungroup/lock/unlock/hide/show/rename incl. cross-parent refusal exact-name multi rename and $n numbering');
-console.log('Boundary: native Figma selection ordering and group index behavior remain for the idle-window native check.');
+console.log('PASS: selection-ops sela/group/ungroup/lock/unlock/hide/show/rename incl. cross-parent refusal exact-name multi rename and forward/reverse numbering');
+console.log('Boundary: rename numbering follows the supplied selection array order; native Figma selection ordering and group index behavior remain for the idle-window native check.');
