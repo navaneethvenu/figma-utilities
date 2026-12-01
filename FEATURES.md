@@ -1,3 +1,24 @@
+# Version 25 candidate scope, unreleased
+
+This candidate is published Version 24 main (`e58d50a`) plus ten new layer commands. Nothing else from dev is included; the Hotkey palette and its menu entry stay on dev and are not part of this candidate.
+
+## Included
+
+- `sela` selects all sibling layers in the current container; with nothing selected it selects every top-level layer.
+- `group` groups the selected layers (they must share one container). `ungroup` ungroups every selected group and skips non-groups.
+- `lock` and `unlock`, `hide` and `show` set the matching property on the selected layers.
+- `rename:"name"` renames the selected layers. `$n` is replaced by the layer's position (1, 2, 3...). With several layers and no `$n`, a space and the number are added after the name. With one layer and no `$n`, the name is used as given. Empty names are refused.
+- `frame` wraps the whole selection in one frame (common parent only; refuses with a one-line message when nothing is selected or layers are in different containers).
+- `alf` wraps the selection in an auto layout frame with direction, spacing and padding inferred from the layout. On a single selected frame it turns auto layout on for that frame. `al` is unchanged (Align Left).
+- Evidence: `src/plugin/set-properties/utils/selection/selection-ops.ts`, command declarations in `src/plugin/set-properties/prop-list.ts`, tests in `scripts/test-selection-ops.cjs` (selection ops through a mocked Figma, plus rename through the real parser).
+
+## Verification boundary
+
+- Native Figma (Dec 1, disposable draft, development build): menu entries, `sela`, `group`, `ungroup`, `lock`, `unlock`, `hide`, `show`, `rename:"smoke test $n"` on two layers, `frame` on two layers, and `alf` on one selected frame passed. On the overlapping test layers `alf` inferred a negative gap.
+- Not verified natively: `rename` on three or more layers or against canvas order, `alf` on a multi-layer selection, `frame` and `alf` have no dedicated mocked tests.
+- Catalog: 205 executable shortcuts in V24 main, 215 here; none removed.
+- No release publication, main movement, or release-ledger update is recorded here.
+
 # Version 24 candidate scope, unreleased
 
 This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482c243b0e16d46af`. Native Figma evidence is recorded only for the earlier focused runner surfaces; the current expanded source changes require fresh native smoke.
