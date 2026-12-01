@@ -10,7 +10,10 @@ interface Suggestion {
 
 function splitSuggestion(item: Suggestion) {
   const separator = item.name.indexOf(' - ');
-  if (separator < 0) return { shortcut: item.data, label: item.name };
+  if (separator < 0) {
+    if (item.name === item.data) return { shortcut: '', label: item.name };
+    return { shortcut: item.data, label: item.name };
+  }
   return { shortcut: item.name.slice(0, separator), label: item.name.slice(separator + 3) };
 }
 
@@ -95,6 +98,8 @@ function App() {
           historyState.current = { index: null, draft: '' };
           setQuery('');
           setItems([]);
+          parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
+          sendQuery('');
           inputRef.current?.focus();
         }
       }
@@ -186,7 +191,7 @@ function App() {
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || (items[active] ? `Ctrl+P/Ctrl+N to move · Enter to run · ${items[active].data}` : 'Ctrl+P/Ctrl+N to move · Enter to run')}
+        {status || activeError || 'Up/Down history · Tab fill · Enter run · Esc close'}
       </div>
     </div>
   );
