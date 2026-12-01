@@ -95,12 +95,12 @@ function setVisible(nodes: readonly SceneNode[], visible: boolean) {
   notifyOk(`${visible ? 'Showed' : 'Hid'} ${nodes.length} layer${nodes.length === 1 ? '' : 's'}`);
 }
 
-// rename:"..." - exact name for one layer, $n numbering across many.
+// rename:"..." - every selected layer gets exactly the name; $n is replaced by the layer position (1-based).
 function renameNodes(param: string, value: string | undefined, nodes: readonly SceneNode[]) {
   const match = `${param}${value ?? ''}`.match(/^rename:?"([\s\S]*)"$/);
   const raw = match ? match[1] : value;
   if (raw === undefined) {
-    notifyError({ type: ErrorType.INVALID_VAL, message: 'Use rename:"name" ($n numbers multiple layers)' });
+    notifyError({ type: ErrorType.INVALID_VAL, message: 'Use rename:"name" ($n = layer number)' });
     return;
   }
   const template = raw;
@@ -109,7 +109,7 @@ function renameNodes(param: string, value: string | undefined, nodes: readonly S
     return;
   }
   nodes.forEach((node, i) => {
-    node.name = template.includes('$n') ? template.replace(/\$n/g, String(i + 1)) : nodes.length > 1 ? `${template} ${i + 1}` : template;
+    node.name = template.replace(/\$n/g, String(i + 1));
   });
   notifyOk(`Renamed ${nodes.length} layer${nodes.length === 1 ? '' : 's'}`);
 }
