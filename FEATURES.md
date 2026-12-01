@@ -7,15 +7,16 @@ This candidate is published Version 24 main (`e58d50a`) plus ten new layer comma
 - `sela` selects all sibling layers in the current container; with nothing selected it selects every top-level layer.
 - `group` groups the selected layers (they must share one container). `ungroup` ungroups every selected group and skips non-groups.
 - `lock` and `unlock`, `hide` and `show` set the matching property on the selected layers.
-- `rename:"name"` renames the selected layers. `$n` is replaced by the layer's position (1, 2, 3...). With several layers and no `$n`, a space and the number are added after the name. With one layer and no `$n`, the name is used as given. Empty names are refused.
+- `rename:"name"` renames the selected layers. `$n` is replaced by the layer's position (1, 2, 3...). Without `$n`, every selected layer gets exactly the name you type, with no numbering. Empty names are refused.
 - `frame` wraps the whole selection in one frame (common parent only; refuses with a one-line message when nothing is selected or layers are in different containers).
 - `alf` wraps the selection in an auto layout frame with direction, spacing and padding inferred from the layout. On a single selected frame it turns auto layout on for that frame. `al` is unchanged (Align Left).
 - Evidence: `src/plugin/set-properties/utils/selection/selection-ops.ts`, command declarations in `src/plugin/set-properties/prop-list.ts`, tests in `scripts/test-selection-ops.cjs` (selection ops through a mocked Figma, plus rename through the real parser).
 
 ## Verification boundary
 
-- Native Figma (Dec 1, disposable draft, development build): menu entries, `sela`, `group`, `ungroup`, `lock`, `unlock`, `hide`, `show`, `rename:"smoke test $n"` on two layers, `frame` on two layers, and `alf` on one selected frame passed. On the overlapping test layers `alf` inferred a negative gap.
-- Not verified natively: `rename` on three or more layers or against canvas order, `alf` on a multi-layer selection, `frame` and `alf` have no dedicated mocked tests.
+- Native Figma (Dec 1, disposable draft, development build): menu entries, `sela`, `group`, `ungroup`, `lock`, `unlock`, `hide`, `show`, `rename:"smoke test $n"` on two layers (before the no-auto-numbering change), `frame` on two layers, and `alf` on one selected frame passed. On the overlapping test layers `alf` inferred a negative gap.
+- Not verified natively: `rename` without `$n` on several layers (behavior changed after the native run) and `$n` on three or more layers or against canvas order, `alf` on a multi-layer selection, `frame` and `alf` have no dedicated mocked tests.
+- Pre-publish checklist: (1) one native smoke of this palette-free release build while his Mac is idle, in a throwaway package without repointing his installed plugin; include `rename` without `$n` on several layers, `rename` with `$n` on three or more layers, and the other nine commands; (2) V25 notes from the Hotkey Releases writer; (3) written approval to push, move main and publish.
 - Catalog: 205 executable shortcuts in V24 main, 215 here; none removed.
 - No release publication, main movement, or release-ledger update is recorded here.
 

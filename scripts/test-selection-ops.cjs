@@ -87,6 +87,10 @@ assert.strictEqual(a1.name, 'Hero');
 selectionOps({ param: 'rename:"btn $n"', nodes: [a2, a3] });
 assert.strictEqual(a2.name, 'btn 1');
 assert.strictEqual(a3.name, 'btn 2');
+// rename multi without $n: every layer gets exactly the name, no numbering
+selectionOps({ param: 'rename:"Card"', nodes: [a2, a3] });
+assert.strictEqual(a2.name, 'Card');
+assert.strictEqual(a3.name, 'Card');
 // rename via separated value
 selectionOps({ param: 'rename', value: 'via-value', nodes: [b1] });
 assert.strictEqual(b1.name, 'via-value');
@@ -102,5 +106,5 @@ assert.strictEqual(b1.name, 'via-value');
   assert.throws(() => parseParameters({ parameters: 'rename100' }));
 }
 
-console.log('PASS: selection-ops sela/group/ungroup/lock/unlock/hide/show/rename incl. cross-parent refusal and $n numbering');
+console.log('PASS: selection-ops sela/group/ungroup/lock/unlock/hide/show/rename incl. cross-parent refusal exact-name multi rename and $n numbering');
 console.log('Boundary: native Figma selection ordering and group index behavior remain for the idle-window native check.');
