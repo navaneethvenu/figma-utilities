@@ -20,7 +20,7 @@ assertIncludes(app, 'const isMidChain = cursorPosition < query.length', 'typing 
 assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true)', 'typing collapse must preserve Next rows and fit exceptions');
 assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
-assertIncludes(app, 'onSelect={(e) => setCursorPosition', 'moving the cursor must update the visible chip');
+assertIncludes(app, 'updateCursorDescription(e.currentTarget.value, position)', 'moving the cursor must update the visible chip');
 assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{item.data}</span>", 'history rows must bypass typing chip collapse');
 assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
