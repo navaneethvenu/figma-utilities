@@ -32,6 +32,16 @@ function cursorTokenIndex(query: string, cursorPosition: number) {
   return query.slice(0, cursorPosition).trim().split(/\s+/).length - 1;
 }
 
+function cursorWordQuery(query: string, cursorPosition: number) {
+  if (cursorPosition >= query.length) return '';
+  let start = cursorPosition;
+  while (start > 0 && !/\s/.test(query[start - 1])) start -= 1;
+  let end = cursorPosition;
+  while (end < query.length && !/\s/.test(query[end])) end += 1;
+  if (start === end) return '';
+  return query.slice(0, end).trim();
+}
+
 function displayTokens(name: string, query: string, cursorPosition: number, collapse: boolean) {
   const tokens = splitTokens(name);
   if (tokens.length <= 1 || !collapse) return tokens;
@@ -67,6 +77,7 @@ function EnterIcon() {
 function App() {
   const [query, setQuery] = React.useState('');
   const [cursorPosition, setCursorPosition] = React.useState(0);
+  const [cursorDescription, setCursorDescription] = React.useState<{ key: string; description: string }>({ key: '', description: '' });
   const [overflowingRows, setOverflowingRows] = React.useState<Record<string, boolean>>({});
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
@@ -133,6 +144,8 @@ function App() {
         if (payload.req !== pending.current) return; // stale response
         setItems(payload.items || []);
         setActive(0);
+      } else if (payload.type === 'hotkey-cursor-description') {
+        setCursorDescription({ key: payload.key || '', description: payload.description || '' });
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
         if (payload.ok) {
@@ -154,11 +167,23 @@ function App() {
     parent.postMessage({ pluginMessage: { type: 'hotkey-query', query: q, req: pending.current } }, '*');
   };
 
+  const updateCursorDescription = (q: string, position: number) => {
+    const wordQuery = cursorWordQuery(q, position);
+    const key = `${q}:${position}`;
+    if (!wordQuery) {
+      setCursorDescription({ key, description: '' });
+      return;
+    }
+    parent.postMessage({ pluginMessage: { type: 'hotkey-cursor-description', query: wordQuery, key } }, '*');
+  };
+
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     walkDraft.current = e.target.value;
     walkMode.current = e.target.value ? 'typed' : 'empty';
     setQuery(e.target.value);
-    setCursorPosition(e.target.selectionStart ?? e.target.value.length);
+    const position = e.target.selectionStart ?? e.target.value.length;
+    setCursorPosition(position);
+    updateCursorDescription(e.target.value, position);
     setActive(0);
     setStatus('');
     sendQuery(e.target.value);
@@ -253,7 +278,11 @@ function App() {
           placeholder="Type a command..."
           spellCheck={false}
           autoComplete="off"
-          onSelect={(e) => setCursorPosition(e.currentTarget.selectionStart ?? e.currentTarget.value.length)}
+          onSelect={(e) => {
+            const position = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
+            setCursorPosition(position);
+            updateCursorDescription(e.currentTarget.value, position);
+          }}
         />
       </div>
       <ul className="palette-list" ref={listRef}>
@@ -265,6 +294,9 @@ function App() {
           const isNextRow = description.startsWith('Next:');
           const isMidChain = cursorPosition < query.length;
           const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
+          const rowDescription = isMidChain && cursorDescription.key === `${query}:${cursorPosition}` && cursorDescription.description
+            ? cursorDescription.description
+            : description;
           return (
             <li
               key={`${item.data}-${i}`}
@@ -276,7 +308,7 @@ function App() {
                 <span className="palette-name">
                   {displayTokens(name, query, cursorPosition, shouldCollapse).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
                 </span>
-                <span className="palette-description">{renderDescription(description)}</span>
+                <span className="palette-description">{renderDescription(rowDescription)}</span>
               </>}
             </li>
           );
