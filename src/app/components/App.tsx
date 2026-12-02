@@ -25,6 +25,11 @@ function splitTokens(name: string) {
   return name.trim().split(/\s+/).filter(Boolean);
 }
 
+function displayTokens(name: string, description: string) {
+  const tokens = splitTokens(name);
+  return description.startsWith('Next:') && tokens.length > 1 ? ['…', tokens[tokens.length - 1]] : tokens;
+}
+
 function renderDescription(description: string) {
   const sections = description.split(/(Usage:|Example:)/);
   let muted = false;
@@ -224,7 +229,7 @@ function App() {
               onClick={() => execute(item)}
             >
               <span className="palette-name">
-                {splitTokens(name).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+                {displayTokens(name, description).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
               </span>
               <span className="palette-description">{renderDescription(description)}</span>
             </li>

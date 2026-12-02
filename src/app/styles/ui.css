@@ -74,6 +74,7 @@ body {
   align-items: center;
   gap: 4px;
   max-width: 220px;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -92,6 +93,10 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.palette-token:last-child {
+  max-width: 192px;
 }
 
 .palette-list li.active .palette-token {

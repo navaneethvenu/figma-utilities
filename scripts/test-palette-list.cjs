@@ -12,6 +12,7 @@ assertIncludes(app, "e.key === 'n' && e.ctrlKey", 'palette list must support Ctr
 assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctrl+P navigation');
 assertIncludes(app, 'palette-name', 'suggestions must render a command-name field');
 assertIncludes(app, 'palette-token', 'suggestions must render shortcut pills');
+assertIncludes(app, "description.startsWith('Next:') && tokens.length > 1 ? ['…', tokens[tokens.length - 1]]", 'Next rows must collapse repeated context into an ellipsis and latest command pill');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
