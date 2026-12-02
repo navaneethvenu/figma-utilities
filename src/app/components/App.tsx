@@ -1,6 +1,7 @@
 import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
+import { contentExceedsWidth } from '../chip-collapse';
 
 interface Suggestion {
   name: string;
@@ -227,7 +228,8 @@ function App() {
     const next: Record<string, boolean> = {};
     rows.forEach((row) => {
       const key = row.dataset.command;
-      if (key) next[key] = row.scrollWidth > row.clientWidth;
+      const chips = row.querySelector('.palette-name') as HTMLElement | null;
+      if (key && chips) next[key] = contentExceedsWidth(chips.scrollWidth, chips.clientWidth);
     });
     setOverflowingRows((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
   }, [items, query, cursorPosition]);
