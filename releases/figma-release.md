@@ -66,11 +66,12 @@ Approved by Navaneeth on 2026-12-02 (voice note: "This seems right"). Hotkey ver
 | v22 | 2026-11-24 | 3.1.0 | | Text styling and rewrite commands, search fixes, grammar ports |
 | v23 | 2026-11-25 | 3.2.0 | | Suggestions release (see entry above) |
 | v24 | 2026-12-01 | 3.3.0 | | 126 to 183 executables; swap-on-grid fixes; text safety; search gate |
-| (next) | | 4.0.0 | **Palette** | Custom command palette (vision layer 1) as the only entry, with single-layer align, tidy, rename `$N` and cross-frame swapx/swapy. No commands renamed or removed. Branch `hotkey/palette-align-20261202` |
+| v25 | 2026-12-01 | not recorded | | Ten layer commands: sela, group, ungroup, lock, unlock, hide, show, rename, frame, alf. Tag `v25` on `0976f70` |
+| v26 | 2026-12-02 | 4.0.0 | **Improved Command Box** | Command box with editable history, single-layer align, tidy up, rename `$n`, cross-frame swapx/swapy. No commands renamed or removed. Tag `v26` on `7f57b1b` |
 
 Republish-only versions: Figma 19, 20 and 21 (all 2026-03-01) published byte-identical code. Each marker commit changed only this ledger's "Latest version" line. Figma assigns a new version number to every publish, so they exist as Figma versions but carry no Hotkey version.
 
-Pending proposal, not done: delete local tag `v25` (currently on unpublished feature commit `7c44ed2`; nothing was ever published as Figma 25. The 4.0.0 build renames or removes no commands).
+Tag `v25` stays: Figma 25 was published on 2026-12-01 from `0976f70`.
 
 ## Publish guard
 
