@@ -11,7 +11,7 @@
   "documentAccess": "dynamic-page",
   "menu": [
     {
-      "name": "Hotkey palette",
+      "name": "Hotkey",
       "command": "palette"
     }
   ]
