@@ -17,6 +17,8 @@ assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows
 assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
 assertIncludes(app, 'onSelect={(e) => setCursorPosition', 'moving the cursor must update the visible chip');
+assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{item.data}</span>", 'history rows must bypass typing chip collapse');
+assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
