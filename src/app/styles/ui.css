@@ -139,6 +139,29 @@ body {
   cursor: default;
 }
 
+.palette-list li.history-row {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-inline: 0;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+
+.history-command {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: 16px;
+  color: #ffffffb3;
+  font-family: "Geist Mono", monospace;
+  line-height: 20px;
+}
+
+.palette-list li.active .history-command {
+  color: #fff;
+}
+
 .palette-footer {
   display: flex;
   align-items: center;

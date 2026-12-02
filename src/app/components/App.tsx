@@ -202,7 +202,11 @@ function App() {
   const activeError = errorMessage(items[0]);
 
   React.useEffect(() => {
-    listRef.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+    const activeRow = listRef.current?.querySelector('.active') as HTMLElement | null;
+    activeRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (activeRow?.classList.contains('history-row')) {
+      activeRow.scrollLeft = activeRow.scrollWidth;
+    }
   }, [active]);
 
   return (
@@ -222,16 +226,19 @@ function App() {
         {items.map((item, i) => {
           const { name, description } = splitSuggestion(item);
           if (description.startsWith('Error:')) return null;
+          const isHistoryRow = !query && item.name === item.data;
           return (
             <li
               key={`${item.data}-${i}`}
-              className={i === active ? 'active' : ''}
+              className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : ''}`.trim()}
               onClick={() => execute(item)}
             >
-              <span className="palette-name">
-                {displayTokens(name, description).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
-              </span>
-              <span className="palette-description">{renderDescription(description)}</span>
+              {isHistoryRow ? <span className="history-command">{item.data}</span> : <>
+                <span className="palette-name">
+                  {displayTokens(name, description).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+                </span>
+                <span className="palette-description">{renderDescription(description)}</span>
+              </>}
             </li>
           );
         })}
