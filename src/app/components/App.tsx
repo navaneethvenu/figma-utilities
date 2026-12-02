@@ -203,7 +203,7 @@ function App() {
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || <><span className="palette-keycap">↑↓</span><span>to traverse the list</span><span className="palette-keycap">Enter</span><span>run</span><span className="palette-keycap">Esc</span><span>Close</span></>}
+        {status || activeError || <><span>↑↓ list</span><span>↵ run</span><span>Esc close</span><span className="palette-footer-fill">Tab fill</span></>}
       </div>
     </div>
   );

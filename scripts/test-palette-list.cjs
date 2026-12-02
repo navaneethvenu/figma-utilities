@@ -24,10 +24,11 @@ assertIncludes(app, "e.key === 'ArrowUp' || e.key === 'ArrowDown'", 'arrows must
 assertIncludes(app, 'const lastIndex = hasTypedQuery ? items.length', 'typed draft must be the final walk entry');
 assertIncludes(app, 'input?.focus();', 'keyboard walk must retain input focus after row fill');
 assert(!app.includes('palette-header'), 'warm palette must not render its own title bar (Figma native bar is the top one)');
-assertIncludes(app, 'palette-keycap', 'warm palette must render footer keycaps');
+assertIncludes(app, '↑↓ list', 'warm palette must render plain list navigation hint');
+assertIncludes(app, 'Tab fill', 'warm palette must render the Tab fill hint');
 assertIncludes(app, "onClick={() => fill(item)}", 'row click must remain fill-only');
 assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'width: 616px', 'warm palette must use the selected width');
-assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'linear-gradient', 'selected rows must use a warm gradient');
+assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'background: #c64604', 'selected rows must use the Pen solid selection color');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), 'width: 616, height: 398', 'warm palette must open at the selected size');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), "setProperties({ property: command }", 'controller must execute typed input');
 assertIncludes(fs.readFileSync('src/plugin/set-properties/set-properties.ts', 'utf8'), 'throw e;', 'execution failures must reach the palette');
