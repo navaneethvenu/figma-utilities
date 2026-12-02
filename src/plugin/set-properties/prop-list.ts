@@ -982,12 +982,12 @@ const rawPropList: Record<string, PropItem> = {
       rename: {
         name: 'Rename Layers',
         shortcut: 'rename',
-        description: 'Use rename:"name" to rename selected layers ($n numbers multiple layers).',
+        description: 'Use rename:"name" to rename selected layers ($n counts forward, $N counts backward).',
         hasValue: true,
         allowsNegative: false,
         valueKind: 'none',
         defaultUnit: '',
-        invalidValueHint: 'Use rename:"name" ($n numbers multiple layers)',
+        invalidValueHint: 'Use rename:"name" ($n counts forward, $N counts backward)',
         message: 'Rename layers',
         validateValue: (value: string) => /^:?"[\s\S]*"$/.test(value),
         action: ({ param, value, nodes }) => selectionOps({ param, value, nodes }),
@@ -2033,6 +2033,7 @@ const rawPropList: Record<string, PropItem> = {
           bwd: { name: 'Send Backward', shortcut: 'bwd', hasValue: false, action: ({ nodes }) => arrangeLayers('bwd', nodes) },
           dh: { name: 'Distribute Horizontally', shortcut: 'dh', hasValue: false, action: ({ nodes }) => arrangeLayers('dh', nodes) },
           dv: { name: 'Distribute Vertically', shortcut: 'dv', hasValue: false, action: ({ nodes }) => arrangeLayers('dv', nodes) },
+          tidy: { name: 'Tidy Up', shortcut: 'tidy', hasValue: false, action: ({ nodes }) => arrangeLayers('tidy', nodes) },
         },
       },
       wf: {
