@@ -25,9 +25,25 @@ function splitTokens(name: string) {
   return name.trim().split(/\s+/).filter(Boolean);
 }
 
-function displayTokens(name: string, description: string) {
+function cursorTokenIndex(query: string, cursorPosition: number) {
+  const match = query.slice(0, cursorPosition).match(/\S+(?:\s+)?$/);
+  if (!match) return 0;
+  return query.slice(0, cursorPosition).trim().split(/\s+/).length - 1;
+}
+
+function displayTokens(name: string, query: string, cursorPosition: number) {
   const tokens = splitTokens(name);
-  return description.startsWith('Next:') && tokens.length > 1 ? ['…', tokens[tokens.length - 1]] : tokens;
+  if (tokens.length <= 1) return tokens;
+
+  const atEnd = cursorPosition >= query.length;
+  const selectedIndex = atEnd
+    ? tokens.length - 1
+    : Math.min(cursorTokenIndex(query, cursorPosition), tokens.length - 1);
+  const visible = [];
+  if (selectedIndex > 0) visible.push('…');
+  visible.push(tokens[selectedIndex]);
+  if (selectedIndex < tokens.length - 1) visible.push('…');
+  return visible;
 }
 
 function renderDescription(description: string) {
@@ -49,6 +65,7 @@ function EnterIcon() {
 
 function App() {
   const [query, setQuery] = React.useState('');
+  const [cursorPosition, setCursorPosition] = React.useState(0);
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
   const [status, setStatus] = React.useState('');
@@ -139,6 +156,7 @@ function App() {
     walkDraft.current = e.target.value;
     walkMode.current = e.target.value ? 'typed' : 'empty';
     setQuery(e.target.value);
+    setCursorPosition(e.target.selectionStart ?? e.target.value.length);
     setActive(0);
     setStatus('');
     sendQuery(e.target.value);
@@ -151,6 +169,7 @@ function App() {
     const index = items.indexOf(item);
     setActive(index < 0 ? 0 : index);
     setQuery(item.data);
+    setCursorPosition(item.data.length);
     setStatus('');
     requestAnimationFrame(() => {
       const input = inputRef.current;
@@ -176,6 +195,7 @@ function App() {
       const nextItemIndex = items.indexOf(nextItem);
       setActive(nextItemIndex);
       setQuery(nextItem.data);
+      setCursorPosition(nextItem.data.length);
       requestAnimationFrame(() => {
         const input = inputRef.current;
         input?.focus();
@@ -220,6 +240,7 @@ function App() {
           placeholder="Type a command..."
           spellCheck={false}
           autoComplete="off"
+          onSelect={(e) => setCursorPosition(e.currentTarget.selectionStart ?? e.currentTarget.value.length)}
         />
       </div>
       <ul className="palette-list" ref={listRef}>
@@ -235,7 +256,7 @@ function App() {
             >
               {isHistoryRow ? <span className="history-command">{item.data}</span> : <>
                 <span className="palette-name">
-                  {displayTokens(name, description).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+                  {displayTokens(name, query, cursorPosition).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
                 </span>
                 <span className="palette-description">{renderDescription(description)}</span>
               </>}

@@ -12,7 +12,11 @@ assertIncludes(app, "e.key === 'n' && e.ctrlKey", 'palette list must support Ctr
 assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctrl+P navigation');
 assertIncludes(app, 'palette-name', 'suggestions must render a command-name field');
 assertIncludes(app, 'palette-token', 'suggestions must render shortcut pills');
-assertIncludes(app, "description.startsWith('Next:') && tokens.length > 1 ? ['…', tokens[tokens.length - 1]]", 'Next rows must collapse repeated context into an ellipsis and latest command pill');
+assertIncludes(app, 'function cursorTokenIndex', 'typing rows must use the input cursor word');
+assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows must use the last chip when the cursor is at the end');
+assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
+assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
+assertIncludes(app, 'onSelect={(e) => setCursorPosition', 'moving the cursor must update the visible chip');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
