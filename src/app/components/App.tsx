@@ -31,9 +31,9 @@ function cursorTokenIndex(query: string, cursorPosition: number) {
   return query.slice(0, cursorPosition).trim().split(/\s+/).length - 1;
 }
 
-function displayTokens(name: string, query: string, cursorPosition: number) {
+function displayTokens(name: string, query: string, cursorPosition: number, collapse: boolean) {
   const tokens = splitTokens(name);
-  if (tokens.length <= 1) return tokens;
+  if (tokens.length <= 1 || !collapse) return tokens;
 
   const atEnd = cursorPosition >= query.length;
   const selectedIndex = atEnd
@@ -66,6 +66,7 @@ function EnterIcon() {
 function App() {
   const [query, setQuery] = React.useState('');
   const [cursorPosition, setCursorPosition] = React.useState(0);
+  const [overflowingRows, setOverflowingRows] = React.useState<Record<string, boolean>>({});
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
   const [status, setStatus] = React.useState('');
@@ -221,6 +222,16 @@ function App() {
 
   const activeError = errorMessage(items[0]);
 
+  React.useLayoutEffect(() => {
+    const rows = Array.from(listRef.current?.querySelectorAll('.typing-row') ?? []) as HTMLElement[];
+    const next: Record<string, boolean> = {};
+    rows.forEach((row) => {
+      const key = row.dataset.command;
+      if (key) next[key] = row.scrollWidth > row.clientWidth;
+    });
+    setOverflowingRows((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+  }, [items, query, cursorPosition]);
+
   React.useEffect(() => {
     const activeRow = listRef.current?.querySelector('.active') as HTMLElement | null;
     activeRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -248,15 +259,20 @@ function App() {
           const { name, description } = splitSuggestion(item);
           if (description.startsWith('Error:')) return null;
           const isHistoryRow = !query && item.name === item.data;
+          const isTypingRow = Boolean(query) && !isHistoryRow;
+          const isNextRow = description.startsWith('Next:');
+          const isMidChain = cursorPosition < query.length;
+          const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
           return (
             <li
               key={`${item.data}-${i}`}
-              className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : ''}`.trim()}
+              data-command={isTypingRow ? item.data : undefined}
+              className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : isTypingRow ? 'typing-row' : ''}`.trim()}
               onClick={() => execute(item)}
             >
               {isHistoryRow ? <span className="history-command">{item.data}</span> : <>
                 <span className="palette-name">
-                  {displayTokens(name, query, cursorPosition).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+                  {displayTokens(name, query, cursorPosition, shouldCollapse).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
                 </span>
                 <span className="palette-description">{renderDescription(description)}</span>
               </>}
