@@ -173,10 +173,6 @@ function App() {
 
   return (
     <div className="palette" onKeyDown={onKeyDown}>
-      <div className="palette-header">
-        <div className="palette-brand"><span className="palette-flame" aria-hidden="true">🔥</span><span>Hotkey</span></div>
-        <button className="palette-close" type="button" aria-label="Close palette" onClick={() => parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*')}>×</button>
-      </div>
       <div className="palette-input-row">
         <input
           ref={inputRef}
