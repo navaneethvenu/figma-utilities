@@ -1,32 +1,18 @@
-# Version 25 candidate scope, unreleased
-
-This candidate is published Version 24 main (`e58d50a`) plus ten new layer commands. Nothing else from dev is included; the Hotkey palette and its menu entry stay on dev and are not part of this candidate.
-
-## Included
-
-- `sela` selects all sibling layers in the current container; with nothing selected it selects every top-level layer.
-- `group` groups the selected layers (they must share one container). `ungroup` ungroups every selected group and skips non-groups.
-- `lock` and `unlock`, `hide` and `show` set the matching property on the selected layers.
-- `rename:"name"` renames the selected layers. `$n` is replaced by the layer's position (1, 2, 3...). Without `$n`, every selected layer gets exactly the name you type, with no numbering. Empty names are refused.
-- `frame` wraps the whole selection in one frame (common parent only; refuses with a one-line message when nothing is selected or layers are in different containers).
-- `alf` wraps the selection in an auto layout frame with direction, spacing and padding inferred from the layout. On a single selected frame it turns auto layout on for that frame. `al` is unchanged (Align Left).
-- Evidence: `src/plugin/set-properties/utils/selection/selection-ops.ts`, command declarations in `src/plugin/set-properties/prop-list.ts`, tests in `scripts/test-selection-ops.cjs` (selection ops through a mocked Figma, plus rename through the real parser).
-
-## Verification boundary
-
-- Native Figma (Dec 1, disposable draft, development build): menu entries, `sela`, `group`, `ungroup`, `lock`, `unlock`, `hide`, `show`, `rename:"smoke test $n"` on two layers (before the no-auto-numbering change), `frame` on two layers, and `alf` on one selected frame passed. On the overlapping test layers `alf` inferred a negative gap.
-- Not verified natively: `rename` without `$n` on several layers (behavior changed after the native run) and `$n` on three or more layers or against canvas order, `alf` on a multi-layer selection, `frame` and `alf` have no dedicated mocked tests.
-- Pre-publish checklist: (1) one native smoke of this palette-free release build while his Mac is idle, in a throwaway package without repointing his installed plugin; include `rename` without `$n` on several layers, `rename` with `$n` on three or more layers, and the other nine commands; (2) V25 notes from the Hotkey Releases writer; (3) written approval to push, move main and publish.
-- Catalog: 205 executable shortcuts in V24 main, 215 here; none removed.
-- No release publication, main movement, or release-ledger update is recorded here.
-
 # Version 24 candidate scope, unreleased
 
 This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482c243b0e16d46af`. Native Figma evidence is recorded only for the earlier focused runner surfaces; the current expanded source changes require fresh native smoke.
 
 ## Included
 
+- The palette input supports editable command history. ArrowUp and ArrowDown fill the single input from persisted successful commands, preserve duplicates according to the existing history policy, and restore the unsent draft when stepping down past the newest entry. Source/unit verified; native Figma interaction was not run by this task.
+- The command palette keeps a minimal single-field input with a live command list. Each result shows its command name and description separately; empty input uses recent history first and falls back to useful everyday commands. Enter runs the exact input. Ctrl+N and Ctrl+P move the active result. Invalid command or value feedback is shown inline while typing and cannot be executed. Evidence: `src/app/components/App.tsx`, `src/app/styles/ui.css`, `src/plugin/set-properties/suggestions.ts`, and `scripts/test-palette-list.cjs` (source-only and contract-tested; no native Figma smoke).
+- Palette ArrowUp/ArrowDown now walk only the visible rows in screen order in both empty and typed states; typed input is retained as the final walk entry, and clicking or tabbing a row establishes the walk position. Rows use separate command-name and description columns with a fixed gap. Source/contract verified; native Figma smoke remains required.
+- The warm-studio palette presentation uses a 600x360 plugin frame below the native Figma bar, dark warm surface, chip-styled command names, warm selected-row gradient, and keycap footer. Recent rows retain their required catalog descriptions even though the design mock omits them. Source/build verified; native Figma smoke remains required.
+- The manifest intentionally ships exactly one Hotkey palette entry. The legacy Set Property parameter input, typed run branch, and suggestions plumbing remain dormant-by-manifest and must never be removed; re-enable only by restoring the owner-approved parameterOnly entry.
+- Rename templates support `$n` for forward 1-based selection numbering and `$N` for reverse 1-based numbering. For the supplied selection order, the first layer gets the highest `$N` value and the last gets 1; both tokens can appear in one template. Evidence: `src/plugin/set-properties/utils/selection/selection-ops.ts` and `scripts/test-selection-ops.cjs` (source/mock verified; native Figma ordering is not verified here).
+
 - Existing `swap`, `swapx`, and `swapy` commands use the reviewed contextual behavior for free-positioned geometry, auto-layout order slots, cross-container moves, restriction preflight, and rollback. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts`, `scripts/contextual-swap-harness.ts`, and validated component commit `7059951`.
+- Current candidate scope: `swapx` and `swapy` may swap local positions across two different free-positioned, non-Auto-Layout, non-grid parents while each layer keeps its parent. The selected axis changes; the other axis is preserved. Auto Layout, grid, locked, component, instance, component-set, invalid-cardinality, and same-layer cases remain refused as applicable. Plain `swap` continues to swap parents. Evidence is source/mock only in `scripts/contextual-swap-harness.ts`; no native Figma smoke was run.
 - Existing `reverse` and `rotate` commands are included with visual reading-order semantics for free-positioned layers and deterministic sibling-slot semantics for auto-layout. Typed shortcuts and display names are distinct and unambiguous: `reverse`/“Reverse positions” and `rotate`/“Rotate positions”. Evidence: `src/plugin/set-properties/utils/swap/swap-position.ts` and the contextual-swap harness.
 - Existing `lhp` and `lhpx` handle AUTO, mixed-font, mixed-size, and mixed-line-height text ranges by measuring or converting each styled range. `lha` resets line height to Auto. Evidence: `src/plugin/set-properties/utils/text/set-text-spacing.ts`, `scripts/verify-lineheight-smoke.cjs`, and reviewed lineage `29a6abf`, `ccd38d0`, `d5e5f53`, `7f7b989`, `395949f`.
 - The recovered Nov 7 approval authorizes the mixed-font/range rebuild and `lha` naming. Record IDs: `wamid.HBgMOTE5ODk1MjYxMzEyFQIAEhggQUNBMTM2MEM0RjBEODFGREZGQzVEMjdDMTFDMkNEQjkA` and `wamid.HBgMOTE5ODk1MjYxMzEyFQIAEhggQUNCMzUyQkYwNzEzNkZBNUEyNDQyODYyRUI2QjVFNDEA`. Full scope details are in `review-work/version24-swap-lineheight-scope.md`.
@@ -36,12 +22,15 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 - Text mutation is fail-closed for empty nodes, malformed or incomplete styled-text snapshots, missing restoration setters, variable-bound text, OpenType features, and text-style overrides. Supported hyperlinks, list/paragraph fields, decorations, style IDs, fonts, fills, spacing, and line-height fields are snapshotted and restored on mutation failure; dynamic-page async style-ID setters are preferred. A host failure during rollback can still be non-lossless and is reported explicitly. Evidence is source/typechecked and mock-harness verified; native Figma evidence for this transaction boundary is not yet available.
 
 - Bare `inv` covers safe SOLID, GRADIENT_LINEAR/RADIAL/ANGULAR/DIAMOND, and IMAGE fills. Alpha, opacity, gradient-stop positions, transforms, blend mode, visibility, and unrelated paint metadata are preserved. Mixed fills, variable-bound paints, style-backed fills, unsupported paint types, unavailable images, UI failures, and assignment failures are skipped or reported without claiming success. This expanded behavior is source/mock verified only until native smoke.
+- Supported paint capabilities distinguish fills from strokes: Boolean operation nodes support both, Section nodes support fills, and Group nodes remain unsupported for direct paint edits. This source-level audit is mock verified only until native smoke.
 - Restored built command families include fill and stroke paint editing, node creation and text duplication, Auto Layout behavior, text case/formatting, `each(...)` selection/range loops, and `split` text cloning. `split` supports a default space delimiter and quoted delimiters, preserves source selection order, skips unsupported selected nodes, and reports font/clone failures without claiming a complete split. Evidence is in the restored utility modules, parser, command smoke suite, and feature-loss guard.
+- Text utility audit: parser-only mutations (`t`, `replace`, `replaceall`, `append`, `prepend`, legacy `+t`/`pre:+t`/`post:+t`, `*t`, and `split`) are executable through the parser but intentionally excluded from the generated command catalog; focused parser coverage now guards that boundary. Case/format commands are catalogued and executor-tested, but overlapping case vocabulary remains owner-sensitive.
 
 ## Catalog and exclusions
 
 - Published baseline: 126 executable declarations. The integrated source generates 183 executable entries and 37 groups, excluding parser-only text mutations. The source/parser audit exercised 732 executable examples, 43,416 generated cases, and 105,788 suggestion labels. These are source/mock checks, not native Figma evidence. Existing `swap`, `swapx`, `swapy`, `lhp`, and `lhpx` retain their syntax.
 - Current-round implementation adds the reviewed arrange/alignment family, text mutation family, and safe fill inversion described above. Suggestions and command-name discovery must expose canonical names and aliases without changing existing learned command behavior.
+- `tidy` adds a Tidy Up Arrange command. It keeps selected siblings in their existing order, chooses a horizontal row when the selection's horizontal span is at least its vertical span and a vertical column otherwise, then equalizes the edge-to-edge gaps while preserving the outer bounds and sizes. It refuses fewer than two layers, mixed parents, auto-layout parents, locked layers, or rotated layers with a clear error. Source/mock verification only; no native Figma smoke was run.
 - The actionless `sel` container remains excluded from executable discovery.
 
 ## Verification boundary

@@ -1,37 +1,215 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font: 12px sans-serif;
-  text-align: center;
-  margin: 20px;
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: #2b2b2b;
+  color: #e6e6e6;
 }
-button {
-  border-radius: 5px;
-  background: white;
-  color: black;
-  border: none;
-  padding: 8px 15px;
-  margin: 0 5px;
-  box-shadow: inset 0 0 0 1px black;
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  height: 360px;
+  overflow: hidden;
+  background: #2b2b2b;
+  border-radius: 0 0 12px 12px;
+  outline: 1px solid #ffffff22;
+  outline-offset: -0.5px;
+  box-shadow: 0 8px 24px #00000033;
+}
+
+.palette-input-row {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 12px 16px;
+  border-top: 0;
+  border-bottom: 1px solid #ffffff0a;
+  background: #ffffff0a;
+}
+
+.palette-input {
+  width: 100%;
+  padding: 0;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.16px;
+  background: transparent;
+  color: #fff;
+  border: 0;
   outline: none;
 }
-#create {
-  box-shadow: none;
-  background: #18a0fb;
-  color: white;
+
+.palette-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
 }
-input {
-  border: none;
-  outline: none;
-  padding: 8px;
+
+.palette-list li {
+  display: grid;
+  grid-template-columns: minmax(34px, max-content) minmax(0, 1fr);
+  column-gap: 12px;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-input:hover {
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+
+.palette-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  min-width: 0;
+  overflow: hidden;
 }
-button:focus {
-  box-shadow: inset 0 0 0 2px #18a0fb;
+
+.palette-token {
+  flex: 0 0 auto;
+  max-width: 220px;
+  padding: 2px 4px 3px;
+  border: 1px solid #ffffff1a;
+  border-radius: 4px;
+  background: #ffffff1a;
+  color: #ffffffb3;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: "Geist Mono", monospace;
+  line-height: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-#create:focus {
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3);
+
+.palette-token:last-child {
+  max-width: 192px;
 }
-input:focus {
-  box-shadow: inset 0 0 0 2px #18a0fb;
+
+.palette-list li.active .palette-token {
+  color: #fff;
+}
+
+.palette-description {
+  color: #fff;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-list li.active .palette-description {
+  color: #fff;
+}
+
+.palette-description-muted {
+  color: #fff;
+  opacity: 0.7;
+}
+
+.palette-list li.active .palette-description .palette-description-muted {
+  color: #fff;
+  opacity: 1;
+}
+
+.palette-list li.active {
+  background: radial-gradient(155.11% 310.23% at 50% 211.36%, #f3962c 0%, #c64604 32.21%, #9a2929 100%);
+  color: #fff;
+}
+
+.palette-list li:not(.active):hover {
+  background: #ffffff33;
+}
+
+.palette-list li.empty {
+  color: #888;
+  cursor: default;
+}
+
+.palette-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 8px 12px 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #96999d;
+  border-top: 1px solid #ffffff0a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-footer-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.palette-footer-left,
+.palette-footer-right {
+  display: inline-flex;
+  align-items: center;
+}
+
+.palette-footer-right {
+  gap: 12px;
+  margin-left: auto;
+}
+
+.palette-keycaps {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.palette-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid #ffffff1a;
+  border-radius: 4px;
+  background: #ffffff1a;
+  color: #fff;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+.palette-footer-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.palette-keycap-esc {
+  min-width: 0;
+  padding: 1px 2.5px 3px;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.palette-footer.error {
+  color: #ff8a8a;
 }

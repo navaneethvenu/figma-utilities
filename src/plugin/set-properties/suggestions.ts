@@ -1210,12 +1210,31 @@ export async function getDefaultSuggestions() {
   const history = await getHistory();
   const suggestions: { name: string; data: string }[] = [];
 
+  const textDescriptions: Record<string, string> = {
+    replace: 'Replace first (literal or /regex/flags)',
+    replaceall: 'Replace all (literal or /regex/flags)',
+  };
+
   for (const historySuggestion of history) {
     const suggestionText = historySuggestion.map((item) => item.param + item.value).join(' ');
+    const shortcut = historySuggestion[0]?.param?.toLowerCase() ?? '';
+    const command = commandCatalog[shortcut];
+    const description = textDescriptions[shortcut] ?? command?.description ?? command?.name ?? 'Run command';
     suggestions.push({
-      name: suggestionText,
+      name: `${suggestionText} - ${description}`,
       data: suggestionText,
     });
+  }
+
+  if (suggestions.length > 0) return suggestions;
+
+  const usefulShortcuts = ['w', 'h', 'x', 'y', 'f', 's', 'op', 'rot'];
+  for (const shortcut of usefulShortcuts) {
+    const command = commandCatalog[shortcut];
+    if (!command) continue;
+    const example = getCommandExamples(command)[0];
+    const data = command.hasValue ? example?.token ?? shortcut : shortcut;
+    suggestions.push({ name: `${data} - ${command.name}`, data });
   }
 
   return suggestions;

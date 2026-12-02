@@ -1,6 +1,6 @@
 import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
-import { SupportedNodes, supportedNodes } from './supported-nodes';
+import { SupportedFillNodes, supportedFillNodes } from './fill-supported-nodes';
 
 interface FillCommandProps {
   param: string;
@@ -335,18 +335,18 @@ function toSolidPaint(color: ParsedColor, options?: PaintOptions): SolidPaint {
   };
 }
 
-function asSupportedNodeOrThrow(node: SceneNode): SupportedNodes {
-  const nodeCheck = supportedNodes.find((type) => node.type === type);
+function asSupportedNodeOrThrow(node: SceneNode): SupportedFillNodes {
+  const nodeCheck = supportedFillNodes.find((type) => node.type === type);
   if (!nodeCheck) {
     notifyError({
       type: ErrorType.UNSUPPORTED_PROP,
       message: `Fill is not applicable on node type ${node.type}`,
     });
   }
-  return node as SupportedNodes;
+  return node as SupportedFillNodes;
 }
 
-function readFillsOrThrow(node: SupportedNodes): readonly Paint[] {
+function readFillsOrThrow(node: SupportedFillNodes): readonly Paint[] {
   const fills = node.fills;
   if (fills === figma.mixed || !Array.isArray(fills)) {
     throw new Error('Unsupported fills');

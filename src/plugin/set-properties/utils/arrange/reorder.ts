@@ -8,7 +8,7 @@ function sameParent(nodes: readonly SceneNode[]): Parent {
   if (!parent || nodes.some((node) => node.parent !== parent) || !('children' in parent)) return fail('These layers must share one parent');
   return parent as Parent;
 }
-export function arrangeLayers(mode: 'front' | 'fwd' | 'back' | 'bwd' | 'dh' | 'dv', nodes: readonly SceneNode[]) {
+export function arrangeLayers(mode: 'front' | 'fwd' | 'back' | 'bwd' | 'dh' | 'dv' | 'tidy', nodes: readonly SceneNode[]) {
   if (nodes.length < 1) return fail('Select at least one layer');
   const parent = sameParent(nodes);
   if (mode === 'front' || mode === 'back' || mode === 'fwd' || mode === 'bwd') {
@@ -38,9 +38,13 @@ export function arrangeLayers(mode: 'front' | 'fwd' | 'back' | 'bwd' | 'dh' | 'd
     }
     return;
   }
-  if (nodes.length < 2) return fail('Select at least two layers to distribute');
-  if (('layoutMode' in parent && parent.layoutMode !== 'NONE') || nodes.some((node) => 'rotation' in node && node.rotation !== 0)) return fail('Distribution requires free-positioned, unrotated siblings');
-  const axis = mode === 'dh' ? 'x' : 'y';
+  if (nodes.length < 2) return fail('Select at least two layers to arrange');
+  if (mode === 'tidy' && nodes.some((node) => node.locked)) return fail('Tidy up cannot move locked layers');
+  if ('layoutMode' in parent && parent.layoutMode !== 'NONE') return fail(mode === 'tidy' ? 'Tidy up requires free-positioned siblings' : 'Distribution requires free-positioned siblings');
+  if (nodes.some((node) => 'rotation' in node && node.rotation !== 0)) return fail(mode === 'tidy' ? 'Tidy up requires unrotated siblings' : 'Distribution requires unrotated siblings');
+  const xSpan = Math.max(...nodes.map((node) => node.x + node.width)) - Math.min(...nodes.map((node) => node.x));
+  const ySpan = Math.max(...nodes.map((node) => node.y + node.height)) - Math.min(...nodes.map((node) => node.y));
+  const axis = mode === 'dh' || (mode === 'tidy' && xSpan >= ySpan) ? 'x' : 'y';
   const ordered = nodes.slice().sort((a, b) => (axis === 'x' ? a.x - b.x : a.y - b.y));
   const first = axis === 'x' ? ordered[0].x : ordered[0].y;
   const last = axis === 'x' ? ordered[ordered.length - 1].x : ordered[ordered.length - 1].y;

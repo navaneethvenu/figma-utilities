@@ -1,11 +1,52 @@
 import setProperties from './set-properties/set-properties';
 import getSuggestions, { getDefaultSuggestions } from './set-properties/suggestions';
 import { handleInvertImageResponse } from './set-properties/utils/color/invert-image-fills';
+import { getHistory, historyEntryToCommand } from './set-properties/history';
 
-figma.ui.onmessage = (message) => {
-  if (message?.type === 'hotkey-invert-image-result') handleInvertImageResponse(message);
+figma.ui.onmessage = async (message) => {
+  if (!message || typeof message !== 'object') return;
+  if (message.type === 'hotkey-invert-image-result') {
+    handleInvertImageResponse(message);
+    return;
+  }
+  if (message.type === 'hotkey-query') {
+    const query = String(message.query ?? '');
+    const items = query.trim()
+      ? getSuggestions({ query }) ?? []
+      : await getDefaultSuggestions();
+    figma.ui.postMessage({ type: 'hotkey-suggestions', req: message.req ?? 0, items });
+    return;
+  }
+  if (message.type === 'hotkey-history') {
+    const history = await getHistory();
+    figma.ui.postMessage({ type: 'hotkey-history', history: history.map(historyEntryToCommand) });
+    return;
+  }
+  if (message.type === 'hotkey-execute') {
+    const command = String(message.command ?? '').trim();
+    if (!command) return;
+    try {
+      await setProperties({ property: command } as Parameters<typeof setProperties>[0]);
+      figma.ui.postMessage({ type: 'hotkey-executed', ok: true, command });
+    } catch (error) {
+      figma.ui.postMessage({
+        type: 'hotkey-executed',
+        ok: false,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+    return;
+  }
+  if (message.type === 'hotkey-close') {
+    figma.closePlugin();
+  }
 };
 
+/*
+ * DORMANT: preserve this headless quick-actions path. It must never be removed.
+ * The owner decision keeps it dormant by manifest; re-enable it only by restoring
+ * the Set Property parameterOnly manifest entry.
+ */
 figma.parameters.on('input', async ({ key, query, result }) => {
   let suggestions: { name: string; data: any }[] = [];
 
@@ -32,9 +73,20 @@ figma.parameters.on('input', async ({ key, query, result }) => {
   }
 });
 
+/* DORMANT: preserve the typed quick-actions branch below. It is dormant by
+ * manifest and must never be removed. Re-enable only with the owner-approved
+ * Set Property parameterOnly manifest entry. */
 figma.on('run', async ({ parameters }: RunEvent) => {
-  if (parameters !== null && parameters !== undefined) {
+  const typed = typeof parameters?.property === 'string' ? parameters.property.trim() : '';
+  if (typed) {
     await setProperties(parameters);
+    figma.closePlugin();
+    return;
   }
-  figma.closePlugin();
+  figma.showUI(__html__, { width: 600, height: 360, themeColors: true });
+  // Pre-paint the list before the first keystroke.
+  const defaults = await getDefaultSuggestions();
+  figma.ui.postMessage({ type: 'hotkey-suggestions', req: 0, items: defaults });
+  const history = await getHistory();
+  figma.ui.postMessage({ type: 'hotkey-history', history: history.map(historyEntryToCommand) });
 });

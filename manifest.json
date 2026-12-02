@@ -1,23 +1,17 @@
 {
   "name": "Hotkey",
-"id": "1504713278524433842",
+  "id": "1504713278524433842",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
-  "editorType": ["figma", "figjam"],
+  "editorType": [
+    "figma",
+    "figjam"
+  ],
   "networkAccess": {
-    "allowedDomains": ["none"]
+    "allowedDomains": [
+      "none"
+    ]
   },
-  "documentAccess": "dynamic-page",
- 
-      "parameters": [
-        {
-          "name": "Property",
-          "key": "property",
-          "optional": false,
-          "description": "Set Property",
-          "allowFreeform": false
-        }
-      ]
-   
+  "documentAccess": "dynamic-page"
 }

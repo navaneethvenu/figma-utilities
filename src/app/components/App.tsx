@@ -1,30 +1,70 @@
 import React from 'react';
-import logo from '../assets/logo.svg';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 
+interface Suggestion {
+  name: string;
+  data: string;
+}
+
+function splitSuggestion(item: Suggestion) {
+  const separator = item.name.indexOf(' - ');
+  if (separator < 0) {
+    return { name: item.name || item.data, description: '' };
+  }
+  return { name: item.name.slice(0, separator), description: item.name.slice(separator + 3) };
+}
+
+function errorMessage(item: Suggestion | undefined) {
+  if (!item) return '';
+  const { description } = splitSuggestion(item);
+  return description.startsWith('Error:') ? description : '';
+}
+
+function splitTokens(name: string) {
+  return name.trim().split(/\s+/).filter(Boolean);
+}
+
+function displayTokens(name: string, description: string) {
+  const tokens = splitTokens(name);
+  return description.startsWith('Next:') && tokens.length > 1 ? ['…', tokens[tokens.length - 1]] : tokens;
+}
+
+function renderDescription(description: string) {
+  const sections = description.split(/(Usage:|Example:)/);
+  let muted = false;
+  return sections.map((section, index) => {
+    if (section === 'Usage:' || section === 'Example:') muted = true;
+    return <span className={muted ? 'palette-description-muted' : undefined} key={`${section}-${index}`}>{section}</span>;
+  });
+}
+
+function ArrowIcon({ direction }: { direction: 'up' | 'down' }) {
+  return <svg className="palette-footer-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={direction === 'up' ? 'M8 12V4m0 0L4.5 7.5M8 4l3.5 3.5' : 'M8 4v8m0 0 3.5-3.5M8 12 4.5 8.5'} /></svg>;
+}
+
+function EnterIcon() {
+  return <svg className="palette-footer-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4v5h9m0 0-2.5-2.5M12 9l-2.5 2.5" /></svg>;
+}
+
 function App() {
-  // Template UI is currently not wired to plugin runtime execution.
-  const textbox = React.useRef<HTMLInputElement>(undefined);
+  const [query, setQuery] = React.useState('');
+  const [items, setItems] = React.useState<Suggestion[]>([]);
+  const [active, setActive] = React.useState(0);
+  const [status, setStatus] = React.useState('');
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const pending = React.useRef(0);
+  const walkDraft = React.useRef('');
+  const walkMode = React.useRef<'empty' | 'typed'>('empty');
 
-  const countRef = React.useCallback((element: HTMLInputElement) => {
-    if (element) element.value = '5';
-    textbox.current = element;
-  }, []);
-
-  const onCreate = () => {
-    const count = parseInt(textbox.current.value, 10);
-    parent.postMessage({ pluginMessage: { type: 'create-rectangles', count } }, '*');
-  };
-
-  const onCancel = () => {
-    parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
-  };
-
+  // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
-    // This is how we read messages sent from the plugin controller
+    inputRef.current?.focus();
     window.onmessage = async (event) => {
-      const payload = event.data.pluginMessage;
+      const payload = event.data?.pluginMessage;
+      if (!payload) return;
+      // LIVE production path: image inversion for inv on image fills. Never drop this.
       if (payload?.type === 'hotkey-invert-image') {
         let bitmap: ImageBitmap | undefined;
         try {
@@ -70,25 +110,139 @@ function App() {
         }
         return;
       }
-
-      const { type, message } = payload;
-      if (type === 'create-rectangles') {
-        console.log(`Figma Says: ${message}`);
+      if (payload.type === 'hotkey-suggestions') {
+        if (payload.req !== pending.current) return; // stale response
+        setItems(payload.items || []);
+        setActive(0);
+      } else if (payload.type === 'hotkey-executed') {
+        setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
+        if (payload.ok) {
+          walkDraft.current = '';
+          walkMode.current = 'empty';
+          setQuery('');
+          setItems([]);
+          parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
+          sendQuery('');
+          inputRef.current?.focus();
+        }
       }
     };
+    parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
   }, []);
 
+  const sendQuery = (q: string) => {
+    pending.current += 1;
+    parent.postMessage({ pluginMessage: { type: 'hotkey-query', query: q, req: pending.current } }, '*');
+  };
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    walkDraft.current = e.target.value;
+    walkMode.current = e.target.value ? 'typed' : 'empty';
+    setQuery(e.target.value);
+    setActive(0);
+    setStatus('');
+    sendQuery(e.target.value);
+  };
+
+  const fill = (item: Suggestion) => {
+    if (errorMessage(item)) return;
+    walkDraft.current = item.data;
+    walkMode.current = query ? 'typed' : 'empty';
+    const index = items.indexOf(item);
+    setActive(index < 0 ? 0 : index);
+    setQuery(item.data);
+    setStatus('');
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      input?.focus();
+      input?.setSelectionRange(item.data.length, item.data.length);
+    });
+  };
+
+  const execute = (item: Suggestion) => {
+    if (errorMessage(item)) return;
+    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: item.data } }, '*');
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const visibleItems = items.filter((item) => !errorMessage(item));
+      if (!visibleItems.length) return;
+      const current = visibleItems.findIndex((item) => item.data === query);
+      const offset = e.key === 'ArrowDown' ? 1 : -1;
+      const next = current < 0 && !query ? 0 : (current + offset + visibleItems.length) % visibleItems.length;
+      const nextItem = visibleItems[next];
+      const nextItemIndex = items.indexOf(nextItem);
+      setActive(nextItemIndex);
+      setQuery(nextItem.data);
+      requestAnimationFrame(() => {
+        const input = inputRef.current;
+        input?.focus();
+        input?.setSelectionRange(nextItem.data.length, nextItem.data.length);
+      });
+      setStatus('');
+    } else if (e.key === 'n' && e.ctrlKey) {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, items.length - 1));
+    } else if (e.key === 'p' && e.ctrlKey) {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: query } }, '*');
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      if (items[active]) fill(items[active]);
+    } else if (e.key === 'Escape') {
+      parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*');
+    }
+  };
+
+  const activeError = errorMessage(items[0]);
+
+  React.useEffect(() => {
+    listRef.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
   return (
-    <div>
-      <img src={logo} />
-      <h2>Rectangle Creator</h2>
-      <p>
-        Count: <input ref={countRef} />
-      </p>
-      <button id="create" onClick={onCreate}>
-        Create
-      </button>
-      <button onClick={onCancel}>Cancel</button>
+    <div className="palette" onKeyDown={onKeyDown}>
+      <div className="palette-input-row">
+        <input
+          ref={inputRef}
+          className="palette-input"
+          value={query}
+          onChange={onChange}
+          placeholder="Type a command..."
+          spellCheck={false}
+          autoComplete="off"
+        />
+      </div>
+      <ul className="palette-list" ref={listRef}>
+        {items.map((item, i) => {
+          const { name, description } = splitSuggestion(item);
+          if (description.startsWith('Error:')) return null;
+          return (
+            <li
+              key={`${item.data}-${i}`}
+              className={i === active ? 'active' : ''}
+              onClick={() => execute(item)}
+            >
+              <span className="palette-name">
+                {displayTokens(name, description).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+              </span>
+              <span className="palette-description">{renderDescription(description)}</span>
+            </li>
+          );
+        })}
+        {!items.length && query && <li className="empty">No matching commands</li>}
+      </ul>
+      <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
+        {status || activeError || <>
+          <span className="palette-footer-left"><span className="palette-footer-group"><span className="palette-keycaps"><span className="palette-keycap"><ArrowIcon direction="up" /></span><span className="palette-keycap"><ArrowIcon direction="down" /></span></span><span>to traverse the list</span></span></span>
+          <span className="palette-footer-right"><span className="palette-footer-group"><span className="palette-keycap"><EnterIcon /></span><span>Enter</span></span><span className="palette-footer-group"><span className="palette-keycap palette-keycap-esc">esc</span><span>Close</span></span></span>
+        </>}
+      </div>
     </div>
   );
 }

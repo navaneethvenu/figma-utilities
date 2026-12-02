@@ -47,6 +47,8 @@ x100 y120 w320 h64 r8 fFF6600
 
 This sets X/Y, width/height, corner radius, and fill color in one execution.
 
+To rename selected layers, use `rename:"name $n"`. `$n` is the 1-based position in the supplied selection order. `$N` counts in reverse, so the first selected layer gets the highest number and the last gets 1. For example, `rename:"Card $N"` over four selected layers produces `Card 4`, `Card 3`, `Card 2`, `Card 1`.
+
 ## Command Format
 
 - Pattern: `<shortcut><value>`
@@ -92,6 +94,7 @@ Main families:
 - Text spacing: `ls`, `lh` (set), `lsp`/`lspx` and `lhp`/`lhpx` (unit conversion)
 - Transform/appearance: `rot`, `op`
 - Misc: `clip`, `count`, `countn`, `swap`, `swapx`, `swapy`, `wf`, `dup`
+- Selection naming: `rename:"name $n"` with `$n` for forward numbering or `$N` for reverse numbering
 
 ## Project Structure
 

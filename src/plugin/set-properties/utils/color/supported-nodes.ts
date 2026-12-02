@@ -4,7 +4,6 @@ import { sceneNode } from '../scene-node';
 type UnsupportedNodes =
   | SliceNode
   | GroupNode
-  | BooleanOperationNode
   | SectionNode
   | TransformGroupNode
   | SlideRowNode
@@ -15,7 +14,6 @@ type UnsupportedNodes =
 const unsupportedNodes: NodeType[] = [
   'SLICE',
   'GROUP',
-  'BOOLEAN_OPERATION',
   'SECTION',
   'TRANSFORM_GROUP',
   'SLIDE_ROW',

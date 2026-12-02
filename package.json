@@ -11,7 +11,10 @@
     "test:image-invert": "node scripts/test-invert-image.cjs",
     "prettier:format": "prettier --write '**/*.{js,jsx,ts,tsx,css,json}' ",
     "prebuild": "node scripts/verify-command-searchability.cjs",
-    "test:search": "node scripts/verify-command-searchability.cjs"
+    "test:search": "node scripts/verify-command-searchability.cjs",
+    "test:history": "rm -rf /private/tmp/hotkey-history-test && tsc src/app/history-navigation.ts --outDir /private/tmp/hotkey-history-test --module commonjs --target es6 --skipLibCheck && node scripts/test-history.cjs",
+    "test:palette-list": "node scripts/test-palette-list.cjs",
+    "test:align": "tsc --outDir /private/tmp/align-harness --module commonjs --noEmitOnError true --noUnusedLocals false --skipLibCheck && node /private/tmp/align-harness/scripts/test-align-harness.js"
   },
   "dependencies": {
     "react": "^18.2.0",

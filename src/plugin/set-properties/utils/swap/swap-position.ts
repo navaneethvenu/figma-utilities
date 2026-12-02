@@ -165,6 +165,11 @@ function toLocal(parent: Parent, point: Point): Point | null {
   if (determinant === 0) return null;
   return { x: (d * (point.x - e) - c * (point.y - f)) / determinant, y: (-b * (point.x - e) + a * (point.y - f)) / determinant };
 }
+function fromLocal(parent: Parent, point: Point): Point {
+  if (!('absoluteTransform' in parent)) return point;
+  const [[a, c, e], [b, d, f]] = parent.absoluteTransform;
+  return { x: a * point.x + c * point.y + e, y: b * point.x + d * point.y + f };
+}
 function place(node: SceneNode, point: Point): boolean {
   if (!node.parent || isAutoLayoutParent(node.parent)) return true;
   const anchor = visibleAnchor(node);
@@ -185,6 +190,28 @@ function restrictionReason(a: SceneNode, b: SceneNode): string | null {
   if (!a.parent || !b.parent) return 'missing parent';
   if (a.parent !== b.parent && (!destinationAccepts(a.parent as Parent, b) || !destinationAccepts(b.parent as Parent, a))) return 'incompatible destination';
   return null;
+}
+function axisParentAllowed(parent: BaseNode & ChildrenMixin): boolean {
+  return !isAutoLayoutParent(parent) && !isGridParent(parent) && ('layoutMode' in parent ? parent.layoutMode === 'NONE' : true);
+}
+function crossContainerAxis(a: SceneNode, b: SceneNode, axis: 'x' | 'y', pa: Parent, pb: Parent) {
+  if (!axisParentAllowed(pa) || !axisParentAllowed(pb)) return report('These layers cannot be swapped: axis swaps require free-positioned parents');
+  const aa = visibleAnchor(a), ab = visibleAnchor(b);
+  const localA = axis === 'x' ? { x: b.x, y: a.y } : { x: a.x, y: b.y };
+  const localB = axis === 'x' ? { x: a.x, y: b.y } : { x: b.x, y: a.y };
+  const originA = { x: a.absoluteTransform[0][2], y: a.absoluteTransform[1][2] };
+  const originB = { x: b.absoluteTransform[0][2], y: b.absoluteTransform[1][2] };
+  const targetAOrigin = fromLocal(pa, localA);
+  const targetBOrigin = fromLocal(pb, localB);
+  const targetA = { x: targetAOrigin.x - originA.x + aa.x, y: targetAOrigin.y - originA.y + aa.y };
+  const targetB = { x: targetBOrigin.x - originB.x + ab.x, y: targetBOrigin.y - originB.y + ab.y };
+  if (!toLocal(pa, targetA) || !toLocal(pb, targetB)) return report('These layers cannot be swapped: invalid destination transform');
+  try {
+    if (!place(a, targetA) || !place(b, targetB)) throw new Error('invalid destination transform');
+  } catch (error) {
+    place(a, aa); place(b, ab);
+    return report(`These layers cannot be swapped: ${(error as Error).message}`);
+  }
 }
 export function getSwapPaletteCopy(param: string, nodes: readonly SceneNode[]): SwapPaletteCopy {
   const helper = param !== 'reverse' && param !== 'rotate' && (nodes.length < 2 ? 'Select two layers to swap' : nodes.length > 2 ? 'Select exactly two layers to swap' : null);
@@ -210,7 +237,13 @@ export function getSwapPaletteCopy(param: string, nodes: readonly SceneNode[]): 
     const subtitle = param === 'swapx' ? 'Keep vertical positions' : 'Keep horizontal positions';
     return { title, subtitle, name: `${title} - ${subtitle}`, data: param };
   }
-  if (param === 'swapx' || param === 'swapy') return { title: 'These layers cannot be swapped', subtitle: 'axis swaps require free-positioned siblings in one container', name: 'These layers cannot be swapped - axis swaps require free-positioned siblings in one container', data: param };
+  if (param === 'swapx' || param === 'swapy') {
+    if (pa !== pb && axisParentAllowed(pa as Parent) && axisParentAllowed(pb as Parent)) {
+      const title = param === 'swapx' ? 'Swap horizontal positions' : 'Swap vertical positions';
+      return { title, subtitle: 'swaps local positions', name: `${title} - swaps local positions`, data: param };
+    }
+    return { title: 'These layers cannot be swapped', subtitle: 'axis swaps require free-positioned parents', name: 'These layers cannot be swapped - axis swaps require free-positioned parents', data: param };
+  }
   const title = cross ? 'Swap items across containers' : manualGrid ? 'Swap positions' : isAutoLayoutParent(pa) ? 'Swap order' : 'Swap positions';
   return { title, subtitle: title, name: `${title} - ${title}`, data: 'swap' };
 }
@@ -254,7 +287,8 @@ export function swapSelectedElements({ param, nodes }: { param?: string; nodes: 
   if (!pa || !pb || !('children' in pa) || !('children' in pb)) return report('These layers cannot be swapped: missing parent');
   const restriction = restrictionReason(a, b);
   if (restriction) return report(`These layers cannot be swapped: ${restriction}`);
-  if (axis && (pa !== pb || (isAutoLayoutParent(pa) && !(isGridParent(pa) && !gridUsesLayerOrder(pa))))) return report('These layers cannot be swapped: axis swaps require free-positioned siblings in one container');
+  if (axis && pa !== pb) return crossContainerAxis(a, b, axis, pa, pb);
+  if (axis && isAutoLayoutParent(pa) && !(isGridParent(pa) && !gridUsesLayerOrder(pa))) return report('These layers cannot be swapped: axis swaps require free-positioned siblings in one container');
   if (pa !== pb) return crossContainer(a, b, pa, pb);
   if (isGridParent(pa) && !gridUsesLayerOrder(pa)) return swapGridChildren(pa, a, b, axis);
   if (isAutoLayoutParent(pa)) {
