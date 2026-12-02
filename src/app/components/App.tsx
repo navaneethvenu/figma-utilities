@@ -171,7 +171,7 @@ function App() {
       if (!visibleItems.length) return;
       const current = visibleItems.findIndex((item) => item.data === query);
       const offset = e.key === 'ArrowDown' ? 1 : -1;
-      const next = (current + offset + visibleItems.length) % visibleItems.length;
+      const next = current < 0 && !query ? 0 : (current + offset + visibleItems.length) % visibleItems.length;
       const nextItem = visibleItems[next];
       const nextItemIndex = items.indexOf(nextItem);
       setActive(nextItemIndex);
