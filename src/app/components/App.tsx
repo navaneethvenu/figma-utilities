@@ -25,6 +25,23 @@ function splitTokens(name: string) {
   return name.trim().split(/\s+/).filter(Boolean);
 }
 
+function renderDescription(description: string) {
+  const sections = description.split(/(Usage:|Example:)/);
+  let muted = false;
+  return sections.map((section, index) => {
+    if (section === 'Usage:' || section === 'Example:') muted = true;
+    return <span className={muted ? 'palette-description-muted' : undefined} key={`${section}-${index}`}>{section}</span>;
+  });
+}
+
+function ArrowIcon({ direction }: { direction: 'up' | 'down' }) {
+  return <svg className="palette-footer-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={direction === 'up' ? 'M8 12V4m0 0L4.5 7.5M8 4l3.5 3.5' : 'M8 4v8m0 0 3.5-3.5M8 12 4.5 8.5'} /></svg>;
+}
+
+function EnterIcon() {
+  return <svg className="palette-footer-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4v5h9m0 0-2.5-2.5M12 9l-2.5 2.5" /></svg>;
+}
+
 function App() {
   const [query, setQuery] = React.useState('');
   const [items, setItems] = React.useState<Suggestion[]>([]);
@@ -137,19 +154,27 @@ function App() {
     });
   };
 
+  const execute = (item: Suggestion) => {
+    if (errorMessage(item)) return;
+    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: item.data } }, '*');
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const hasTypedQuery = walkMode.current === 'typed';
-      const lastIndex = hasTypedQuery ? items.length : Math.max(items.length - 1, 0);
-      const next = e.key === 'ArrowDown' ? Math.min(active + 1, lastIndex) : Math.max(active - 1, 0);
-      setActive(next);
-      setQuery(next === items.length && hasTypedQuery ? walkDraft.current : items[next]?.data ?? query);
+      const visibleItems = items.filter((item) => !errorMessage(item));
+      if (!visibleItems.length) return;
+      const current = visibleItems.findIndex((item) => item.data === query);
+      const offset = e.key === 'ArrowDown' ? 1 : -1;
+      const next = (current + offset + visibleItems.length) % visibleItems.length;
+      const nextItem = visibleItems[next];
+      const nextItemIndex = items.indexOf(nextItem);
+      setActive(nextItemIndex);
+      setQuery(nextItem.data);
       requestAnimationFrame(() => {
         const input = inputRef.current;
         input?.focus();
-        const nextQuery = next === items.length && hasTypedQuery ? walkDraft.current : items[next]?.data ?? query;
-        input?.setSelectionRange(nextQuery.length, nextQuery.length);
+        input?.setSelectionRange(nextItem.data.length, nextItem.data.length);
       });
       setStatus('');
     } else if (e.key === 'n' && e.ctrlKey) {
@@ -196,13 +221,12 @@ function App() {
             <li
               key={`${item.data}-${i}`}
               className={i === active ? 'active' : ''}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => fill(item)}
+              onClick={() => execute(item)}
             >
               <span className="palette-name">
                 {splitTokens(name).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
               </span>
-              <span className="palette-description">{description}</span>
+              <span className="palette-description">{renderDescription(description)}</span>
             </li>
           );
         })}
@@ -210,9 +234,8 @@ function App() {
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
         {status || activeError || <>
-          <span className="palette-footer-group"><span className="palette-keycaps"><span className="palette-keycap">↑</span><span className="palette-keycap">↓</span></span><span>to traverse the list</span></span>
-          <span className="palette-footer-group"><span className="palette-keycap">↵</span><span>Enter</span></span>
-          <span className="palette-footer-group"><span className="palette-keycap palette-keycap-esc">esc</span><span>Close</span></span>
+          <span className="palette-footer-left"><span className="palette-footer-group"><span className="palette-keycaps"><span className="palette-keycap"><ArrowIcon direction="up" /></span><span className="palette-keycap"><ArrowIcon direction="down" /></span></span><span>to traverse the list</span></span></span>
+          <span className="palette-footer-right"><span className="palette-footer-group"><span className="palette-keycap"><EnterIcon /></span><span>Enter</span></span><span className="palette-footer-group"><span className="palette-keycap palette-keycap-esc">esc</span><span>Close</span></span></span>
         </>}
       </div>
     </div>

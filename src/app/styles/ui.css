@@ -28,6 +28,7 @@ body {
   flex: 0 0 auto;
   min-height: 40px;
   padding: 12px 16px;
+  border-top: 0;
   border-bottom: 1px solid #ffffff0a;
   background: #ffffff0a;
 }
@@ -61,6 +62,7 @@ body {
   padding: 8px 16px;
   font-size: 12px;
   font-weight: 500;
+  align-items: center;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -82,18 +84,23 @@ body {
   border: 1px solid #ffffff1a;
   border-radius: 4px;
   background: #ffffff1a;
-  color: #fff;
+  color: #ffffffb3;
   font-size: 12px;
   font-weight: 500;
-  font-family: "Roboto Mono", Menlo, monospace;
+  font-family: "Geist Mono", monospace;
   line-height: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.palette-list li.active .palette-token {
+  color: #fff;
+}
+
 .palette-description {
   color: #fff;
+  font-weight: 500;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -103,9 +110,23 @@ body {
   color: #fff;
 }
 
-.palette-list li.active {
-  background: radial-gradient(ellipse 310.23% 155.11% at 50% 211.36%, #f3962c 0%, #c64604 32%, #9a2929 100%);
+.palette-description-muted {
   color: #fff;
+  opacity: 0.7;
+}
+
+.palette-list li.active .palette-description .palette-description-muted {
+  color: #fff;
+  opacity: 1;
+}
+
+.palette-list li.active {
+  background: radial-gradient(155.11% 310.23% at 50% 211.36%, #f3962c 0%, #c64604 32.21%, #9a2929 100%);
+  color: #fff;
+}
+
+.palette-list li:not(.active):hover {
+  background: #ffffff33;
 }
 
 .palette-list li.empty {
@@ -121,6 +142,7 @@ body {
   min-height: 42px;
   padding: 8px 12px 10px;
   font-size: 12px;
+  font-weight: 400;
   color: #96999d;
   border-top: 1px solid #ffffff0a;
   white-space: nowrap;
@@ -132,6 +154,17 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.palette-footer-left,
+.palette-footer-right {
+  display: inline-flex;
+  align-items: center;
+}
+
+.palette-footer-right {
+  gap: 12px;
+  margin-left: auto;
 }
 
 .palette-keycaps {
@@ -154,10 +187,22 @@ body {
   line-height: 12px;
 }
 
+.palette-footer-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
 .palette-keycap-esc {
-  min-width: 36px;
-  font-family: "Roboto Mono", Menlo, monospace;
+  min-width: 0;
+  padding: 1px 2.5px 3px;
+  font-family: "Geist Mono", monospace;
   font-size: 11px;
+  font-weight: 500;
 }
 
 .palette-footer.error {
