@@ -29,6 +29,10 @@ The rationale is mnemonic families, consistent grammar, and low migration cost. 
 
 The published baseline is `main` at the verified release commit. `dev` is not published by default. Build one deliberate candidate batch, review it, run its tests, and prepare the complete final release page and notes for user review. Preparing the page is authorized; publishing, pushing, or moving `main` requires later approval. Never add `Co-Authored-By` trailers.
 
+## Dormant quick-actions path
+
+The legacy Set Property quick-actions code in `src/plugin/controller.ts` is dormant-by-manifest. The manifest intentionally ships only the Hotkey palette entry, but the `figma.parameters` suggestions handler, typed `figma.on('run')` branch, and their suggestions plumbing must never be removed. Agents without this context must leave that code alone. Re-enable it only by restoring the owner-approved Set Property parameterOnly manifest entry.
+
 ## Reporting
 
 Report the exact branch, commit, changed files, commands and results, native evidence, unresolved risks, and remaining scope. Do not call a candidate release-ready from static checks alone. Keep the final release notes concise and state what was not verified.

@@ -11,20 +11,6 @@
   "documentAccess": "dynamic-page",
   "menu": [
     {
-      "name": "Set Property",
-      "command": "set-property",
-      "parameters": [
-        {
-          "name": "Property",
-          "key": "property",
-          "optional": false,
-          "description": "Set Property",
-          "allowFreeform": false
-        }
-      ],
-      "parameterOnly": true
-    },
-    {
       "name": "Hotkey palette",
       "command": "palette"
     }

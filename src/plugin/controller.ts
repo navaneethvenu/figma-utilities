@@ -42,6 +42,11 @@ figma.ui.onmessage = async (message) => {
   }
 };
 
+/*
+ * DORMANT: preserve this headless quick-actions path. It must never be removed.
+ * The owner decision keeps it dormant by manifest; re-enable it only by restoring
+ * the Set Property parameterOnly manifest entry.
+ */
 figma.parameters.on('input', async ({ key, query, result }) => {
   let suggestions: { name: string; data: any }[] = [];
 
@@ -68,6 +73,9 @@ figma.parameters.on('input', async ({ key, query, result }) => {
   }
 });
 
+/* DORMANT: preserve the typed quick-actions branch below. It is dormant by
+ * manifest and must never be removed. Re-enable only with the owner-approved
+ * Set Property parameterOnly manifest entry. */
 figma.on('run', async ({ parameters }: RunEvent) => {
   const typed = typeof parameters?.property === 'string' ? parameters.property.trim() : '';
   if (typed) {
