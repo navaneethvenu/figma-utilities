@@ -14,11 +14,11 @@ body {
 .palette {
   display: flex;
   flex-direction: column;
-  width: 616px;
-  height: 398px;
+  width: 600px;
+  height: 360px;
   overflow: hidden;
   background: #2b2b2b;
-  border-radius: 10px;
+  border-radius: 0 0 12px 12px;
   outline: 1px solid #ffffff22;
   outline-offset: -0.5px;
   box-shadow: 0 8px 24px #00000033;
@@ -26,7 +26,8 @@ body {
 
 .palette-input-row {
   flex: 0 0 auto;
-  padding: 14px 16px;
+  min-height: 40px;
+  padding: 12px 16px;
   border-bottom: 1px solid #ffffff0a;
   background: #ffffff0a;
 }
@@ -35,8 +36,8 @@ body {
   width: 100%;
   padding: 0;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: -0.16px;
   background: transparent;
   color: #fff;
@@ -55,10 +56,10 @@ body {
 .palette-list li {
   display: grid;
   grid-template-columns: minmax(34px, max-content) minmax(0, 1fr);
-  column-gap: 16px;
-  min-height: 44px;
-  padding: 12px 16px 14px;
-  font-size: 15px;
+  column-gap: 12px;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -67,11 +68,25 @@ body {
 }
 
 .palette-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   max-width: 220px;
+  overflow: hidden;
+}
+
+.palette-token {
+  flex: 0 0 auto;
+  max-width: 220px;
+  padding: 2px 4px 3px;
+  border: 1px solid #ffffff1a;
+  border-radius: 4px;
+  background: #ffffff1a;
   color: #fff;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   font-family: "Roboto Mono", Menlo, monospace;
+  line-height: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -89,7 +104,7 @@ body {
 }
 
 .palette-list li.active {
-  background: #c64604;
+  background: radial-gradient(ellipse 310.23% 155.11% at 50% 211.36%, #f3962c 0%, #c64604 32%, #9a2929 100%);
   color: #fff;
 }
 
@@ -101,11 +116,11 @@ body {
 .palette-footer {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
   flex: 0 0 auto;
-  min-height: 31px;
-  padding: 8px 16px 10px;
-  font-size: 11px;
+  min-height: 42px;
+  padding: 8px 12px 10px;
+  font-size: 12px;
   color: #96999d;
   border-top: 1px solid #ffffff0a;
   white-space: nowrap;
@@ -113,8 +128,36 @@ body {
   text-overflow: ellipsis;
 }
 
-.palette-footer-fill {
-  margin-left: auto;
+.palette-footer-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.palette-keycaps {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.palette-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid #ffffff1a;
+  border-radius: 4px;
+  background: #ffffff1a;
+  color: #fff;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+.palette-keycap-esc {
+  min-width: 36px;
+  font-family: "Roboto Mono", Menlo, monospace;
+  font-size: 11px;
 }
 
 .palette-footer.error {

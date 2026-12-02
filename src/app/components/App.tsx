@@ -21,6 +21,10 @@ function errorMessage(item: Suggestion | undefined) {
   return description.startsWith('Error:') ? description : '';
 }
 
+function splitTokens(name: string) {
+  return name.trim().split(/\s+/).filter(Boolean);
+}
+
 function App() {
   const [query, setQuery] = React.useState('');
   const [items, setItems] = React.useState<Suggestion[]>([]);
@@ -195,7 +199,9 @@ function App() {
               onMouseEnter={() => setActive(i)}
               onClick={() => fill(item)}
             >
-              <span className="palette-name">{name}</span>
+              <span className="palette-name">
+                {splitTokens(name).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+              </span>
               <span className="palette-description">{description}</span>
             </li>
           );
@@ -203,7 +209,11 @@ function App() {
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || <><span>↑↓ list</span><span>↵ run</span><span>Esc close</span><span className="palette-footer-fill">Tab fill</span></>}
+        {status || activeError || <>
+          <span className="palette-footer-group"><span className="palette-keycaps"><span className="palette-keycap">↑</span><span className="palette-keycap">↓</span></span><span>to traverse the list</span></span>
+          <span className="palette-footer-group"><span className="palette-keycap">↵</span><span>Enter</span></span>
+          <span className="palette-footer-group"><span className="palette-keycap palette-keycap-esc">esc</span><span>Close</span></span>
+        </>}
       </div>
     </div>
   );
