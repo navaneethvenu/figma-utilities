@@ -53,4 +53,28 @@ assert(app.includes('motionUntil.current = performance.now() + 400') && app.incl
 assert(app.includes('motionUntil.current = 0;'), 'typing never animates chips');
 const chipRow = fs.readFileSync(path.join(root, 'src/app/components/ChipRow.tsx'), 'utf8');
 assert(chipRow.includes('prefers-reduced-motion'), 'reduced motion turns the animation off');
+
+// Rapid moves: retarget, never restart or stack.
+{
+  const t = (list) => list.map((c) => ({ ...c, entering: false, leaving: false }));
+  const a = t(m.reconcileChips([], ['…', 'a', '…']));
+  const b = m.reconcileChips(a, ['…', 'b', '…']);           // a shrinks out, b grows in
+  const leavingA = b.find((c) => c.id === 'a:0');
+  assert(leavingA && leavingA.leaving, 'removed chip keeps shrinking');
+  const c = m.reconcileChips(b, ['…', 'c', '…']);           // second fast move
+  assert(c.find((x) => x.id === 'a:0') === leavingA, 'a chip that is already shrinking is the same object, so its animation is not restarted');
+  assert(c.find((x) => x.id === 'b:0').leaving, 'a chip that was growing now shrinks from where it is');
+  const ids = c.map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicate chip ids');
+  const back = m.reconcileChips(c, ['…', 'a', '…']);        // word comes back while shrinking
+  const ids2 = back.map((x) => x.id);
+  assert.equal(new Set(ids2).size, ids2.length, 'a returning word does not duplicate its chip');
+  assert(back.find((x) => x.id === 'a:0' && !x.leaving), 'returning word is a live chip again');
+  let list = a;
+  for (const w of ['b', 'c', 'd', 'e', 'f', 'g']) list = m.reconcileChips(list, ['…', w, '…']);
+  assert(list.filter((x) => x.leaving).length <= m.CHIP_MAX_LEAVING, 'shrinking chips never pile up');
+}
+const rowSrc = fs.readFileSync(path.join(root, 'src/app/components/ChipRow.tsx'), 'utf8');
+assert(rowSrc.includes('currentFrame(element)') && rowSrc.includes('animation.cancel()'), 'a moving chip continues from its current size and opacity');
+assert(app.includes('setShownCursor(cursorRef.current)') && app.includes('movePending'), 'chips and description switch together when the suggestions arrive');
 console.log('chip motion: PASS');

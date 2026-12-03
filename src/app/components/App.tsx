@@ -73,6 +73,10 @@ function EnterIcon() {
 function App() {
   const [query, setQuery] = React.useState('');
   const [cursorPosition, setCursorPosition] = React.useState(0);
+  // The cursor the rows are drawn for. It moves together with the suggestions, so chips and description never belong to different words.
+  const [shownCursor, setShownCursor] = React.useState(0);
+  const cursorRef = React.useRef(0);
+  const movePending = React.useRef(false);
   const lastPrefix = React.useRef('');
   const [overflowingRows, setOverflowingRows] = React.useState<Record<string, boolean>>({});
   const [items, setItems] = React.useState<Suggestion[]>([]);
@@ -142,14 +146,21 @@ function App() {
       }
       if (payload.type === 'hotkey-suggestions') {
         if (payload.req !== pending.current) return; // stale response
+        if (movePending.current) {
+          movePending.current = false;
+          motionUntil.current = performance.now() + 400;
+        }
         setItems(payload.items || []);
         setActive(0);
+        setShownCursor(cursorRef.current);
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
         if (payload.ok) {
           walkDraft.current = '';
           walkMode.current = 'empty';
           setQuery('');
+          cursorRef.current = 0;
+          setShownCursor(0);
           setItems([]);
           parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
           sendQuery('');
@@ -168,11 +179,14 @@ function App() {
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     motionUntil.current = 0;
+    movePending.current = false;
     walkDraft.current = e.target.value;
     walkMode.current = e.target.value ? 'typed' : 'empty';
     setQuery(e.target.value);
     const position = e.target.selectionStart ?? e.target.value.length;
     setCursorPosition(position);
+    cursorRef.current = position;
+    setShownCursor(position);
     setActive(0);
     setStatus('');
     const value = e.target.value;
@@ -188,6 +202,8 @@ function App() {
     setActive(index < 0 ? 0 : index);
     setQuery(composed.query);
     setCursorPosition(composed.cursor);
+    cursorRef.current = composed.cursor;
+    setShownCursor(composed.cursor);
     lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
     setStatus('');
     requestAnimationFrame(() => {
@@ -217,6 +233,8 @@ function App() {
       const composed = composeSuggestion(query, cursorPosition, nextItem.data);
       setQuery(composed.query);
       setCursorPosition(composed.cursor);
+      cursorRef.current = composed.cursor;
+      setShownCursor(composed.cursor);
       lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
       requestAnimationFrame(() => {
         const input = inputRef.current;
@@ -252,7 +270,7 @@ function App() {
       if (key && chips) next[key] = contentExceedsWidth(chips.scrollWidth, chips.clientWidth);
     });
     setOverflowingRows((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
-  }, [items, query, cursorPosition]);
+  }, [items, query, shownCursor]);
 
   React.useEffect(() => {
     const activeRow = listRef.current?.querySelector('.active') as HTMLElement | null;
@@ -277,10 +295,16 @@ function App() {
             const position = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
             if (e.currentTarget.value === query && position !== cursorPosition) motionUntil.current = performance.now() + 400;
             setCursorPosition(position);
+            cursorRef.current = position;
             const prefix = cursorScope(e.currentTarget.value, position).prefix;
             if (prefix !== lastPrefix.current) {
+              // Chips wait for the suggestions of the new word, then both change together.
+              movePending.current = e.currentTarget.value === query;
+              if (!movePending.current) setShownCursor(position);
               setActive(0);
               sendQuery(prefix);
+            } else {
+              setShownCursor(position);
             }
           }}
         />
@@ -292,7 +316,7 @@ function App() {
           const isHistoryRow = !query && item.name === item.data;
           const isTypingRow = Boolean(query) && !isHistoryRow;
           const isNextRow = description.startsWith('Next:');
-          const isMidChain = cursorPosition < query.length;
+          const isMidChain = shownCursor < query.length;
           const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
           return (
             <li
@@ -303,7 +327,7 @@ function App() {
             >
               {isHistoryRow ? <span className="history-command">{historyTokens(item.data).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}</span> : <>
                 <span className="palette-name">
-                  <ChipRow tokens={displayTokens(name, query, cursorPosition, shouldCollapse)} animate={animateChips} />
+                  <ChipRow tokens={displayTokens(name, query, shownCursor, shouldCollapse)} animate={animateChips} />
                 </span>
                 <span className="palette-description">{renderDescription(description)}</span>
               </>}

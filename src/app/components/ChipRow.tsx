@@ -12,6 +12,23 @@ import {
   reconcileChips,
 } from '../chip-motion';
 
+// The size, padding, blur and opacity a chip has right now, read before its animation is replaced.
+function currentFrame(element: HTMLElement) {
+  const style = window.getComputedStyle(element);
+  return {
+    opacity: Number(style.opacity),
+    frame: {
+      maxWidth: `${element.getBoundingClientRect().width}px`,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+      borderLeftWidth: style.borderLeftWidth,
+      borderRightWidth: style.borderRightWidth,
+      marginLeft: style.marginLeft,
+      filter: style.filter,
+    } as Keyframe,
+  };
+}
+
 function reducedMotion() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -22,6 +39,8 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
   const [chips, setChips] = React.useState<Chip[]>(() => reconcileChips([], tokens).map((chip) => ({ ...chip, entering: false })));
   const elements = React.useRef(new Map<string, HTMLElement>());
   const started = React.useRef(new WeakSet<Chip>());
+  const running = React.useRef(new Map<string, Animation[]>());
+  const natural = React.useRef(new Map<string, number>());
   const tokenKey = tokens.join('\u0000');
 
   React.useLayoutEffect(() => {
@@ -39,6 +58,11 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
     const travel = fresh.reduce((sum, chip) => sum + (elements.current.get(chip.id)?.getBoundingClientRect().width ?? 0) + CHIP_GAP_PX, 0);
     const duration = moveDuration(travel);
     chips.forEach((chip) => {
+      const element = elements.current.get(chip.id);
+      // Remember the steady width of every chip that is not in the middle of an animation.
+      if (element && !running.current.get(chip.id)?.length && !chip.leaving) natural.current.set(chip.id, element.getBoundingClientRect().width);
+    });
+    chips.forEach((chip) => {
       if (started.current.has(chip) || (!chip.entering && !chip.leaving)) return;
       started.current.add(chip);
       const element = elements.current.get(chip.id);
@@ -46,14 +70,23 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
         if (chip.leaving) setChips((previous) => previous.filter((item) => item !== chip));
         return;
       }
-      const width = element.getBoundingClientRect().width;
+      const busy = (running.current.get(chip.id) ?? []).filter((animation) => animation.playState === 'running');
+      // A chip that is already moving continues from where it is now, never from its full size.
+      const from = busy.length ? currentFrame(element) : null;
+      const width = natural.current.get(chip.id) ?? element.getBoundingClientRect().width;
+      busy.forEach((animation) => animation.cancel());
+      const track = (...animations: Animation[]) => running.current.set(chip.id, animations);
       if (chip.entering) {
-        element.animate(enterKeyframes(chip.end, width), { duration, easing: CHIP_EASE });
-        element.animate(fadeIn, { duration: CHIP_FADE_MS, easing: CHIP_EASE });
+        const frames = enterKeyframes(chip.end, width);
+        const move = element.animate(from ? [from.frame, frames[1]] : frames, { duration, easing: CHIP_EASE });
+        const fade = element.animate(from ? [{ opacity: from.opacity }, { opacity: 1 }] : fadeIn, { duration: CHIP_FADE_MS, easing: CHIP_EASE });
+        track(move, fade);
       } else {
         element.style.pointerEvents = 'none';
-        const move = element.animate(leaveKeyframes(width), { duration, easing: CHIP_EASE, fill: 'forwards' });
-        element.animate(fadeOut, { duration: CHIP_FADE_MS, easing: CHIP_EASE, fill: 'forwards' });
+        const frames = leaveKeyframes(width);
+        const move = element.animate(from ? [from.frame, frames[1]] : frames, { duration, easing: CHIP_EASE, fill: 'forwards' });
+        const fade = element.animate(from ? [{ opacity: from.opacity }, { opacity: 0 }] : fadeOut, { duration: CHIP_FADE_MS, easing: CHIP_EASE, fill: 'forwards' });
+        track(move, fade);
         move.onfinish = () => setChips((previous) => previous.filter((item) => item !== chip));
       }
     });

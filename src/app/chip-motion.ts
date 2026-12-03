@@ -40,6 +40,9 @@ export function isEndChip(index: number, count: number) {
 
 // Keeps chips that stay, marks new ones as entering, and keeps removed ones as leaving
 // right after the chip that used to come before them, so they can shrink out.
+// At most this many shrinking chips stay on screen when moves come fast. Older ones are dropped.
+export const CHIP_MAX_LEAVING = 3;
+
 export function reconcileChips(previous: Chip[], tokens: string[]): Chip[] {
   const nextIds = tokens.map((_, i) => chipId(tokens, i));
   const next: Chip[] = tokens.map((text, i) => ({
@@ -52,7 +55,12 @@ export function reconcileChips(previous: Chip[], tokens: string[]): Chip[] {
   const after: Record<string, Chip[]> = {};
   let anchorId = '';
   previous.forEach((chip) => {
-    if (chip.leaving) return;
+    if (chip.leaving) {
+      // A chip that is still shrinking keeps shrinking. If its word comes back it is re-added
+      // as an entering chip and grows from its current size.
+      if (!nextIds.includes(chip.id)) (after[anchorId] ??= []).push(chip);
+      return;
+    }
     if (nextIds.includes(chip.id)) {
       anchorId = chip.id;
       return;
@@ -63,7 +71,8 @@ export function reconcileChips(previous: Chip[], tokens: string[]): Chip[] {
   next.forEach((chip) => {
     result.push(chip, ...(after[chip.id] ?? []));
   });
-  return result;
+  let extra = result.filter((chip) => chip.leaving).length - CHIP_MAX_LEAVING;
+  return result.filter((chip) => !(chip.leaving && extra-- > 0));
 }
 
 export function enterKeyframes(end: boolean, naturalWidth: number): Keyframe[] {

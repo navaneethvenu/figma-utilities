@@ -16,7 +16,7 @@ assertIncludes(app, 'hiddenSides(query, cursorPosition)', 'typing rows must use 
 assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows must use the last chip when the cursor is at the end');
 assertIncludes(app, 'React.useLayoutEffect', 'typing rows must measure their rendered width');
 assertIncludes(app, 'chips.scrollWidth, chips.clientWidth', 'typing rows must collapse only when their chips overflow');
-assertIncludes(app, 'const isMidChain = cursorPosition < query.length', 'typing rows must collapse around a mid-chain cursor');
+assertIncludes(app, 'const isMidChain = shownCursor < query.length', 'typing rows must collapse around a mid-chain cursor');
 assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true)', 'typing collapse must preserve Next rows and fit exceptions');
 assertIncludes(app, "if (sides.before) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (sides.after) visible.push('…')", 'typing rows must collapse chips after the cursor');
@@ -35,7 +35,7 @@ assert.strictEqual(fittingChain.split(/\s+/).length, 3, 'fitting end-chain fixtu
 assert.strictEqual(trailingSpaceChain.endsWith(' '), true, 'trailing-space fixture must retain its cursor-at-end state');
 assert(longChain.length > fittingChain.length, 'long-chain fixture must exercise overflow collapse');
 assertIncludes(app, 'overflowingRows[item.data] === true', 'long end-chain rows must collapse only after measuring overflow');
-assertIncludes(app, 'cursorPosition < query.length', 'mid-chain fixture must collapse around the cursor word');
+assertIncludes(app, 'shownCursor < query.length', 'mid-chain fixture must collapse around the cursor word');
 assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
 assertIncludes(app, 'setQuery(composed.query)', 'row selection must fill the input and keep the words after the cursor word');
