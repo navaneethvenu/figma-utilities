@@ -323,7 +323,10 @@ function App() {
           const isTypingRow = Boolean(query) && !isHistoryRow;
           const isNextRow = description.startsWith('Next:');
           const isMidChain = shownCursor < query.length;
-          const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
+          // A suggestion row always shows only the cursor word (with … for hidden words), also at the end of a chain.
+          // History entries have no description of their own, so they keep their full chips until they overflow.
+          const hasDescription = description !== '';
+          const shouldCollapse = isTypingRow && (isNextRow || isMidChain || hasDescription || overflowingRows[item.data] === true);
           return (
             <li
               key={isHistoryRow ? `${item.data}-${i}` : `row-${i}`}

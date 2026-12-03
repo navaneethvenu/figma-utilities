@@ -17,7 +17,7 @@ assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows
 assertIncludes(app, 'React.useLayoutEffect', 'typing rows must measure their rendered width');
 assertIncludes(app, 'chips.scrollWidth, chips.clientWidth', 'typing rows must collapse only when their chips overflow');
 assertIncludes(app, 'const isMidChain = shownCursor < query.length', 'typing rows must collapse around a mid-chain cursor');
-assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true)', 'typing collapse must preserve Next rows and fit exceptions');
+assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || hasDescription || overflowingRows[item.data] === true)', 'suggestion rows collapse to the cursor word at the end too; description-less history entries keep full chips');
 assertIncludes(app, "if (sides.before) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (sides.after) visible.push('…')", 'typing rows must collapse chips after the cursor');
 assertIncludes(app, 'if (prefix !== lastPrefix.current)', 'moving the cursor must refresh suggestions for the cursor word');
