@@ -233,7 +233,10 @@ function App() {
       const scopePrefix = cursorScope(query, cursorPosition).prefix;
       const current = visibleItems.findIndex((item) => item.data === scopePrefix);
       const offset = e.key === 'ArrowDown' ? 1 : -1;
-      const next = current < 0 && !scopePrefix ? 0 : (current + offset + visibleItems.length) % visibleItems.length;
+      // Empty input: Up starts at the bottom (oldest) row and climbs; Down starts at the top (newest) row.
+      const next = current < 0 && !scopePrefix
+        ? (e.key === 'ArrowUp' ? visibleItems.length - 1 : 0)
+        : (current + offset + visibleItems.length) % visibleItems.length;
       const nextItem = visibleItems[next];
       const nextItemIndex = items.indexOf(nextItem);
       setActive(nextItemIndex);

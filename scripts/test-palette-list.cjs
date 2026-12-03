@@ -19,6 +19,7 @@ assertIncludes(app, 'chips.scrollWidth, chips.clientWidth', 'typing rows must co
 assertIncludes(app, 'const isMidChain = shownCursor < query.length', 'typing rows must collapse around a mid-chain cursor');
 assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || hasDescription || overflowingRows[item.data] === true)', 'suggestion rows collapse to the cursor word at the end too; description-less history entries keep full chips');
 assertIncludes(app, 'lastPrefix.current = LIST_NOT_ASKED', 'after an up/down walk or a fill the next cursor move must re-ask for the word under the cursor');
+assertIncludes(app, "e.key === 'ArrowUp' ? visibleItems.length - 1 : 0", 'first Up on an empty input lands on the oldest (bottom) history row');
 assertIncludes(app, "if (sides.before) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (sides.after) visible.push('…')", 'typing rows must collapse chips after the cursor');
 assertIncludes(app, 'if (prefix !== lastPrefix.current)', 'moving the cursor must refresh suggestions for the cursor word');
