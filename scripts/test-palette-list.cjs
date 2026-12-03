@@ -12,7 +12,7 @@ assertIncludes(app, "e.key === 'n' && e.ctrlKey", 'palette list must support Ctr
 assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctrl+P navigation');
 assertIncludes(app, 'palette-name', 'suggestions must render a command-name field');
 assertIncludes(app, 'palette-token', 'suggestions must render shortcut pills');
-assertIncludes(app, 'function cursorTokenIndex', 'typing rows must use the input cursor word');
+assertIncludes(app, 'cursorWordIndex(query, cursorPosition)', 'typing rows must use the input cursor word');
 assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows must use the last chip when the cursor is at the end');
 assertIncludes(app, 'React.useLayoutEffect', 'typing rows must measure their rendered width');
 assertIncludes(app, 'chips.scrollWidth, chips.clientWidth', 'typing rows must collapse only when their chips overflow');
