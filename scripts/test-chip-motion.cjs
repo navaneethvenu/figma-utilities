@@ -13,8 +13,8 @@ execFileSync(path.join(root, 'node_modules/.bin/tsc'), [
 const m = require(path.join(out, 'chip-motion.js'));
 
 // Smoother timing, one ease-out curve.
-assert.equal(m.CHIP_MOVE_MS, 160);
-assert.equal(m.CHIP_FADE_MS, 100);
+assert.equal(m.CHIP_MOVE_MS, 240);
+assert.equal(m.CHIP_FADE_MS, 160);
 assert.equal(m.CHIP_EASE, 'cubic-bezier(0.2, 0, 0, 1)');
 assert(m.CHIP_FADE_MS < m.CHIP_MOVE_MS, 'fade ends before the move, blur ends with the move');
 
@@ -41,10 +41,10 @@ assert.equal(m.enterKeyframes(true, 80)[1].maxWidth, '80px');
 assert.equal(m.leaveKeyframes(80)[1].maxWidth, '0px', 'leaving chips close up fully so the row does not jump');
 
 // Long travel gets a longer move so the row does not jump.
-assert.equal(m.moveDuration(0), 160);
-assert.equal(m.moveDuration(100), 160);
-assert.equal(m.moveDuration(200), 240);
-assert.equal(m.moveDuration(5000), 240);
+assert.equal(m.moveDuration(0), 240);
+assert.equal(m.moveDuration(100), 240);
+assert.equal(m.moveDuration(200), 320);
+assert.equal(m.moveDuration(5000), 480);
 
 // Only the cursor-move case animates; typing remounts nothing and stays still.
 const app = fs.readFileSync(path.join(root, 'src/app/components/App.tsx'), 'utf8');

@@ -1,12 +1,12 @@
 // Motion for chips in a typing row when the cursor moves to another word.
 // Same things move as in the Figma "Dialog - New" motion file; timing is smoother:
-// one ease-out curve, 160 ms for size, padding and blur, 100 ms for the fade.
-export const CHIP_MOVE_MS = 160;
-export const CHIP_FADE_MS = 100;
+// one ease-out curve, 240 ms for size, padding and blur, 160 ms for the fade.
+export const CHIP_MOVE_MS = 240;
+export const CHIP_FADE_MS = 160;
 // When a lot of width changes at once (a whole chain opening or closing), the rest of the
-// row slides that far. At 160 ms the ease-out curve moved it over 100 px per frame, which
-// read as a jump, so the move gets longer with the distance, up to 240 ms.
-export const CHIP_MOVE_MAX_MS = 240;
+// row slides that far. At 240 ms the ease-out curve moved it over 100 px per frame, which
+// read as a jump, so the move gets longer with the distance, up to 480 ms.
+export const CHIP_MOVE_MAX_MS = 480;
 export const CHIP_TRAVEL_FREE_PX = 100;
 export const CHIP_TRAVEL_MS_PER_PX = 0.8;
 export const CHIP_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
