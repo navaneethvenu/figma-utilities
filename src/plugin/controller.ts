@@ -17,18 +17,6 @@ figma.ui.onmessage = async (message) => {
     figma.ui.postMessage({ type: 'hotkey-suggestions', req: message.req ?? 0, items });
     return;
   }
-  if (message.type === 'hotkey-cursor-description') {
-    const query = String(message.query ?? '').trim();
-    const suggestions = query ? getSuggestions({ query }) ?? [] : [];
-    const exact = suggestions.find((item) => item.data === query) ?? suggestions[0];
-    const separator = exact?.name.indexOf(' - ') ?? -1;
-    figma.ui.postMessage({
-      type: 'hotkey-cursor-description',
-      key: String(message.key ?? ''),
-      description: exact && separator >= 0 ? exact.name.slice(separator + 3) : '',
-    });
-    return;
-  }
   if (message.type === 'hotkey-history') {
     const history = await getHistory();
     figma.ui.postMessage({ type: 'hotkey-history', history: history.map(historyEntryToCommand) });

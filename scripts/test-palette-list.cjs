@@ -20,7 +20,7 @@ assertIncludes(app, 'const isMidChain = cursorPosition < query.length', 'typing 
 assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true)', 'typing collapse must preserve Next rows and fit exceptions');
 assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
-assertIncludes(app, 'updateCursorDescription(e.currentTarget.value, position)', 'moving the cursor must update the visible chip');
+assertIncludes(app, 'if (prefix !== lastPrefix.current)', 'moving the cursor must refresh suggestions for the cursor word');
 assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{item.data}</span>", 'history rows must bypass typing chip collapse');
 assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
@@ -38,7 +38,7 @@ assertIncludes(app, 'overflowingRows[item.data] === true', 'long end-chain rows 
 assertIncludes(app, 'cursorPosition < query.length', 'mid-chain fixture must collapse around the cursor word');
 assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
-assertIncludes(app, "setQuery(item.data)", 'row selection must fill the input');
+assertIncludes(app, 'setQuery(composed.query)', 'row selection must fill the input and keep the words after the cursor word');
 assertIncludes(app, "onClick={() => execute(item)}", 'clicking a row must execute the command');
 assertIncludes(app, "e.key === 'ArrowUp' || e.key === 'ArrowDown'", 'arrows must walk visible rows');
 assertIncludes(app, 'const visibleItems = items.filter', 'arrows must navigate visible suggestions');
@@ -48,7 +48,7 @@ assert(!app.includes('palette-header'), 'warm palette must not render its own ti
 assertIncludes(app, 'to traverse the list', 'warm palette must render list navigation hint');
 assert(!app.includes('Tab fill'), 'warm palette must not render the Tab fill hint');
 assertIncludes(app, 'palette-keycap-esc', 'warm palette must render the Esc footer keycap');
-assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: item.data }", 'row click must execute the selected command');
+assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query }", 'row click must execute the selected command');
 assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'width: 600px', 'warm palette must use the selected width');
 assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'radial-gradient', 'selected rows must use the warm radial gradient');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), 'width: 600, height: 360', 'warm palette must open at the selected size');

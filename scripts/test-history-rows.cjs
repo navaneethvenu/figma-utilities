@@ -16,6 +16,6 @@ assert(css.includes('white-space: nowrap'), 'history rows must remain on one lin
 assert(css.includes('width: max-content'), 'long history commands must remain whole');
 assert(css.includes('padding-inline: 0'), 'history row viewport must not add a hard inner horizontal cut');
 assert(css.includes('padding-inline: 16px'), 'scrollable history content must keep padding at both ends');
-assert(app.includes('<span className="palette-description">{renderDescription(rowDescription)}</span>'), 'live suggestions must retain descriptions');
+assert(app.includes('<span className="palette-description">{renderDescription(description)}</span>'), 'live suggestions must retain descriptions');
 
 console.log('history row contract: PASS');

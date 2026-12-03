@@ -2,6 +2,7 @@ import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 import { contentExceedsWidth } from '../chip-collapse';
+import { composeSuggestion, cursorScope } from '../cursor-scope';
 
 interface Suggestion {
   name: string;
@@ -30,16 +31,6 @@ function cursorTokenIndex(query: string, cursorPosition: number) {
   const match = query.slice(0, cursorPosition).match(/\S+(?:\s+)?$/);
   if (!match) return 0;
   return query.slice(0, cursorPosition).trim().split(/\s+/).length - 1;
-}
-
-function cursorWordQuery(query: string, cursorPosition: number) {
-  if (cursorPosition >= query.length) return '';
-  let start = cursorPosition;
-  while (start > 0 && !/\s/.test(query[start - 1])) start -= 1;
-  let end = cursorPosition;
-  while (end < query.length && !/\s/.test(query[end])) end += 1;
-  if (start === end) return '';
-  return query.slice(0, end).trim();
 }
 
 function displayTokens(name: string, query: string, cursorPosition: number, collapse: boolean) {
@@ -77,7 +68,7 @@ function EnterIcon() {
 function App() {
   const [query, setQuery] = React.useState('');
   const [cursorPosition, setCursorPosition] = React.useState(0);
-  const [cursorDescription, setCursorDescription] = React.useState<{ key: string; description: string }>({ key: '', description: '' });
+  const lastPrefix = React.useRef('');
   const [overflowingRows, setOverflowingRows] = React.useState<Record<string, boolean>>({});
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
@@ -144,8 +135,6 @@ function App() {
         if (payload.req !== pending.current) return; // stale response
         setItems(payload.items || []);
         setActive(0);
-      } else if (payload.type === 'hotkey-cursor-description') {
-        setCursorDescription({ key: payload.key || '', description: payload.description || '' });
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
         if (payload.ok) {
@@ -163,18 +152,9 @@ function App() {
   }, []);
 
   const sendQuery = (q: string) => {
+    lastPrefix.current = q;
     pending.current += 1;
     parent.postMessage({ pluginMessage: { type: 'hotkey-query', query: q, req: pending.current } }, '*');
-  };
-
-  const updateCursorDescription = (q: string, position: number) => {
-    const wordQuery = cursorWordQuery(q, position);
-    const key = `${q}:${position}`;
-    if (!wordQuery) {
-      setCursorDescription({ key, description: '' });
-      return;
-    }
-    parent.postMessage({ pluginMessage: { type: 'hotkey-cursor-description', query: wordQuery, key } }, '*');
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -183,31 +163,33 @@ function App() {
     setQuery(e.target.value);
     const position = e.target.selectionStart ?? e.target.value.length;
     setCursorPosition(position);
-    updateCursorDescription(e.target.value, position);
     setActive(0);
     setStatus('');
-    sendQuery(e.target.value);
+    const value = e.target.value;
+    sendQuery(cursorScope(value, position).prefix);
   };
 
   const fill = (item: Suggestion) => {
     if (errorMessage(item)) return;
-    walkDraft.current = item.data;
+    const composed = composeSuggestion(query, cursorPosition, item.data);
+    walkDraft.current = composed.query;
     walkMode.current = query ? 'typed' : 'empty';
     const index = items.indexOf(item);
     setActive(index < 0 ? 0 : index);
-    setQuery(item.data);
-    setCursorPosition(item.data.length);
+    setQuery(composed.query);
+    setCursorPosition(composed.cursor);
+    lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
     setStatus('');
     requestAnimationFrame(() => {
       const input = inputRef.current;
       input?.focus();
-      input?.setSelectionRange(item.data.length, item.data.length);
+      input?.setSelectionRange(composed.cursor, composed.cursor);
     });
   };
 
   const execute = (item: Suggestion) => {
     if (errorMessage(item)) return;
-    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: item.data } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query } }, '*');
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -215,18 +197,21 @@ function App() {
       e.preventDefault();
       const visibleItems = items.filter((item) => !errorMessage(item));
       if (!visibleItems.length) return;
-      const current = visibleItems.findIndex((item) => item.data === query);
+      const scopePrefix = cursorScope(query, cursorPosition).prefix;
+      const current = visibleItems.findIndex((item) => item.data === scopePrefix);
       const offset = e.key === 'ArrowDown' ? 1 : -1;
-      const next = current < 0 && !query ? 0 : (current + offset + visibleItems.length) % visibleItems.length;
+      const next = current < 0 && !scopePrefix ? 0 : (current + offset + visibleItems.length) % visibleItems.length;
       const nextItem = visibleItems[next];
       const nextItemIndex = items.indexOf(nextItem);
       setActive(nextItemIndex);
-      setQuery(nextItem.data);
-      setCursorPosition(nextItem.data.length);
+      const composed = composeSuggestion(query, cursorPosition, nextItem.data);
+      setQuery(composed.query);
+      setCursorPosition(composed.cursor);
+      lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
       requestAnimationFrame(() => {
         const input = inputRef.current;
         input?.focus();
-        input?.setSelectionRange(nextItem.data.length, nextItem.data.length);
+        input?.setSelectionRange(composed.cursor, composed.cursor);
       });
       setStatus('');
     } else if (e.key === 'n' && e.ctrlKey) {
@@ -281,7 +266,11 @@ function App() {
           onSelect={(e) => {
             const position = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
             setCursorPosition(position);
-            updateCursorDescription(e.currentTarget.value, position);
+            const prefix = cursorScope(e.currentTarget.value, position).prefix;
+            if (prefix !== lastPrefix.current) {
+              setActive(0);
+              sendQuery(prefix);
+            }
           }}
         />
       </div>
@@ -294,9 +283,6 @@ function App() {
           const isNextRow = description.startsWith('Next:');
           const isMidChain = cursorPosition < query.length;
           const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
-          const rowDescription = isMidChain && cursorDescription.key === `${query}:${cursorPosition}` && cursorDescription.description
-            ? cursorDescription.description
-            : description;
           return (
             <li
               key={`${item.data}-${i}`}
@@ -308,7 +294,7 @@ function App() {
                 <span className="palette-name">
                   {displayTokens(name, query, cursorPosition, shouldCollapse).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
                 </span>
-                <span className="palette-description">{renderDescription(rowDescription)}</span>
+                <span className="palette-description">{renderDescription(description)}</span>
               </>}
             </li>
           );
