@@ -323,6 +323,9 @@ function App() {
           const isTypingRow = Boolean(query) && !isHistoryRow;
           const isNextRow = description.startsWith('Next:');
           const isMidChain = shownCursor < query.length;
+          // The description only covers the last word. With the cursor at the very end of a command with several words
+          // it would read as a summary of the whole command, so it is left out and the row shows the full chips.
+          const hideSummary = isTypingRow && !isNextRow && !isMidChain && splitTokens(name).length > 1;
           const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
           return (
             <li
@@ -335,7 +338,7 @@ function App() {
                 <span className="palette-name">
                   <ChipRow tokens={displayTokens(name, query, shownCursor, shouldCollapse)} animate={animateChips} />
                 </span>
-                <span className="palette-description">{renderDescription(description)}</span>
+                {!hideSummary && <span className="palette-description">{renderDescription(description)}</span>}
               </>}
             </li>
           );
