@@ -3,6 +3,7 @@ import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 import { contentExceedsWidth } from '../chip-collapse';
 import { composeSuggestion, cursorScope } from '../cursor-scope';
+import { ChipRow } from './ChipRow';
 
 interface Suggestion {
   name: string;
@@ -83,6 +84,10 @@ function App() {
   const pending = React.useRef(0);
   const walkDraft = React.useRef('');
   const walkMode = React.useRef<'empty' | 'typed'>('empty');
+  // Chips animate only when the cursor moves to another word with the text unchanged.
+  // The suggestions for the new word arrive a moment later, so the window stays open briefly.
+  const motionUntil = React.useRef(0);
+  const animateChips = performance.now() < motionUntil.current;
 
   // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
@@ -163,6 +168,7 @@ function App() {
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    motionUntil.current = 0;
     walkDraft.current = e.target.value;
     walkMode.current = e.target.value ? 'typed' : 'empty';
     setQuery(e.target.value);
@@ -270,6 +276,7 @@ function App() {
           autoComplete="off"
           onSelect={(e) => {
             const position = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
+            if (e.currentTarget.value === query && position !== cursorPosition) motionUntil.current = performance.now() + 400;
             setCursorPosition(position);
             const prefix = cursorScope(e.currentTarget.value, position).prefix;
             if (prefix !== lastPrefix.current) {
@@ -290,14 +297,14 @@ function App() {
           const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true);
           return (
             <li
-              key={`${item.data}-${i}`}
+              key={isHistoryRow ? `${item.data}-${i}` : `row-${i}`}
               data-command={isTypingRow ? item.data : undefined}
               className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : isTypingRow ? 'typing-row' : ''}`.trim()}
               onClick={() => execute(item)}
             >
               {isHistoryRow ? <span className="history-command">{historyTokens(item.data).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}</span> : <>
                 <span className="palette-name">
-                  {displayTokens(name, query, cursorPosition, shouldCollapse).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
+                  <ChipRow tokens={displayTokens(name, query, cursorPosition, shouldCollapse)} animate={animateChips} />
                 </span>
                 <span className="palette-description">{renderDescription(description)}</span>
               </>}
