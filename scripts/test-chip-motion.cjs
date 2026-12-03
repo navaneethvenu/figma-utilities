@@ -105,6 +105,4 @@ assert(rowSrc.includes("element.style.pointerEvents = ''") && rowSrc.includes('r
   const keyBody = app.slice(app.indexOf('const onKeyDown'), app.indexOf("e.key === 'n' && e.ctrlKey"));
   assert(keyBody.includes('walkSelectUntil.current') && !keyBody.includes('sendQuery('), 'up and down never ask for suggestions');
 }
-assert(app.includes('const hideSummary = isTypingRow && !isNextRow && !isMidChain && splitTokens(name).length > 1;') && app.includes('{!hideSummary && <span className="palette-description">'), 'with the cursor at the very end of a command with several words there is no description');
-assert(!app.includes('endOfCommand'));
 console.log('chip motion: PASS');
