@@ -100,7 +100,21 @@ function App() {
 
   // Focus on open; the controller pre-sends default suggestions.
   React.useEffect(() => {
-    inputRef.current?.focus();
+    // Figma's plugin frame often is not the focused window yet when React mounts, so one focus() call is lost.
+    // Ask again as the frame settles, and whenever the frame gets focus. Stop once the user has typed or clicked elsewhere.
+    const focusInput = () => {
+      const input = inputRef.current;
+      if (input && document.activeElement !== input) input.focus({ preventScroll: true });
+    };
+    focusInput();
+    const retries = [0, 50, 150, 400, 800].map((delay) => window.setTimeout(focusInput, delay));
+    const frame = requestAnimationFrame(focusInput);
+    window.addEventListener('focus', focusInput);
+    const stopRetries = () => {
+      retries.forEach((id) => window.clearTimeout(id));
+      cancelAnimationFrame(frame);
+    };
+    window.addEventListener('keydown', stopRetries, { once: true });
     window.onmessage = async (event) => {
       const payload = event.data?.pluginMessage;
       if (!payload) return;
@@ -296,6 +310,7 @@ function App() {
       <div className="palette-input-row">
         <input
           ref={inputRef}
+          autoFocus
           className="palette-input"
           value={query}
           onChange={onChange}
