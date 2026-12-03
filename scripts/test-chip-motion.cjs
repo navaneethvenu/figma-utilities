@@ -96,4 +96,13 @@ assert(app.includes('walkSelectUntil.current = performance.now() + 250') && app.
   }
 }
 assert(rowSrc.includes("element.style.pointerEvents = ''") && rowSrc.includes('running.current.get(chip.id) ?? []'), 'a chip that comes back drops every earlier animation, including finished ones with a fill, so it is never left invisible');
+{
+  // Every place that asks the plugin for suggestions: typing, and a cursor move into another word. Fills and up/down never ask.
+  const calls = (app.match(/sendQuery\(/g) || []).length;
+  assert.equal(calls, 3, 'sendQuery is called from onChange, onSelect and the reset after a run, nowhere else');
+  const fillBody = app.slice(app.indexOf('const fill = '), app.indexOf('const execute = '));
+  assert(fillBody.includes('walkSelectUntil.current') && !fillBody.includes('sendQuery('), 'tab and click fill never ask for suggestions');
+  const keyBody = app.slice(app.indexOf('const onKeyDown'), app.indexOf("e.key === 'n' && e.ctrlKey"));
+  assert(keyBody.includes('walkSelectUntil.current') && !keyBody.includes('sendQuery('), 'up and down never ask for suggestions');
+}
 console.log('chip motion: PASS');

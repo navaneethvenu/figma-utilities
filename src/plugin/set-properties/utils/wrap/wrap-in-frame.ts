@@ -2,7 +2,7 @@ import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 import { SupportedNodes, supportedNodes } from './supported-nodes';
 import { getWorldPosition, setNodeWorldPosition } from '../node-safety';
-import { captureGridSlot, restoreGridSlot } from './grid-slot';
+import { captureGridSlot, placeWrapperInGrid } from './grid-slot';
 
 interface wrapInFrameProps {
   nodes: readonly SceneNode[];
@@ -64,21 +64,28 @@ export default function wrapInFrame({ nodes }: wrapInFrameProps) {
         continue;
       }
 
-      // Insert frame where node was
-      parent.insertChild(nodeIndex, frame);
-      const framePositioned = setNodeWorldPosition(frame, world.x, world.y);
-      if (!framePositioned) {
-        notifyError({
-          type: ErrorType.UNKNOWN,
-          message: `Failed to place wrapper frame for ${node.name || node.id}.`,
-        });
-        continue;
-      }
+      if (gridSlot) {
+        // Grid parent: the layer goes into the frame first so its cell is free, then the frame takes that cell and index.
+        frame.appendChild(assertedNode);
+        assertedNode.x = 0;
+        assertedNode.y = 0;
+        placeWrapperInGrid(parent as BaseNode & ChildrenMixin, frame, { ...gridSlot, index: nodeIndex });
+      } else {
+        // Insert frame where node was
+        parent.insertChild(nodeIndex, frame);
+        const framePositioned = setNodeWorldPosition(frame, world.x, world.y);
+        if (!framePositioned) {
+          notifyError({
+            type: ErrorType.UNKNOWN,
+            message: `Failed to place wrapper frame for ${node.name || node.id}.`,
+          });
+          continue;
+        }
 
-      // Append node inside the frame
-      frame.appendChild(assertedNode);
-      setNodeWorldPosition(assertedNode, world.x, world.y);
-      restoreGridSlot(frame, gridSlot);
+        // Append node inside the frame
+        frame.appendChild(assertedNode);
+        setNodeWorldPosition(assertedNode, world.x, world.y);
+      }
 
       wrappedFrames.push(frame);
     } catch (error) {

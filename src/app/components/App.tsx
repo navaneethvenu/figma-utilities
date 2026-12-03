@@ -203,6 +203,7 @@ function App() {
     walkMode.current = query ? 'typed' : 'empty';
     const index = items.indexOf(item);
     setActive(index < 0 ? 0 : index);
+    walkSelectUntil.current = performance.now() + 250;
     setQuery(composed.query);
     setCursorPosition(composed.cursor);
     cursorRef.current = composed.cursor;

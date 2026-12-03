@@ -13,6 +13,7 @@ function node(type, props = {}) {
   if (type !== 'GROUP') {
     n.gridRowAnchorIndex = 0; n.gridColumnAnchorIndex = 0; n.gridRowSpan = 1; n.gridColumnSpan = 1;
     n.setGridChildPosition = (r, c) => {
+      if (n.parent && n.parent.gridItemsPositioning === 'ROW_AUTO_FLOW') throw new Error('auto flow: use insertChild');
       const clash = n.parent && n.parent.children.some((o) => o !== n && o.gridRowAnchorIndex === r && o.gridColumnAnchorIndex === c);
       if (clash) throw new Error('cell taken');
       n.gridRowAnchorIndex = r; n.gridColumnAnchorIndex = c;
@@ -21,6 +22,10 @@ function node(type, props = {}) {
   const detach = (child) => { if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1); };
   const place = (child) => {
     child.parent = n;
+    if (n.layoutMode === 'GRID' && n.gridItemsPositioning === 'ROW_AUTO_FLOW') {
+      n.children.forEach((o, i) => { if (o.setGridChildPosition) { o.gridRowAnchorIndex = Math.floor(i / n.gridColumnCount); o.gridColumnAnchorIndex = i % n.gridColumnCount; } });
+      return;
+    }
     if (n.layoutMode === 'GRID' && child.setGridChildPosition) {
       for (let r = 0; r < n.gridRowCount; r += 1) for (let c = 0; c < n.gridColumnCount; c += 1) {
         if (!n.children.some((o) => o !== child && o.gridRowAnchorIndex === r && o.gridColumnAnchorIndex === c)) { child.gridRowAnchorIndex = r; child.gridColumnAnchorIndex = c; return; }
@@ -28,6 +33,10 @@ function node(type, props = {}) {
     }
   };
   n.insertChild = (i, child) => { detach(child); n.children.splice(i, 0, child); place(child); };
+  n.appendChildAt = (child, r, c) => {
+    if (n.children.some((o) => o !== child && o.gridRowAnchorIndex === r && o.gridColumnAnchorIndex === c)) throw new Error('cell taken');
+    detach(child); n.children.push(child); child.parent = n; child.gridRowAnchorIndex = r; child.gridColumnAnchorIndex = c;
+  };
   n.appendChild = (child) => { detach(child); n.children.push(child); place(child); };
   return n;
 }
@@ -39,10 +48,11 @@ const a = node('RECTANGLE'); const b = node('RECTANGLE'); const c = node('RECTAN
 [a, b, c].forEach((n) => grid.children.push(n) && (n.parent = grid));
 cell(a, 0, 0); cell(b, 1, 1, 1, 2); cell(c, 2, 2);
 
+const notes = [];
 global.figma = {
   currentPage: page,
-  notify: () => {},
-  createFrame: () => node('FRAME', { layoutMode: 'NONE' }),
+  notify: (m) => { notes.push(m); },
+  createFrame: () => { const f = node('FRAME', { layoutMode: 'NONE' }); if (global.__stubborn) f.setGridChildPosition = () => {}; return f; },
   group: (nodes, parent, index) => {
     const g = node('GROUP');
     nodes.forEach((n) => { n.parent.children.splice(n.parent.children.indexOf(n), 1); n.parent = g; g.children.push(n); });
@@ -82,4 +92,29 @@ const plain = node('FRAME', { layoutMode: 'NONE' }); page.appendChild(plain);
 const p1 = node('RECTANGLE'); plain.appendChild(p1);
 wrapInFrame({ nodes: [p1] });
 assert.equal(plain.children[0].children[0], p1, 'non-grid parents still wrap');
+assert.deepEqual(notes.filter((n) => !/^(Grouped|Framed)/.test(n)), [], 'no warning when the wrapper lands where the layer was');
+
+// ROW_AUTO_FLOW grid: only the layer order counts and cell calls would throw.
+const flow = node('FRAME', { layoutMode: 'GRID', gridRowCount: 2, gridColumnCount: 2, gridItemsPositioning: 'ROW_AUTO_FLOW' });
+page.appendChild(flow);
+const f1 = node('RECTANGLE'); const f2 = node('RECTANGLE'); const f3 = node('RECTANGLE');
+[f1, f2, f3].forEach((n) => flow.appendChild(n));
+assert.deepEqual([f2.gridRowAnchorIndex, f2.gridColumnAnchorIndex], [0, 1]);
+wrapInFrame({ nodes: [f2] });
+const w2 = flow.children[1];
+assert(w2.type === 'FRAME' && w2.children[0] === f2, 'auto-flow wrapper keeps the layer index');
+assert.deepEqual([w2.gridRowAnchorIndex, w2.gridColumnAnchorIndex], [0, 1], 'auto-flow wrapper sits in the cell of the layer');
+assert.equal(flow.children.length, 3);
+ops({ param: 'group', nodes: [f1, f3] });
+assert.deepEqual(notes.filter((n) => !/^(Grouped|Framed)/.test(n)), [], 'no cell call in auto-flow, no warning');
+
+// A grid that puts the wrapper somewhere else is reported in one line, the wrap still happens.
+const odd = node('FRAME', { layoutMode: 'GRID', gridRowCount: 2, gridColumnCount: 2 });
+page.appendChild(odd);
+const o1 = node('RECTANGLE'); odd.appendChild(o1); cell(o1, 1, 1);
+odd.appendChildAt = (child) => { child.parent && child.parent.children.splice(child.parent.children.indexOf(child), 1); odd.children.push(child); child.parent = odd; child.gridRowAnchorIndex = 0; child.gridColumnAnchorIndex = 0; };
+global.__stubborn = true;
+wrapInFrame({ nodes: [o1] });
+assert.equal(odd.children[0].children[0], o1, 'wrap still happens');
+assert(notes.some((n) => /grid cell|instead of/.test(n)), 'a misplaced wrapper is reported in one line');
 console.log('wrap grid position: PASS');
