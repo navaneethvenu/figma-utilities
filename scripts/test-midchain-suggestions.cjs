@@ -10,7 +10,7 @@ execFileSync(path.join(root, 'node_modules/.bin/tsc'), [
   '--target', 'es2022', '--module', 'commonjs', '--strict', '--skipLibCheck',
   '--outDir', out, path.join(root, 'src/app/cursor-scope.ts'),
 ], { stdio: 'inherit' });
-const { cursorScope, composeSuggestion } = require(path.join(out, 'cursor-scope.js'));
+const { cursorScope, composeSuggestion, cursorWordIndex } = require(path.join(out, 'cursor-scope.js'));
 
 const q = 'wh20 y100 f#1A73E8';
 // The reported bug: cursor right after y100 asked for the last word (f#1A73E8) suggestions.
@@ -25,8 +25,18 @@ assert.deepEqual(cursorScope('wh20 y100 r5', 5), { prefix: 'wh20 y100', tail: ' 
 assert.deepEqual(composeSuggestion(q, 9, 'wh20 y100 r10'), { query: 'wh20 y100 r10 f#1A73E8', cursor: 13 }, 'picking replaces the cursor chain, keeps the tail, cursor stays after the replaced word');
 assert.deepEqual(composeSuggestion('fit', 3, 'fit selns'), { query: 'fit selns', cursor: 9 }, 'end-of-query pick is unchanged');
 
+// Chips must show the same word the suggestions and description are for.
+assert.equal(cursorWordIndex(q, 4), 0, 'cursor after wh20 selects the wh20 chip');
+assert.equal(cursorWordIndex(q, 5), 1, 'cursor at the start of y100 selects the y100 chip, as its description does');
+assert.equal(cursorWordIndex(q, 7), 1, 'cursor inside y100 selects the y100 chip');
+assert.equal(cursorWordIndex(q, 9), 1, 'cursor after y100 selects the y100 chip');
+assert.equal(cursorWordIndex(q, 10), 2, 'cursor at the start of the last word selects that chip');
+assert.equal(cursorWordIndex('wh20  y100', 5), 0, 'cursor between spaces selects the word before it');
+assert.equal(cursorWordIndex('', 0), 0);
+
 const app = fs.readFileSync(path.join(root, 'src/app/components/App.tsx'), 'utf8');
 assert(app.includes('cursorScope(value, position).prefix'), 'queries must be scoped to the cursor word');
 assert(app.includes('composeSuggestion('), 'picking a suggestion must keep the tail');
+assert(app.includes('cursorWordIndex(query, cursorPosition)') && !app.includes('cursorTokenIndex'), 'chips must follow the same cursor word as the suggestions');
 assert(!app.includes('const rowDescription = isMidChain'), 'rows must show their own description');
 console.log('mid-chain suggestions: PASS');

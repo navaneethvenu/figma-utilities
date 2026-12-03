@@ -3,6 +3,12 @@
 // one ease-out curve, 240 ms for size, padding and blur, 160 ms for the fade.
 export const CHIP_MOVE_MS = 240;
 export const CHIP_FADE_MS = 160;
+// When a lot of width changes at once (a whole chain opening or closing), the rest of the
+// row slides that far. At 240 ms the ease-out curve moved it over 100 px per frame, which
+// read as a jump, so the move gets longer with the distance, up to 480 ms.
+export const CHIP_MOVE_MAX_MS = 480;
+export const CHIP_TRAVEL_FREE_PX = 100;
+export const CHIP_TRAVEL_MS_PER_PX = 0.8;
 export const CHIP_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 export const CHIP_GAP_PX = 4;
 export const CHIP_BLUR_PX = 4;
@@ -94,3 +100,8 @@ export function leaveKeyframes(naturalWidth: number): Keyframe[] {
 
 export const fadeIn: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 export const fadeOut: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
+
+export function moveDuration(travelPx: number) {
+  const extra = Math.max(0, travelPx - CHIP_TRAVEL_FREE_PX) * CHIP_TRAVEL_MS_PER_PX;
+  return Math.round(Math.min(CHIP_MOVE_MAX_MS, CHIP_MOVE_MS + extra));
+}

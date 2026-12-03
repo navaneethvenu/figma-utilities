@@ -2,12 +2,13 @@ import React from 'react';
 import {
   CHIP_EASE,
   CHIP_FADE_MS,
-  CHIP_MOVE_MS,
+  CHIP_GAP_PX,
   Chip,
   enterKeyframes,
   fadeIn,
   fadeOut,
   leaveKeyframes,
+  moveDuration,
   reconcileChips,
 } from '../chip-motion';
 
@@ -34,6 +35,9 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
   }, [tokenKey]);
 
   React.useLayoutEffect(() => {
+    const fresh = chips.filter((chip) => !started.current.has(chip) && (chip.entering || chip.leaving));
+    const travel = fresh.reduce((sum, chip) => sum + (elements.current.get(chip.id)?.getBoundingClientRect().width ?? 0) + CHIP_GAP_PX, 0);
+    const duration = moveDuration(travel);
     chips.forEach((chip) => {
       if (started.current.has(chip) || (!chip.entering && !chip.leaving)) return;
       started.current.add(chip);
@@ -44,11 +48,11 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
       }
       const width = element.getBoundingClientRect().width;
       if (chip.entering) {
-        element.animate(enterKeyframes(chip.end, width), { duration: CHIP_MOVE_MS, easing: CHIP_EASE });
+        element.animate(enterKeyframes(chip.end, width), { duration, easing: CHIP_EASE });
         element.animate(fadeIn, { duration: CHIP_FADE_MS, easing: CHIP_EASE });
       } else {
         element.style.pointerEvents = 'none';
-        const move = element.animate(leaveKeyframes(width), { duration: CHIP_MOVE_MS, easing: CHIP_EASE, fill: 'forwards' });
+        const move = element.animate(leaveKeyframes(width), { duration, easing: CHIP_EASE, fill: 'forwards' });
         element.animate(fadeOut, { duration: CHIP_FADE_MS, easing: CHIP_EASE, fill: 'forwards' });
         move.onfinish = () => setChips((previous) => previous.filter((item) => item !== chip));
       }

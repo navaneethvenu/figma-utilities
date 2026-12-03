@@ -18,3 +18,11 @@ export function composeSuggestion(query: string, cursorPosition: number, suggest
   const { tail } = cursorScope(query, cursorPosition);
   return { query: suggestionData + tail, cursor: suggestionData.length };
 }
+
+// Index of the word that suggestions are asked for: the last word of the prefix.
+// Chips in a typing row use this too, so the chip, the description and the suggestions
+// always point at the same word, including when the cursor sits at the start of a word.
+export function cursorWordIndex(query: string, cursorPosition: number): number {
+  const words = cursorScope(query, cursorPosition).prefix.trim().split(/\s+/).filter(Boolean);
+  return Math.max(words.length - 1, 0);
+}

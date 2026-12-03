@@ -40,6 +40,12 @@ assert.equal(midStart.paddingLeft, '0px');
 assert.equal(m.enterKeyframes(true, 80)[1].maxWidth, '80px');
 assert.equal(m.leaveKeyframes(80)[1].maxWidth, '0px', 'leaving chips close up fully so the row does not jump');
 
+// Long travel gets a longer move so the row does not jump.
+assert.equal(m.moveDuration(0), 240);
+assert.equal(m.moveDuration(100), 240);
+assert.equal(m.moveDuration(200), 320);
+assert.equal(m.moveDuration(5000), 480);
+
 // Only the cursor-move case animates; typing remounts nothing and stays still.
 const app = fs.readFileSync(path.join(root, 'src/app/components/App.tsx'), 'utf8');
 assert(app.includes('<ChipRow tokens='), 'typing rows render chips through ChipRow');

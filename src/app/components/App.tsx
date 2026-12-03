@@ -2,7 +2,7 @@ import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 import { contentExceedsWidth } from '../chip-collapse';
-import { composeSuggestion, cursorScope } from '../cursor-scope';
+import { composeSuggestion, cursorScope, cursorWordIndex } from '../cursor-scope';
 import { ChipRow } from './ChipRow';
 
 interface Suggestion {
@@ -33,12 +33,6 @@ function historyTokens(command: string) {
   return command.match(/(?:[^\s"]+|"[^"]*"?)+/g) ?? [];
 }
 
-function cursorTokenIndex(query: string, cursorPosition: number) {
-  const match = query.slice(0, cursorPosition).match(/\S+(?:\s+)?$/);
-  if (!match) return 0;
-  return query.slice(0, cursorPosition).trim().split(/\s+/).length - 1;
-}
-
 function displayTokens(name: string, query: string, cursorPosition: number, collapse: boolean) {
   const tokens = splitTokens(name);
   if (tokens.length <= 1 || !collapse) return tokens;
@@ -46,7 +40,7 @@ function displayTokens(name: string, query: string, cursorPosition: number, coll
   const atEnd = cursorPosition >= query.length;
   const selectedIndex = atEnd
     ? tokens.length - 1
-    : Math.min(cursorTokenIndex(query, cursorPosition), tokens.length - 1);
+    : Math.min(cursorWordIndex(query, cursorPosition), tokens.length - 1);
   const visible = [];
   if (selectedIndex > 0) visible.push('…');
   visible.push(tokens[selectedIndex]);
