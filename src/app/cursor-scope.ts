@@ -26,3 +26,10 @@ export function cursorWordIndex(query: string, cursorPosition: number): number {
   const words = cursorScope(query, cursorPosition).prefix.trim().split(/\s+/).filter(Boolean);
   return Math.max(words.length - 1, 0);
 }
+
+// Which sides of the cursor word have hidden words in a collapsed typing row.
+// Words before it hide behind a leading "…", words after it behind a trailing "…".
+export function hiddenSides(query: string, cursorPosition: number): { before: boolean; after: boolean } {
+  const { tail } = cursorScope(query, cursorPosition);
+  return { before: cursorWordIndex(query, cursorPosition) > 0, after: tail.trim().length > 0 };
+}

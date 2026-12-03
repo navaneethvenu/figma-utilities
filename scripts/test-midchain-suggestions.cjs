@@ -37,6 +37,6 @@ assert.equal(cursorWordIndex('', 0), 0);
 const app = fs.readFileSync(path.join(root, 'src/app/components/App.tsx'), 'utf8');
 assert(app.includes('cursorScope(value, position).prefix'), 'queries must be scoped to the cursor word');
 assert(app.includes('composeSuggestion('), 'picking a suggestion must keep the tail');
-assert(app.includes('cursorWordIndex(query, cursorPosition)') && !app.includes('cursorTokenIndex'), 'chips must follow the same cursor word as the suggestions');
+assert(app.includes('hiddenSides(query, cursorPosition)') && !app.includes('cursorTokenIndex'), 'chips must follow the same cursor word as the suggestions');
 assert(!app.includes('const rowDescription = isMidChain'), 'rows must show their own description');
 console.log('mid-chain suggestions: PASS');

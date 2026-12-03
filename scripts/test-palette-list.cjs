@@ -12,14 +12,14 @@ assertIncludes(app, "e.key === 'n' && e.ctrlKey", 'palette list must support Ctr
 assertIncludes(app, "e.key === 'p' && e.ctrlKey", 'palette list must support Ctrl+P navigation');
 assertIncludes(app, 'palette-name', 'suggestions must render a command-name field');
 assertIncludes(app, 'palette-token', 'suggestions must render shortcut pills');
-assertIncludes(app, 'cursorWordIndex(query, cursorPosition)', 'typing rows must use the input cursor word');
+assertIncludes(app, 'hiddenSides(query, cursorPosition)', 'typing rows must use the input cursor word');
 assertIncludes(app, 'const atEnd = cursorPosition >= query.length', 'typing rows must use the last chip when the cursor is at the end');
 assertIncludes(app, 'React.useLayoutEffect', 'typing rows must measure their rendered width');
 assertIncludes(app, 'chips.scrollWidth, chips.clientWidth', 'typing rows must collapse only when their chips overflow');
 assertIncludes(app, 'const isMidChain = cursorPosition < query.length', 'typing rows must collapse around a mid-chain cursor');
 assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidChain || overflowingRows[item.data] === true)', 'typing collapse must preserve Next rows and fit exceptions');
-assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
-assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
+assertIncludes(app, "if (sides.before) visible.push('…')", 'typing rows must collapse chips before the cursor');
+assertIncludes(app, "if (sides.after) visible.push('…')", 'typing rows must collapse chips after the cursor');
 assertIncludes(app, 'if (prefix !== lastPrefix.current)', 'moving the cursor must refresh suggestions for the cursor word');
 assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{historyTokens(item.data)", 'history rows must bypass typing chip collapse and still show one chip per word');
 assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');

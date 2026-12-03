@@ -18,7 +18,8 @@
     "test:palette-list": "node scripts/test-palette-list.cjs",
     "test:align": "tsc --outDir /private/tmp/align-harness --module commonjs --noEmitOnError true --noUnusedLocals false --skipLibCheck && node /private/tmp/align-harness/scripts/test-align-harness.js",
     "test:midchain": "node scripts/test-midchain-suggestions.cjs",
-    "test:chip-motion": "node scripts/test-chip-motion.cjs"
+    "test:chip-motion": "node scripts/test-chip-motion.cjs",
+    "test:hidden-sides": "node scripts/test-hidden-sides.cjs"
   },
   "dependencies": {
     "react": "^18.2.0",

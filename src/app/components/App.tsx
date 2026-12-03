@@ -2,7 +2,7 @@ import React from 'react';
 import '../styles/ui.css';
 import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 import { contentExceedsWidth } from '../chip-collapse';
-import { composeSuggestion, cursorScope, cursorWordIndex } from '../cursor-scope';
+import { composeSuggestion, cursorScope, hiddenSides } from '../cursor-scope';
 import { ChipRow } from './ChipRow';
 
 interface Suggestion {
@@ -35,16 +35,21 @@ function historyTokens(command: string) {
 
 function displayTokens(name: string, query: string, cursorPosition: number, collapse: boolean) {
   const tokens = splitTokens(name);
-  if (tokens.length <= 1 || !collapse) return tokens;
+  if (!collapse) return tokens;
 
   const atEnd = cursorPosition >= query.length;
-  const selectedIndex = atEnd
-    ? tokens.length - 1
-    : Math.min(cursorWordIndex(query, cursorPosition), tokens.length - 1);
+  if (atEnd) {
+    if (tokens.length <= 1) return tokens;
+    return ['…', tokens[tokens.length - 1]];
+  }
+  // Cursor inside the query: show the cursor word with a "…" on each side that has hidden words.
+  const sides = hiddenSides(query, cursorPosition);
+  const chip = tokens[tokens.length - 1];
+  if (!chip) return tokens;
   const visible = [];
-  if (selectedIndex > 0) visible.push('…');
-  visible.push(tokens[selectedIndex]);
-  if (selectedIndex < tokens.length - 1) visible.push('…');
+  if (sides.before) visible.push('…');
+  visible.push(chip);
+  if (sides.after) visible.push('…');
   return visible;
 }
 
