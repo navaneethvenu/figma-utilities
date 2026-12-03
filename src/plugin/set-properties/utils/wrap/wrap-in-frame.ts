@@ -2,6 +2,7 @@ import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 import { SupportedNodes, supportedNodes } from './supported-nodes';
 import { getWorldPosition, setNodeWorldPosition } from '../node-safety';
+import { captureGridSlot, restoreGridSlot } from './grid-slot';
 
 interface wrapInFrameProps {
   nodes: readonly SceneNode[];
@@ -41,6 +42,7 @@ export default function wrapInFrame({ nodes }: wrapInFrameProps) {
       }
 
       const world = getWorldPosition(assertedNode);
+      const gridSlot = captureGridSlot([assertedNode]);
 
       // Create frame
       const frame = figma.createFrame();
@@ -76,6 +78,7 @@ export default function wrapInFrame({ nodes }: wrapInFrameProps) {
       // Append node inside the frame
       frame.appendChild(assertedNode);
       setNodeWorldPosition(assertedNode, world.x, world.y);
+      restoreGridSlot(frame, gridSlot);
 
       wrappedFrames.push(frame);
     } catch (error) {

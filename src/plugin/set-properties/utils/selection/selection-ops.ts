@@ -1,6 +1,7 @@
 import notifyError from '../../../utils/error';
 import applyAutolayout from '../autolayout/apply-autolayout';
 import { ErrorType } from '../../../utils/errorType';
+import { captureGridSlot, restoreGridSlot } from '../wrap/grid-slot';
 
 interface SelectionOpsProps {
   param: string;
@@ -62,7 +63,9 @@ function groupNodes(nodes: readonly SceneNode[]) {
     return;
   }
   const lowestIndex = Math.min(...nodes.map((n) => parent.children.indexOf(n)));
+  const gridSlot = captureGridSlot(nodes);
   const group = figma.group(nodes, parent, Math.max(lowestIndex, 0));
+  restoreGridSlot(group, gridSlot);
   group.name = 'Group';
   figma.currentPage.selection = [group];
   notifyOk(`Grouped ${nodes.length} layers`);
@@ -134,6 +137,7 @@ function frameNodes(nodes: readonly SceneNode[]): FrameNode | null {
   const top = Math.min(...nodes.map((n) => n.y));
   const right = Math.max(...nodes.map((n) => n.x + n.width));
   const bottom = Math.max(...nodes.map((n) => n.y + n.height));
+  const gridSlot = captureGridSlot(nodes);
   const frame = figma.createFrame();
   frame.name = 'Frame';
   container.insertChild(Math.max(lowestIndex, 0), frame);
@@ -147,6 +151,7 @@ function frameNodes(nodes: readonly SceneNode[]): FrameNode | null {
     node.x = relX;
     node.y = relY;
   }
+  restoreGridSlot(frame, gridSlot);
   figma.currentPage.selection = [frame];
   notifyOk(`Framed ${nodes.length} layer${nodes.length === 1 ? '' : 's'}`);
   return frame;
