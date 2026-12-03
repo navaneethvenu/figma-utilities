@@ -24,6 +24,9 @@ function errorMessage(item: Suggestion | undefined) {
   return description.startsWith('Error:') ? description : '';
 }
 
+// Marks that the list on screen was not asked for the text now in the input (after an up/down walk or a fill).
+const LIST_NOT_ASKED = '\u0000';
+
 function splitTokens(name: string) {
   return name.trim().split(/\s+/).filter(Boolean);
 }
@@ -208,7 +211,7 @@ function App() {
     setCursorPosition(composed.cursor);
     cursorRef.current = composed.cursor;
     setShownCursor(composed.cursor);
-    lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
+    lastPrefix.current = LIST_NOT_ASKED; // the list is still the old one, so the first cursor move re-asks for the word under it
     setStatus('');
     requestAnimationFrame(() => {
       const input = inputRef.current;
@@ -240,7 +243,7 @@ function App() {
       setCursorPosition(composed.cursor);
       cursorRef.current = composed.cursor;
       setShownCursor(composed.cursor);
-      lastPrefix.current = cursorScope(composed.query, composed.cursor).prefix;
+      lastPrefix.current = LIST_NOT_ASKED; // the list is still the old one, so the first cursor move re-asks for the word under it
       requestAnimationFrame(() => {
         const input = inputRef.current;
         input?.focus();
