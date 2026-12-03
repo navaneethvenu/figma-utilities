@@ -1101,6 +1101,27 @@ function nameSearch(query: string, commands: Record<string, PropItem>): Suggesti
   });
 }
 
+// A plain word that names no command can still match the help text of a command's examples
+// ("second" finds "Replace only the second fill"). Whole words that start with the query count.
+function helpSearch(query: string, commands: Record<string, PropItem>): Suggestion[] {
+  const wanted = query.trim().toLowerCase();
+  if (!/^[a-z]{4,}$/.test(wanted)) return [];
+  const hits: Suggestion[] = [];
+  const seen = new Set<string>();
+  const ordered = Object.values(commands).sort(
+    (a, b) => a.shortcut.length - b.shortcut.length || a.shortcut.localeCompare(b.shortcut)
+  );
+  for (const command of ordered) {
+    for (const example of getCommandExamples(command)) {
+      const words = example.help.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      if (!words.some((word) => word.startsWith(wanted)) || seen.has(example.token)) continue;
+      seen.add(example.token);
+      hits.push({ data: example.token, name: `${example.token} - ${example.help}` });
+    }
+  }
+  return hits.slice(0, 12);
+}
+
 export default function getSuggestions({ query }: getSuggestionsProps): Suggestion[] {
   if (!query) return [];
   const commands = commandCatalog;
@@ -1141,6 +1162,16 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
         return { data, name: `${data} - ${command.name}${command.hasValue && !example ? ' (Enter Value)' : ''}` };
       });
     return [...discovered, ...group.filter((item) => item.data !== discoveredText)];
+  }
+  if (/^[a-z]{4,}$/i.test(query.trim())) {
+    const wanted = query.trim().toLowerCase();
+    const strongName = Object.values(commands).some((command) =>
+      command.name.toLowerCase().split(/[^a-z0-9]+/).some((word) => word.startsWith(wanted))
+    );
+    if (!strongName && !canExecute(query)) {
+      const byHelp = helpSearch(query, commands);
+      if (byHelp.length) return byHelp;
+    }
   }
   let tokens: string[];
   try {

@@ -21,6 +21,7 @@
     "test:chip-motion": "node scripts/test-chip-motion.cjs",
     "test:hidden-sides": "node scripts/test-hidden-sides.cjs",
     "test:wrap-grid": "node scripts/test-wrap-grid-position.cjs",
+    "test:help-search": "node scripts/test-help-search.cjs",
     "test:history-origin": "node scripts/test-history-origin-join.cjs"
   },
   "dependencies": {
