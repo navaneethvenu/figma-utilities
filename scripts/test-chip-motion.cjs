@@ -77,4 +77,23 @@ assert(chipRow.includes('prefers-reduced-motion'), 'reduced motion turns the ani
 const rowSrc = fs.readFileSync(path.join(root, 'src/app/components/ChipRow.tsx'), 'utf8');
 assert(rowSrc.includes('currentFrame(element)') && rowSrc.includes('animation.cancel()'), 'a moving chip continues from its current size and opacity');
 assert(app.includes('setShownCursor(cursorRef.current)') && app.includes('movePending'), 'chips and description switch together when the suggestions arrive');
+assert(app.includes('walkSelectUntil.current = performance.now() + 250') && app.includes('if (performance.now() < walkSelectUntil.current) return;'), 'walking the list with up/down must not request new suggestions');
+
+// Fuzz: random fast moves never duplicate chips, never lose a live chip, never pile up shrinking chips.
+{
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const words = ['fit', 'y100', 'f#1A73E8', 'r100', 'wh20'];
+  let list = [];
+  for (let n = 0; n < 500; n += 1) {
+    const w = words[Math.floor(rnd() * words.length)];
+    const tokens = rnd() < 0.5 ? ['…', w, '…'] : rnd() < 0.5 ? ['…', w] : [w, '…'];
+    list = m.reconcileChips(list.map((c) => ({ ...c, entering: false })), tokens);
+    const ids = list.map((c) => c.id);
+    assert.equal(new Set(ids).size, ids.length, 'no duplicate chip ids');
+    assert.deepEqual(list.filter((c) => !c.leaving).map((c) => c.text), tokens, 'live chips are exactly the tokens');
+    assert(list.filter((c) => c.leaving).length <= m.CHIP_MAX_LEAVING);
+  }
+}
+assert(rowSrc.includes("element.style.pointerEvents = ''") && rowSrc.includes('running.current.get(chip.id) ?? []'), 'a chip that comes back drops every earlier animation, including finished ones with a fill, so it is never left invisible');
 console.log('chip motion: PASS');

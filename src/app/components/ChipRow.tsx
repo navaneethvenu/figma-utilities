@@ -70,11 +70,15 @@ export function ChipRow({ tokens, animate }: { tokens: string[]; animate: boolea
         if (chip.leaving) setChips((previous) => previous.filter((item) => item !== chip));
         return;
       }
-      const busy = (running.current.get(chip.id) ?? []).filter((animation) => animation.playState === 'running');
+      // Every earlier animation of this element goes, including finished ones that keep a fill (a shrunk chip stays
+      // invisible otherwise when its word comes back).
+      const busy = running.current.get(chip.id) ?? [];
       // A chip that is already moving continues from where it is now, never from its full size.
       const from = busy.length ? currentFrame(element) : null;
       const width = natural.current.get(chip.id) ?? element.getBoundingClientRect().width;
       busy.forEach((animation) => animation.cancel());
+      running.current.delete(chip.id);
+      element.style.pointerEvents = '';
       const track = (...animations: Animation[]) => running.current.set(chip.id, animations);
       if (chip.entering) {
         const frames = enterKeyframes(chip.end, width);

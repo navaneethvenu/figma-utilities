@@ -77,6 +77,9 @@ function App() {
   const [shownCursor, setShownCursor] = React.useState(0);
   const cursorRef = React.useRef(0);
   const movePending = React.useRef(false);
+  // Up/down fills the input from the list. The selection change that causes must not ask for new suggestions,
+  // or the list changes under the walk.
+  const walkSelectUntil = React.useRef(0);
   const lastPrefix = React.useRef('');
   const [overflowingRows, setOverflowingRows] = React.useState<Record<string, boolean>>({});
   const [items, setItems] = React.useState<Suggestion[]>([]);
@@ -232,6 +235,7 @@ function App() {
       setActive(nextItemIndex);
       const composed = composeSuggestion(query, cursorPosition, nextItem.data);
       setQuery(composed.query);
+      walkSelectUntil.current = performance.now() + 250;
       setCursorPosition(composed.cursor);
       cursorRef.current = composed.cursor;
       setShownCursor(composed.cursor);
@@ -292,6 +296,7 @@ function App() {
           spellCheck={false}
           autoComplete="off"
           onSelect={(e) => {
+            if (performance.now() < walkSelectUntil.current) return; // caused by the up/down fill, state is already set
             const position = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
             if (e.currentTarget.value === query && position !== cursorPosition) motionUntil.current = performance.now() + 400;
             setCursorPosition(position);
