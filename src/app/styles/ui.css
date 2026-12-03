@@ -167,13 +167,22 @@ body {
 }
 
 .history-command {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   width: max-content;
   min-width: 100%;
   padding-inline: 16px;
   color: #ffffffb3;
   font-family: "Geist Mono", monospace;
   line-height: 20px;
+}
+
+.history-command .palette-token,
+.history-command .palette-token:last-child {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .palette-list li.active .history-command {

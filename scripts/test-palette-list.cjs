@@ -21,7 +21,7 @@ assertIncludes(app, 'const shouldCollapse = isTypingRow && (isNextRow || isMidCh
 assertIncludes(app, "if (selectedIndex > 0) visible.push('…')", 'typing rows must collapse chips before the cursor');
 assertIncludes(app, "if (selectedIndex < tokens.length - 1) visible.push('…')", 'typing rows must collapse chips after the cursor');
 assertIncludes(app, 'if (prefix !== lastPrefix.current)', 'moving the cursor must refresh suggestions for the cursor word');
-assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{item.data}</span>", 'history rows must bypass typing chip collapse');
+assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{historyTokens(item.data)", 'history rows must bypass typing chip collapse and still show one chip per word');
 assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');

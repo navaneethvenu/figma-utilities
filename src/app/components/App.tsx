@@ -27,6 +27,11 @@ function splitTokens(name: string) {
   return name.trim().split(/\s+/).filter(Boolean);
 }
 
+// History rows show one chip per word; quoted text with spaces stays in one chip.
+function historyTokens(command: string) {
+  return command.match(/(?:[^\s"]+|"[^"]*"?)+/g) ?? [];
+}
+
 function cursorTokenIndex(query: string, cursorPosition: number) {
   const match = query.slice(0, cursorPosition).match(/\S+(?:\s+)?$/);
   if (!match) return 0;
@@ -290,7 +295,7 @@ function App() {
               className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : isTypingRow ? 'typing-row' : ''}`.trim()}
               onClick={() => execute(item)}
             >
-              {isHistoryRow ? <span className="history-command">{item.data}</span> : <>
+              {isHistoryRow ? <span className="history-command">{historyTokens(item.data).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}</span> : <>
                 <span className="palette-name">
                   {displayTokens(name, query, cursorPosition, shouldCollapse).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}
                 </span>
