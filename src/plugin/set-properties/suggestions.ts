@@ -1,6 +1,6 @@
 import parseParameters from './parse-params';
 import { tokenizeParameterInput } from './tokenize-input';
-import { getHistory } from './history';
+import { getHistory, historyEntryToCommand } from './history';
 import { flattenCommands, PropItem, propList } from './prop-list';
 import { getSwapPaletteCopy } from './utils/swap/swap-position';
 import { getOriginLabel, ORIGIN_TOKENS, parseOriginToken, splitOriginPrefixedToken, TransformOrigin } from './origin';
@@ -1242,7 +1242,7 @@ export async function getDefaultSuggestions() {
   const suggestions: { name: string; data: string }[] = [];
 
   for (const historySuggestion of history) {
-    const suggestionText = historySuggestion.map((item) => item.param + item.value).join(' ');
+    const suggestionText = historyEntryToCommand(historySuggestion);
     suggestions.push({
       name: suggestionText,
       data: suggestionText,
