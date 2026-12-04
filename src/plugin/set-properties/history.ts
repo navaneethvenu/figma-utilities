@@ -21,7 +21,6 @@ export async function addHistory(parsedParams: ParsedParameter[]) {
 
     // Save the updated history back to client storage
     await figma.clientStorage.setAsync('figmautilshistory', history);
-    console.log('History successfully updated');
   } catch (error) {
     console.error('Error adding history:', error);
   }
