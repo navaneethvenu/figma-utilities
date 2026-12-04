@@ -99,7 +99,7 @@ assert(rowSrc.includes("element.style.pointerEvents = ''") && rowSrc.includes('r
 {
   // Every place that asks the plugin for suggestions: typing, and a cursor move into another word. Fills and up/down never ask.
   const calls = (app.match(/sendQuery\(/g) || []).length;
-  assert.equal(calls, 3, 'sendQuery is called from onChange, onSelect and the reset after a run, nowhere else');
+  assert.equal(calls, 4, 'sendQuery is called from onChange, onSelect, the reset after a run and once on mount, nowhere else');
   const fillBody = app.slice(app.indexOf('const fill = '), app.indexOf('const execute = '));
   assert(fillBody.includes('walkSelectUntil.current') && !fillBody.includes('sendQuery('), 'tab and click fill never ask for suggestions');
   const keyBody = app.slice(app.indexOf('const onKeyDown'), app.indexOf("e.key === 'n' && e.ctrlKey"));
