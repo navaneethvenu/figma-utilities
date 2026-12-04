@@ -1,12 +1,28 @@
 # Figma Release Tracker
 
-- Latest version: 24
-- Published on: 2026-12-01
-- Published source: `e58d50a93461ad4d7f71ed5fe73b559f383d2bda`
+- Latest version: 26
+- Published on: 2026-12-02
+- Published source: `7f57b1b422383f401d27a2262e02a174a94f71d3`
 - Figma plugin ID: `1504713278524433842`
 - Publisher: werb.co, with Navaneeth Venu retained as contributor
-- Publication: published live on the morning of 2026-12-01 IST (user-confirmed).
-- Rollback source: Version 23, exact source `8e7706a984fb86043f3103044713dac772b63dce` (ledger commit `96ea3df`). Rollback requires publishing another Figma version.
+- Publication: published live on 2026-12-02 ~19:17 IST (Figma confirmed live; user-verified on the Community page 2026-12-04).
+- Rollback source: Version 25, exact source `0976f70459d6518977d74a891bedc2223b5487fd` (tag `v25`). Rollback requires publishing another Figma version.
+
+## Version 26
+
+- Published on: 2026-12-02 (~19:17 IST)
+- Published source: `7f57b1b422383f401d27a2262e02a174a94f71d3` (tag `v26`, "test(arrange): fix the tidy test expectation, equal gaps put B at 90")
+- Hotkey version: **4.0.0** "Improved Command Box".
+- Command box with editable history, single-layer align, tidy up, rename `$n`, cross-frame swapx/swapy. No commands renamed or removed.
+- Release notes confirmed in chat before the publish click; published on his go ("working go ahead", 18:35 IST). Figma showed the listing live with 123 users and 2 likes at publish.
+
+## Version 25
+
+- Published on: 2026-12-01 (~15:03 IST)
+- Published source: `0976f70459d6518977d74a891bedc2223b5487fd` (tag `v25`, "feat(selection): rename sets exact name on every layer, numbers only with $n")
+- Hotkey version: not recorded (map gap).
+- Ten layer commands: sela, group, ungroup, lock, unlock, hide, show, rename, frame, alf.
+- Native smoke test passed 11 of 11 on the release build before publish, through a throwaway dev entry that left the real Hotkey entry untouched.
 
 ## Version 24
 
@@ -79,6 +95,7 @@ Tag `v25` stays: Figma 25 was published on 2026-12-01 from `0976f70`.
 2. A listing-only republish gets no Hotkey bump. Record one ledger line: "republish (listing only): what changed on the page".
 3. Release notes are confirmed in chat before clicking Publish, so a wrong note never forces a republish.
 4. The final page is reviewed before clicking Publish (standing rule).
+5. The commit that records a publish must also bump the "Latest version" header above and add the version's section; a version-map row alone leaves the tracker stale (happened for Versions 25 and 26, fixed 2026-12-04).
 
 ## Tagging from the palette release
 
