@@ -632,6 +632,26 @@ function buildErrorSuggestion(query: string, message: string): Suggestion[] {
   ];
 }
 
+function buildDidYouMeanSuggestion(data: string): Suggestion {
+  return { name: `${data} - Did you mean: ${data}`, data };
+}
+
+function typoSuggestion(query: string): Suggestion | null {
+  const match = query.trim().match(/^sc([wh])(.*)$/i);
+  if (match) return buildDidYouMeanSuggestion(`sc:${match[1].toLowerCase()}${match[2]}`);
+
+  if (!/^[a-z]+$/i.test(query.trim()) || query.trim().toLowerCase() === 'zz') return null;
+  const wanted = query.trim().toLowerCase();
+  const matchByName = Object.values(commandCatalog)
+    .map((command) => ({ command, score: fuzzyNameScore(wanted, command.shortcut) ?? fuzzyNameScore(wanted, command.name) }))
+    .filter((item) => item.score !== null)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
+  if (!matchByName || (matchByName.score ?? 0) < 70) return null;
+  const command = matchByName.command;
+  const example = getCommandExamples(command)[0];
+  return buildDidYouMeanSuggestion(command.hasValue ? example?.token ?? command.shortcut : command.shortcut);
+}
+
 function buildPendingValueRecoverySuggestions(
   command: PropItem,
   contextTokens: string[],
@@ -1125,6 +1145,18 @@ function helpSearch(query: string, commands: Record<string, PropItem>): Suggesti
 export default function getSuggestions({ query }: getSuggestionsProps): Suggestion[] {
   if (!query) return [];
   const commands = commandCatalog;
+  const typo = typoSuggestion(query);
+  if (/^sc([wh]).*$/i.test(query.trim())) {
+    const axis = query.trim().slice(2, 3).toLowerCase();
+    const normalized = `sc:${axis}${query.trim().slice(3)}`;
+    if (query.trim().toLowerCase() !== normalized) {
+      const recovery = getCommandSuggestions({ query: 's' }).filter((item) => !item.name.includes('Error:'));
+      return [typo!, ...buildErrorSuggestion(query, `Invalid command or value "${query}"`), ...recovery];
+    }
+  }
+  if (query.trim().toLowerCase() === 'zz') {
+    return buildErrorSuggestion(query, 'zz is not a Hotkey command.\nTry w, h, x, y, r, f or s to see commands');
+  }
   const exactCommand = Object.values(commands).find((command) => command.shortcut === query.trim());
   if (exactCommand && exactCommand.hasValue === false) {
     const exact = { data: exactCommand.shortcut, name: `${exactCommand.shortcut} - ${exactCommand.name}` };
@@ -1231,7 +1263,10 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
     }
   }
   try {
-    return getCommandSuggestions({ query });
+    const suggestions = getCommandSuggestions({ query });
+    if (typo) return [typo, ...suggestions];
+    if (suggestions.length > 0) return suggestions;
+    return buildErrorSuggestion(query, `${query} is not a Hotkey command.`);
   } catch (error) {
     return buildErrorSuggestion(query, String(error));
   }

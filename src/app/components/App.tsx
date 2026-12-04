@@ -24,6 +24,10 @@ function errorMessage(item: Suggestion | undefined) {
   return description.startsWith('Error:') ? description : '';
 }
 
+function isDidYouMean(item: Suggestion) {
+  return splitSuggestion(item).description.startsWith('Did you mean:');
+}
+
 // Marks that the list on screen was not asked for the text now in the input (after an up/down walk or a fill).
 const LIST_NOT_ASKED = '\u0000';
 
@@ -63,6 +67,11 @@ function renderDescription(description: string) {
     if (section === 'Usage:' || section === 'Example:') muted = true;
     return <span className={muted ? 'palette-description-muted' : undefined} key={`${section}-${index}`}>{section}</span>;
   });
+}
+
+function renderFooterError(message: string) {
+  const [line, hint] = message.split('\n');
+  return <span>{line}{hint && <><br />{hint}</>}</span>;
 }
 
 function ArrowIcon({ direction }: { direction: 'up' | 'down' }) {
@@ -275,6 +284,10 @@ function App() {
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      if (/^sc:[wh]$/i.test(query.trim())) {
+        setStatus(`sc:${query.trim().slice(-1).toLowerCase()} needs a value. Try sc:${query.trim().slice(-1).toLowerCase()}120.`);
+        return;
+      }
       parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: query } }, '*');
     } else if (e.key === 'Tab') {
       e.preventDefault();
@@ -353,7 +366,7 @@ function App() {
               key={isHistoryRow ? `${item.data}-${i}` : `row-${i}`}
               data-command={isTypingRow ? item.data : undefined}
               className={`${i === active ? 'active ' : ''}${isHistoryRow ? 'history-row' : isTypingRow ? 'typing-row' : ''}`.trim()}
-              onClick={() => execute(item)}
+              onClick={() => isDidYouMean(item) ? fill(item) : execute(item)}
             >
               {isHistoryRow ? <span className="history-command">{historyTokens(item.data).map((token, tokenIndex) => <span className="palette-token" key={`${token}-${tokenIndex}`}>{token}</span>)}</span> : <>
                 <span className="palette-name">
@@ -367,10 +380,10 @@ function App() {
         {!items.length && query && <li className="empty">No matching commands</li>}
       </ul>
       <div className={`palette-footer${activeError ? ' error' : ''}`} role={activeError ? 'alert' : undefined}>
-        {status || activeError || <>
+        {status || (activeError ? renderFooterError(activeError) : <>
           <span className="palette-footer-left"><span className="palette-footer-group"><span className="palette-keycaps"><span className="palette-keycap"><ArrowIcon direction="up" /></span><span className="palette-keycap"><ArrowIcon direction="down" /></span></span><span>to traverse the list</span></span></span>
           <span className="palette-footer-right"><span className="palette-footer-group"><span className="palette-keycap"><EnterIcon /></span><span>Enter</span></span><span className="palette-footer-group"><span className="palette-keycap palette-keycap-esc">esc</span><span>Close</span></span></span>
-        </>}
+        </>)}
       </div>
     </div>
   );

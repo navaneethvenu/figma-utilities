@@ -41,7 +41,7 @@ assertIncludes(app, 'shownCursor < query.length', 'mid-chain fixture must collap
 assertIncludes(app, "e.key === 'Tab'", 'Tab must fill without executing');
 assertIncludes(app, "pluginMessage: { type: 'hotkey-close' }", 'Escape must close immediately');
 assertIncludes(app, 'setQuery(composed.query)', 'row selection must fill the input and keep the words after the cursor word');
-assertIncludes(app, "onClick={() => execute(item)}", 'clicking a row must execute the command');
+assertIncludes(app, "onClick={() => isDidYouMean(item) ? fill(item) : execute(item)}", 'clicking a row must fill typo fixes and execute normal commands');
 assertIncludes(app, "e.key === 'ArrowUp' || e.key === 'ArrowDown'", 'arrows must walk visible rows');
 assertIncludes(app, 'const visibleItems = items.filter', 'arrows must navigate visible suggestions');
 assertIncludes(app, '% visibleItems.length', 'arrows must wrap around the visible suggestions');
