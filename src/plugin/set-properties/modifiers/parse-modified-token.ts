@@ -1,5 +1,5 @@
-export type ModifierMode = 'set' | 'add' | 'sub' | 'mul' | 'div' | 'seq_sub' | 'seq_mul' | 'seq_div' | 'cum_add';
-export type OperandMode = 'scalar' | 'range';
+type ModifierMode = 'set' | 'add' | 'sub' | 'mul' | 'div' | 'seq_sub' | 'seq_mul' | 'seq_div' | 'cum_add';
+type OperandMode = 'scalar' | 'range';
 
 export interface ModifiedToken {
   mode: ModifierMode;

@@ -1,7 +1,7 @@
 // Keeps a new wrapper where the wrapped layers were in a grid, like Figma's own wrap and group.
 // MANUAL grids keep each child in its cell and a new child takes the first free cell, so the cell is set by hand.
 // ROW_AUTO_FLOW grids place children by layer order, setGridChildPosition throws there, so only the index matters.
-export interface GridSlot {
+interface GridSlot {
   mode: 'MANUAL' | 'ROW_AUTO_FLOW';
   row: number;
   col: number;

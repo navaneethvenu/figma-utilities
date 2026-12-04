@@ -1,6 +1,6 @@
 import type { PropItem } from './prop-list';
 
-export function commandUnits(command: PropItem): readonly string[] {
+function commandUnits(command: PropItem): readonly string[] {
   if (command.allowedUnits) return command.allowedUnits;
   if (command.shortcut === 'op') return ['%'];
   if (command.shortcut === 'rot') return ['deg'];

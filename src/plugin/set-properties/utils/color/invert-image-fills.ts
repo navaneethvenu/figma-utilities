@@ -1,4 +1,4 @@
-export interface ImageFillInvertResult {
+interface ImageFillInvertResult {
   layersChanged: number;
   imageFillsChanged: number;
   skippedImages: number;

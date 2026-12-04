@@ -8,7 +8,7 @@ interface StrokeCommandProps {
   nodes: readonly SceneNode[];
 }
 
-export type StrokeTarget =
+type StrokeTarget =
   | { kind: 'all' }
   | { kind: 'single'; index: number }
   | { kind: 'range'; start: number; end: number }
@@ -174,7 +174,7 @@ function expandHexColor(hex: string): ParsedColor | null {
   return { r, g, b, a };
 }
 
-export function parseStrokeTargetSegment(targetText: string): StrokeTarget | null {
+function parseStrokeTargetSegment(targetText: string): StrokeTarget | null {
   if (targetText === '') return { kind: 'all' };
 
   if (/^\d+$/.test(targetText)) {

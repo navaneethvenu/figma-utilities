@@ -1,4 +1,4 @@
-export interface HistoryNavigationState {
+interface HistoryNavigationState {
   index: number | null;
   draft: string;
 }

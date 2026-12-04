@@ -19,7 +19,7 @@ type GridParent = Parent & {
   gridItemsPositioning?: string;
 };
 type Snapshot = { node: SceneNode; parent: Parent; index: number; x: number; y: number; gridRow?: number; gridCol?: number };
-export type SwapPaletteCopy = { title: string; subtitle: string; name: string; data: string };
+type SwapPaletteCopy = { title: string; subtitle: string; name: string; data: string };
 
 function report(message: string): never { notifyError({ type: ErrorType.UNSUPPORTED_PROP, message }); throw new Error(message); }
 function selectedPair(nodes: readonly SceneNode[]) {

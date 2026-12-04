@@ -8,7 +8,7 @@ interface FillCommandProps {
   nodes: readonly SceneNode[];
 }
 
-export type FillTarget =
+type FillTarget =
   | { kind: 'all' }
   | { kind: 'single'; index: number }
   | { kind: 'range'; start: number; end: number }
@@ -174,7 +174,7 @@ function expandHexColor(hex: string): ParsedColor | null {
   return { r, g, b, a };
 }
 
-export function parseFillTargetSegment(targetText: string): FillTarget | null {
+function parseFillTargetSegment(targetText: string): FillTarget | null {
   if (targetText === '') return { kind: 'all' };
 
   if (/^\d+$/.test(targetText)) {

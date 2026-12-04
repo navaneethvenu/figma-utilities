@@ -6,16 +6,16 @@ export const CHIP_FADE_MS = 160;
 // When a lot of width changes at once (a whole chain opening or closing), the rest of the
 // row slides that far. At 240 ms the ease-out curve moved it over 100 px per frame, which
 // read as a jump, so the move gets longer with the distance, up to 480 ms.
-export const CHIP_MOVE_MAX_MS = 480;
-export const CHIP_TRAVEL_FREE_PX = 100;
-export const CHIP_TRAVEL_MS_PER_PX = 0.8;
+const CHIP_MOVE_MAX_MS = 480;
+const CHIP_TRAVEL_FREE_PX = 100;
+const CHIP_TRAVEL_MS_PER_PX = 0.8;
 export const CHIP_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 export const CHIP_GAP_PX = 4;
-export const CHIP_BLUR_PX = 4;
+const CHIP_BLUR_PX = 4;
 // An end chip (first or last in the row) keeps its padding and border when it starts,
 // so it never starts from zero width. Middle chips start from zero width.
-export const CHIP_PADDING_X_PX = 4;
-export const CHIP_BORDER_PX = 1;
+const CHIP_PADDING_X_PX = 4;
+const CHIP_BORDER_PX = 1;
 export const END_CHIP_MIN_PX = 2 * (CHIP_PADDING_X_PX + CHIP_BORDER_PX);
 
 export interface Chip {
@@ -26,7 +26,7 @@ export interface Chip {
   leaving: boolean;
 }
 
-export function chipId(tokens: string[], index: number) {
+function chipId(tokens: string[], index: number) {
   const text = tokens[index];
   if (text === '…') return index === 0 ? '…:start' : '…:end';
   let occurrence = 0;
@@ -34,7 +34,7 @@ export function chipId(tokens: string[], index: number) {
   return `${text}:${occurrence}`;
 }
 
-export function isEndChip(index: number, count: number) {
+function isEndChip(index: number, count: number) {
   return index === 0 || index === count - 1;
 }
 

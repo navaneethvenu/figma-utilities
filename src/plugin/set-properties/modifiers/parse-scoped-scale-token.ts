@@ -1,6 +1,6 @@
-export type ScopedScaleAxis = 'w' | 'h';
-export type ScopedScaleMode = 'set' | 'add' | 'sub' | 'mul' | 'div' | 'seq_sub' | 'seq_mul' | 'seq_div' | 'cum_add';
-export type ScopedScaleOperandMode = 'scalar' | 'range';
+type ScopedScaleAxis = 'w' | 'h';
+type ScopedScaleMode = 'set' | 'add' | 'sub' | 'mul' | 'div' | 'seq_sub' | 'seq_mul' | 'seq_div' | 'cum_add';
+type ScopedScaleOperandMode = 'scalar' | 'range';
 
 export interface ScopedScaleToken {
   mode: ScopedScaleMode;

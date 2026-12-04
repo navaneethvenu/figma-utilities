@@ -709,7 +709,7 @@ function isOperatorOnlyToken(token: string) {
   return /^(\+\+|--|\*\*|\/\/|\+|-|\*|\/)$/.test(token.trim());
 }
 
-export function fuzzyNameScore(query: string, name: string) {
+function fuzzyNameScore(query: string, name: string) {
   const normalizedQuery = query.trim().toLowerCase();
   const normalizedName = name.trim().toLowerCase();
   if (!normalizedQuery || !normalizedName) return null;

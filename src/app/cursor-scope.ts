@@ -1,6 +1,6 @@
 // Splits the query at the word under the cursor. Suggestions are asked for the
 // part up to the end of that word (prefix); the words after it (tail) stay as typed.
-export interface CursorScope {
+interface CursorScope {
   prefix: string;
   tail: string;
 }

@@ -1,4 +1,4 @@
-export type AutoLayoutParent = BaseNode & ChildrenMixin & { layoutMode: 'HORIZONTAL' | 'VERTICAL' | 'NONE' };
+type AutoLayoutParent = BaseNode & ChildrenMixin & { layoutMode: 'HORIZONTAL' | 'VERTICAL' | 'NONE' };
 
 export function isAutoLayoutParent(parent: BaseNode & ChildrenMixin | null): parent is AutoLayoutParent {
   return !!parent && 'layoutMode' in parent && parent.layoutMode !== 'NONE';
@@ -33,7 +33,7 @@ export function getWorldPosition(node: SceneNode) {
   };
 }
 
-export function worldToLocal(parent: BaseNode & ChildrenMixin | null, worldX: number, worldY: number) {
+function worldToLocal(parent: BaseNode & ChildrenMixin | null, worldX: number, worldY: number) {
   if (!parent || !('absoluteTransform' in parent)) {
     return { x: worldX, y: worldY };
   }
