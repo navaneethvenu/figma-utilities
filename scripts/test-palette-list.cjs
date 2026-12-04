@@ -62,4 +62,5 @@ assertIncludes(suggestions, 'name: suggestionText', 'history rows must use the f
 assertIncludes(app, 'palette-description', 'live suggestions must retain a description field');
 assertIncludes(suggestions, 'Replace all (literal or /regex/flags)', 'live replace-all suggestions must retain their description');
 
+assertIncludes(app, "// Ask for the default list ourselves now that the listener is attached.\n    sendQuery('');\n  }, []);", 'the palette must request its default list on mount, because the controller push can arrive before the listener exists');
 console.log('palette list contract: PASS');

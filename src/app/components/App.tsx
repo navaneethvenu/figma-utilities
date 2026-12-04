@@ -198,6 +198,9 @@ function App() {
       }
     };
     parent.postMessage({ pluginMessage: { type: 'hotkey-history' } }, '*');
+    // The controller's one-time push of the default list can arrive before this listener exists (cold or slow plugin frame) and is then lost.
+    // Ask for the default list ourselves now that the listener is attached.
+    sendQuery('');
   }, []);
 
   const sendQuery = (q: string) => {
