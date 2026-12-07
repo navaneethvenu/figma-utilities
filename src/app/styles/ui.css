@@ -263,3 +263,9 @@ body {
 .palette-footer.error {
   color: #ff8a8a;
 }
+
+/* Last-run command hint: faint grey, gone as soon as the user types. */
+.palette-input::placeholder {
+  color: var(--figma-color-text-tertiary, #8a8a8a);
+  opacity: 0.8;
+}

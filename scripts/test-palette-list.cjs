@@ -27,7 +27,7 @@ assertIncludes(app, "{isHistoryRow ? <span className=\"history-command\">{histor
 assertIncludes(app, 'const isHistoryRow = !query && item.name === item.data', 'history rows must remain identified by empty query and name/data equality');
 assertIncludes(app, 'palette-description', 'suggestions must render a description field');
 assertIncludes(app, "if (errorMessage(item)) return;", 'error suggestions must not execute');
-assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: query }", 'Enter must execute the input text');
+assertIncludes(app, "commandForEnter(query, lastCommand)", 'Enter must execute the input text');
 const typedCommand = 'h24 w100';
 assert.strictEqual(typedCommand, 'h24 w100', 'Enter fixture must remain an exact multi-parameter input');
 const fittingChain = 'wh20 y100 r100';

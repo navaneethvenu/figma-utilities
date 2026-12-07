@@ -4,6 +4,7 @@ import { invertRgbPreservingAlpha } from '../../shared/invert-rgba';
 import { contentExceedsWidth } from '../chip-collapse';
 import { composeSuggestion, cursorScope, hiddenSides } from '../cursor-scope';
 import { ChipRow } from './ChipRow';
+import { commandForEnter, lastCommandFromHistory, placeholderText } from '../last-command';
 
 interface Suggestion {
   name: string;
@@ -97,6 +98,7 @@ function App() {
   const [items, setItems] = React.useState<Suggestion[]>([]);
   const [active, setActive] = React.useState(0);
   const [status, setStatus] = React.useState('');
+  const [lastCommand, setLastCommand] = React.useState('');
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
   const pending = React.useRef(0);
@@ -171,6 +173,10 @@ function App() {
         } finally {
           bitmap?.close();
         }
+        return;
+      }
+      if (payload.type === 'hotkey-history') {
+        setLastCommand(lastCommandFromHistory(payload.history));
         return;
       }
       if (payload.type === 'hotkey-suggestions') {
@@ -291,7 +297,9 @@ function App() {
         setStatus(`sc:${query.trim().slice(-1).toLowerCase()} needs a value. Try sc:${query.trim().slice(-1).toLowerCase()}120.`);
         return;
       }
-      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: query } }, '*');
+      const toRun = commandForEnter(query, lastCommand);
+      if (toRun === null) return;
+      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: toRun } }, '*');
     } else if (e.key === 'Tab') {
       e.preventDefault();
       if (items[active]) fill(items[active]);
@@ -330,7 +338,7 @@ function App() {
           className="palette-input"
           value={query}
           onChange={onChange}
-          placeholder="Type a command..."
+          placeholder={placeholderText(lastCommand)}
           spellCheck={false}
           autoComplete="off"
           onSelect={(e) => {
