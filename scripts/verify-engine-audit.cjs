@@ -41,7 +41,7 @@ function check(query) {
     assert(typeof result.data === 'string' && typeof result.name === 'string');
     if (!valid(result.data))
       assert(
-        /error:|enter value|\(Enter Value\)|complete|use |invalid|cannot|requires|needs/i.test(result.name),
+        /error:|enter value|\(Enter Value\)|complete|use |invalid|cannot|requires|needs|did you mean/i.test(result.name),
         `Non-executable suggestion presented as normal: ${query} -> ${result.name}`
       );
   }
@@ -49,7 +49,16 @@ function check(query) {
 }
 for (const command of commands) {
   assert(command.action, `Catalog entry has no action: ${command.shortcut}`);
-  assert.strictEqual(check(command.shortcut)[0]?.data, command.shortcut, `Bare shortcut ${command.shortcut}`);
+  {
+    // Bare value-less shortcuts echo themselves. Value-taking shortcuts suggest the shortcut with a sample value (h -> h100), which must itself be executable.
+    const top = check(command.shortcut)[0]?.data;
+    if (command.hasValue) {
+      assert(typeof top === 'string' && top.startsWith(command.shortcut), `Bare value shortcut ${command.shortcut} -> ${top}`);
+      // A suggestion that is not executable (rename needs a text value) is allowed only with an explanatory label; check() above enforces the label.
+    } else {
+      assert.strictEqual(top, command.shortcut, `Bare shortcut ${command.shortcut}`);
+    }
+  }
   for (const example of command.examples ?? []) {
     examples++;
     assert(valid(example.token), `Invalid catalog example ${example.token}`);

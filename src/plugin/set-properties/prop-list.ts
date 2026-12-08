@@ -2224,6 +2224,12 @@ function byShortcutExamples(shortcut: string) {
       { token: 'lh24', help: 'Set line height to 24px' },
       { token: '+lh2', help: 'Increase line height by 2px' },
     ],
+    rename: [
+      { token: 'rename:"Card"', help: 'Rename selected layers to Card' },
+      { token: 'rename:"Item $n"', help: 'Rename layers Item 1, Item 2, counting forward' },
+      { token: 'rename:"Row $N"', help: 'Rename layers counting backward' },
+      { token: 'rename:"Button"', help: 'Rename selected layers to Button' },
+    ],
     dup: [
       { token: 'dup1', help: 'Duplicate once' },
       { token: 'dup3', help: 'Duplicate three times' },

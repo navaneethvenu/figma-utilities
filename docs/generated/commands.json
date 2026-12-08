@@ -1,6 +1,6 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-08T05:09:54.817Z",
+  "generatedAt": "2026-12-08T05:19:08.080Z",
   "counts": {
     "groups": 38,
     "commands": 198
@@ -3370,20 +3370,20 @@
       "type": "ACTION",
       "examples": [
         {
-          "token": "rename100",
-          "help": "Set Rename Layers to 100"
+          "token": "rename:\"Card\"",
+          "help": "Rename selected layers to Card"
         },
         {
-          "token": "rename50%",
-          "help": "Set Rename Layers to 50%"
+          "token": "rename:\"Item $n\"",
+          "help": "Rename layers Item 1, Item 2, counting forward"
         },
         {
-          "token": "+rename8",
-          "help": "Increase Rename Layers by 8"
+          "token": "rename:\"Row $N\"",
+          "help": "Rename layers counting backward"
         },
         {
-          "token": "++rename8+2",
-          "help": "Progressively increase Rename Layers"
+          "token": "rename:\"Button\"",
+          "help": "Rename selected layers to Button"
         }
       ],
       "order": 97
