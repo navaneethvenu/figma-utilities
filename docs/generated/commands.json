@@ -1,9 +1,9 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-08T10:36:28.576Z",
+  "generatedAt": "2026-12-08T11:07:48.491Z",
   "counts": {
     "groups": 39,
-    "commands": 208
+    "commands": 210
   },
   "groups": [
     {
@@ -214,7 +214,7 @@
       "description": "These are the shortcuts related to filtering out elements within selections",
       "parent": "selection",
       "depth": 1,
-      "order": 98
+      "order": 100
     },
     {
       "id": "selection/es",
@@ -223,7 +223,7 @@
       "description": "These are the shortcuts related to excluding out elements within selections",
       "parent": "selection",
       "depth": 1,
-      "order": 112
+      "order": 114
     },
     {
       "id": "colour",
@@ -231,7 +231,7 @@
       "name": "Colour",
       "description": "Shortcuts for setting or replacing element colors, including fills.",
       "depth": 0,
-      "order": 126
+      "order": 128
     },
     {
       "id": "c",
@@ -239,7 +239,7 @@
       "name": "Constraints",
       "description": "Shortcuts for applying, centering, scaling, and adjusting horizontal and vertical constraints on elements.",
       "depth": 0,
-      "order": 137
+      "order": 139
     },
     {
       "id": "c/cx",
@@ -248,7 +248,7 @@
       "description": "Command group for Stretch Horizontal Constraints. Start with: cxc, cxs, cxl, cxr.",
       "parent": "c",
       "depth": 1,
-      "order": 141
+      "order": 143
     },
     {
       "id": "c/cy",
@@ -257,7 +257,7 @@
       "description": "Command group for Stretch Vertical Constraints. Start with: cyc, cys, cyt, cyb.",
       "parent": "c",
       "depth": 1,
-      "order": 147
+      "order": 149
     },
     {
       "id": "a",
@@ -265,7 +265,7 @@
       "name": "Autolayout Behavior",
       "description": "Shortcuts for toggling autolayout children behavior and spacing.",
       "depth": 0,
-      "order": 157
+      "order": 159
     },
     {
       "id": "a/afi",
@@ -274,7 +274,7 @@
       "description": "Command group for Fixed Both Auto Layout Sizing. Start with: `awfi`, `ahfi`.",
       "parent": "a",
       "depth": 1,
-      "order": 161
+      "order": 163
     },
     {
       "id": "align",
@@ -282,7 +282,7 @@
       "name": "Align",
       "description": "Shortcuts for aligning selected layers to edges, centers, or corners.",
       "depth": 0,
-      "order": 168
+      "order": 170
     },
     {
       "id": "text",
@@ -290,7 +290,7 @@
       "name": "Text",
       "description": "Shortcuts for text spacing, typography, and casing controls.",
       "depth": 0,
-      "order": 180
+      "order": 182
     },
     {
       "id": "n",
@@ -298,7 +298,7 @@
       "name": "Create",
       "description": "Create new nodes directly from command shortcuts.",
       "depth": 0,
-      "order": 205
+      "order": 207
     },
     {
       "id": "misc",
@@ -306,7 +306,7 @@
       "name": "Misc",
       "description": "Miscellaneous shortcuts that do not fit into other categories.",
       "depth": 0,
-      "order": 224
+      "order": 226
     },
     {
       "id": "misc/count",
@@ -315,7 +315,7 @@
       "description": "These are the shortcuts related to counting elements",
       "parent": "misc",
       "depth": 1,
-      "order": 226
+      "order": 228
     },
     {
       "id": "misc/count/count",
@@ -324,7 +324,7 @@
       "description": "Command group for Count Elements. Start with: countn.",
       "parent": "misc/count",
       "depth": 2,
-      "order": 227
+      "order": 229
     },
     {
       "id": "misc/swap",
@@ -333,7 +333,7 @@
       "description": "Swap positions. Swap order. Swap items across containers. These layers cannot be swapped. Select two layers to swap. Choose Reverse positions or Rotate positions.",
       "parent": "misc",
       "depth": 1,
-      "order": 230
+      "order": 232
     },
     {
       "id": "misc/swap/swap",
@@ -342,7 +342,7 @@
       "description": "Command group for Swap Elements. Start with: swapx, swapy.",
       "parent": "misc/swap",
       "depth": 2,
-      "order": 231
+      "order": 233
     }
   ],
   "commands": [
@@ -3357,6 +3357,82 @@
       "order": 96
     },
     {
+      "id": "alfh",
+      "token": "alfh",
+      "name": "Auto-layout Frame Horizontal",
+      "group": "selection",
+      "groupName": "Selection",
+      "groupPath": [
+        "selection"
+      ],
+      "parent": "selection",
+      "path": "Selection",
+      "hasValue": false,
+      "value": "none",
+      "allowsNegative": false,
+      "flags": [],
+      "syntax": "alfh",
+      "description": "Wrap the selected layers in one horizontal auto-layout frame, direction forced. On a single selected frame, adds horizontal auto layout to it directly.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "alfh",
+          "help": "Wrap selection in a horizontal auto-layout frame"
+        },
+        {
+          "token": "alfh",
+          "help": "Run Auto-layout Frame Horizontal"
+        },
+        {
+          "token": "alfh w160",
+          "help": "Run Auto-layout Frame Horizontal, then set width to 160px"
+        },
+        {
+          "token": "alfh h96",
+          "help": "Run Auto-layout Frame Horizontal, then set height to 96px"
+        }
+      ],
+      "order": 97
+    },
+    {
+      "id": "alfv",
+      "token": "alfv",
+      "name": "Auto-layout Frame Vertical",
+      "group": "selection",
+      "groupName": "Selection",
+      "groupPath": [
+        "selection"
+      ],
+      "parent": "selection",
+      "path": "Selection",
+      "hasValue": false,
+      "value": "none",
+      "allowsNegative": false,
+      "flags": [],
+      "syntax": "alfv",
+      "description": "Wrap the selected layers in one vertical auto-layout frame, direction forced. On a single selected frame, adds vertical auto layout to it directly.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "alfv",
+          "help": "Wrap selection in a vertical auto-layout frame"
+        },
+        {
+          "token": "alfv",
+          "help": "Run Auto-layout Frame Vertical"
+        },
+        {
+          "token": "alfv w160",
+          "help": "Run Auto-layout Frame Vertical, then set width to 160px"
+        },
+        {
+          "token": "alfv h96",
+          "help": "Run Auto-layout Frame Vertical, then set height to 96px"
+        }
+      ],
+      "order": 98
+    },
+    {
       "id": "rename",
       "token": "rename",
       "name": "Rename Layers",
@@ -3394,7 +3470,7 @@
           "help": "Rename selected layers to Button"
         }
       ],
-      "order": 97
+      "order": 99
     },
     {
       "id": "fsf",
@@ -3432,7 +3508,7 @@
           "help": "Run Filter Selection to Frames, then set opacity to 80%"
         }
       ],
-      "order": 99
+      "order": 101
     },
     {
       "id": "fsg",
@@ -3470,7 +3546,7 @@
           "help": "Run Filter Selection to Groups, then set opacity to 80%"
         }
       ],
-      "order": 100
+      "order": 102
     },
     {
       "id": "fst",
@@ -3508,7 +3584,7 @@
           "help": "Run Filter Selection to Text, then set opacity to 80%"
         }
       ],
-      "order": 101
+      "order": 103
     },
     {
       "id": "fsc",
@@ -3546,7 +3622,7 @@
           "help": "Run Filter Selection to Components, then set opacity to 80%"
         }
       ],
-      "order": 102
+      "order": 104
     },
     {
       "id": "fscs",
@@ -3584,7 +3660,7 @@
           "help": "Run Filter Selection to Component Sets, then set opacity to 80%"
         }
       ],
-      "order": 103
+      "order": 105
     },
     {
       "id": "fsi",
@@ -3622,7 +3698,7 @@
           "help": "Run Filter Selection to Instances, then set opacity to 80%"
         }
       ],
-      "order": 104
+      "order": 106
     },
     {
       "id": "fsl",
@@ -3660,7 +3736,7 @@
           "help": "Run Filter Selection to Lines, then set opacity to 80%"
         }
       ],
-      "order": 105
+      "order": 107
     },
     {
       "id": "fsv",
@@ -3698,7 +3774,7 @@
           "help": "Run Filter Selection to Vectors, then set opacity to 80%"
         }
       ],
-      "order": 106
+      "order": 108
     },
     {
       "id": "fse",
@@ -3736,7 +3812,7 @@
           "help": "Run Filter Selection to Ellipses, then set opacity to 80%"
         }
       ],
-      "order": 107
+      "order": 109
     },
     {
       "id": "fsp",
@@ -3774,7 +3850,7 @@
           "help": "Run Filter Selection to Polygons, then set opacity to 80%"
         }
       ],
-      "order": 108
+      "order": 110
     },
     {
       "id": "fss",
@@ -3812,7 +3888,7 @@
           "help": "Run Filter Selection to Stars, then set opacity to 80%"
         }
       ],
-      "order": 109
+      "order": 111
     },
     {
       "id": "fsr",
@@ -3850,7 +3926,7 @@
           "help": "Run Filter Selection to Rectangles, then set opacity to 80%"
         }
       ],
-      "order": 110
+      "order": 112
     },
     {
       "id": "fsb",
@@ -3888,7 +3964,7 @@
           "help": "Run Filter Selection to Boolean Operations, then set opacity to 80%"
         }
       ],
-      "order": 111
+      "order": 113
     },
     {
       "id": "esf",
@@ -3926,7 +4002,7 @@
           "help": "Run Exclude Frames from Selection, then set opacity to 80%"
         }
       ],
-      "order": 113
+      "order": 115
     },
     {
       "id": "esg",
@@ -3964,7 +4040,7 @@
           "help": "Run Exclude Groups from Selection, then set opacity to 80%"
         }
       ],
-      "order": 114
+      "order": 116
     },
     {
       "id": "est",
@@ -4002,7 +4078,7 @@
           "help": "Run Exclude Text from Selection, then set opacity to 80%"
         }
       ],
-      "order": 115
+      "order": 117
     },
     {
       "id": "esc",
@@ -4040,7 +4116,7 @@
           "help": "Run Exclude Components from Selection, then set opacity to 80%"
         }
       ],
-      "order": 116
+      "order": 118
     },
     {
       "id": "escs",
@@ -4078,7 +4154,7 @@
           "help": "Run Exclude Component Sets from Selection, then set opacity to 80%"
         }
       ],
-      "order": 117
+      "order": 119
     },
     {
       "id": "esi",
@@ -4116,7 +4192,7 @@
           "help": "Run Exclude Instances from Selection, then set opacity to 80%"
         }
       ],
-      "order": 118
+      "order": 120
     },
     {
       "id": "esl",
@@ -4154,7 +4230,7 @@
           "help": "Run Exclude Lines from Selection, then set opacity to 80%"
         }
       ],
-      "order": 119
+      "order": 121
     },
     {
       "id": "esv",
@@ -4192,7 +4268,7 @@
           "help": "Run Exclude Vectors from Selection, then set opacity to 80%"
         }
       ],
-      "order": 120
+      "order": 122
     },
     {
       "id": "ese",
@@ -4230,7 +4306,7 @@
           "help": "Run Exclude Ellipses from Selection, then set opacity to 80%"
         }
       ],
-      "order": 121
+      "order": 123
     },
     {
       "id": "esp",
@@ -4268,7 +4344,7 @@
           "help": "Run Exclude Polygons from Selection, then set opacity to 80%"
         }
       ],
-      "order": 122
+      "order": 124
     },
     {
       "id": "ess",
@@ -4306,7 +4382,7 @@
           "help": "Run Exclude Stars from Selection, then set opacity to 80%"
         }
       ],
-      "order": 123
+      "order": 125
     },
     {
       "id": "esr",
@@ -4344,7 +4420,7 @@
           "help": "Run Exclude Rectangles from Selection, then set opacity to 80%"
         }
       ],
-      "order": 124
+      "order": 126
     },
     {
       "id": "esb",
@@ -4382,7 +4458,7 @@
           "help": "Run Exclude Boolean Operations from Selection, then set opacity to 80%"
         }
       ],
-      "order": 125
+      "order": 127
     },
     {
       "id": "inv",
@@ -4419,7 +4495,7 @@
           "help": "Run Invert fills, then set opacity to 80%"
         }
       ],
-      "order": 127
+      "order": 129
     },
     {
       "id": "swapf",
@@ -4456,7 +4532,7 @@
           "help": "Run Swap Fills, then set opacity to 80%"
         }
       ],
-      "order": 128
+      "order": 130
     },
     {
       "id": "f",
@@ -4496,7 +4572,7 @@
           "help": "Set blend mode and visibility for targeted fills"
         }
       ],
-      "order": 129
+      "order": 131
     },
     {
       "id": "fa",
@@ -4536,7 +4612,7 @@
           "help": "Append hidden normal-blend fill"
         }
       ],
-      "order": 130
+      "order": 132
     },
     {
       "id": "fi",
@@ -4576,7 +4652,7 @@
           "help": "Insert multiply fill at 4"
         }
       ],
-      "order": 131
+      "order": 133
     },
     {
       "id": "fd",
@@ -4615,7 +4691,7 @@
           "help": "Delete second-to-last fill"
         }
       ],
-      "order": 132
+      "order": 134
     },
     {
       "id": "s",
@@ -4655,7 +4731,7 @@
           "help": "Set blend mode and visibility for targeted strokes"
         }
       ],
-      "order": 133
+      "order": 135
     },
     {
       "id": "sa",
@@ -4695,7 +4771,7 @@
           "help": "Append hidden normal-blend stroke"
         }
       ],
-      "order": 134
+      "order": 136
     },
     {
       "id": "si",
@@ -4735,7 +4811,7 @@
           "help": "Insert multiply stroke at 4"
         }
       ],
-      "order": 135
+      "order": 137
     },
     {
       "id": "sd",
@@ -4774,7 +4850,7 @@
           "help": "Delete second-to-last stroke"
         }
       ],
-      "order": 136
+      "order": 138
     },
     {
       "id": "c",
@@ -4811,7 +4887,7 @@
           "help": "Run Stretch all Constraints, then set opacity to 80%"
         }
       ],
-      "order": 138
+      "order": 140
     },
     {
       "id": "cc",
@@ -4848,7 +4924,7 @@
           "help": "Run Center all Constraints, then set opacity to 80%"
         }
       ],
-      "order": 139
+      "order": 141
     },
     {
       "id": "cs",
@@ -4885,7 +4961,7 @@
           "help": "Run Scale all Constraints, then set opacity to 80%"
         }
       ],
-      "order": 140
+      "order": 142
     },
     {
       "id": "cx",
@@ -4922,7 +4998,7 @@
           "help": "Run Stretch Horizontal Constraints, then set opacity to 80%"
         }
       ],
-      "order": 142
+      "order": 144
     },
     {
       "id": "cxc",
@@ -4960,7 +5036,7 @@
           "help": "Run Center all Horizontal Constraints, then set opacity to 80%"
         }
       ],
-      "order": 143
+      "order": 145
     },
     {
       "id": "cxs",
@@ -4998,7 +5074,7 @@
           "help": "Run Scale all Horizontal Constraints, then set opacity to 80%"
         }
       ],
-      "order": 144
+      "order": 146
     },
     {
       "id": "cxl",
@@ -5036,7 +5112,7 @@
           "help": "Run Set Horizontal Constraints to Left, then set opacity to 80%"
         }
       ],
-      "order": 145
+      "order": 147
     },
     {
       "id": "cxr",
@@ -5074,7 +5150,7 @@
           "help": "Run Set Horizontal Constraints to Right, then set opacity to 80%"
         }
       ],
-      "order": 146
+      "order": 148
     },
     {
       "id": "cy",
@@ -5111,7 +5187,7 @@
           "help": "Run Stretch Vertical Constraints, then set opacity to 80%"
         }
       ],
-      "order": 148
+      "order": 150
     },
     {
       "id": "cyc",
@@ -5149,7 +5225,7 @@
           "help": "Run Center all Vertical Constraints, then set opacity to 80%"
         }
       ],
-      "order": 149
+      "order": 151
     },
     {
       "id": "cys",
@@ -5187,7 +5263,7 @@
           "help": "Run Scale all Vertical Constraints, then set opacity to 80%"
         }
       ],
-      "order": 150
+      "order": 152
     },
     {
       "id": "cyt",
@@ -5225,7 +5301,7 @@
           "help": "Run Set Vertical Constraints to Top, then set opacity to 80%"
         }
       ],
-      "order": 151
+      "order": 153
     },
     {
       "id": "cyb",
@@ -5263,7 +5339,7 @@
           "help": "Run Set Vertical Constraints to Bottom, then set opacity to 80%"
         }
       ],
-      "order": 152
+      "order": 154
     },
     {
       "id": "cxtl",
@@ -5300,7 +5376,7 @@
           "help": "Run Set Constraints to Top Left, then set opacity to 80%"
         }
       ],
-      "order": 153
+      "order": 155
     },
     {
       "id": "cxtr",
@@ -5337,7 +5413,7 @@
           "help": "Run Set Constraints to Top Right, then set opacity to 80%"
         }
       ],
-      "order": 154
+      "order": 156
     },
     {
       "id": "cxbl",
@@ -5374,7 +5450,7 @@
           "help": "Run Set Constraints to Bottom Left, then set opacity to 80%"
         }
       ],
-      "order": 155
+      "order": 157
     },
     {
       "id": "cxbr",
@@ -5411,7 +5487,7 @@
           "help": "Run Set Constraints to Bottom Right, then set opacity to 80%"
         }
       ],
-      "order": 156
+      "order": 158
     },
     {
       "id": "ax",
@@ -5448,7 +5524,7 @@
           "help": "Run Toggle Hug ↔ Fill Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 158
+      "order": 160
     },
     {
       "id": "ay",
@@ -5485,7 +5561,7 @@
           "help": "Run Toggle Hug ↔ Fill Vertically, then set opacity to 80%"
         }
       ],
-      "order": 159
+      "order": 161
     },
     {
       "id": "aa",
@@ -5522,7 +5598,7 @@
           "help": "Run Auto Behavior (Smart Fill/Hug), then set opacity to 80%"
         }
       ],
-      "order": 160
+      "order": 162
     },
     {
       "id": "afi",
@@ -5559,7 +5635,7 @@
           "help": "Run Fixed Both Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 162
+      "order": 164
     },
     {
       "id": "awfi",
@@ -5597,7 +5673,7 @@
           "help": "Run Fixed Width Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 163
+      "order": 165
     },
     {
       "id": "ahfi",
@@ -5635,7 +5711,7 @@
           "help": "Run Fixed Height Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 164
+      "order": 166
     },
     {
       "id": "gap",
@@ -5676,7 +5752,7 @@
           "help": "Progressively increase Set Auto-layout Gap"
         }
       ],
-      "order": 165
+      "order": 167
     },
     {
       "id": "gapx",
@@ -5717,7 +5793,7 @@
           "help": "Progressively increase Set Horizontal Gap"
         }
       ],
-      "order": 166
+      "order": 168
     },
     {
       "id": "gapy",
@@ -5758,7 +5834,7 @@
           "help": "Progressively increase Set Vertical Gap"
         }
       ],
-      "order": 167
+      "order": 169
     },
     {
       "id": "al",
@@ -5795,7 +5871,7 @@
           "help": "Run Align Left, then set opacity to 80%"
         }
       ],
-      "order": 169
+      "order": 171
     },
     {
       "id": "ac",
@@ -5832,7 +5908,7 @@
           "help": "Run Align Horizontal Centers, then set opacity to 80%"
         }
       ],
-      "order": 170
+      "order": 172
     },
     {
       "id": "ar",
@@ -5869,7 +5945,7 @@
           "help": "Run Align Right, then set opacity to 80%"
         }
       ],
-      "order": 171
+      "order": 173
     },
     {
       "id": "at",
@@ -5906,7 +5982,7 @@
           "help": "Run Align Top, then set opacity to 80%"
         }
       ],
-      "order": 172
+      "order": 174
     },
     {
       "id": "am",
@@ -5943,7 +6019,7 @@
           "help": "Run Align Vertical Centers, then set opacity to 80%"
         }
       ],
-      "order": 173
+      "order": 175
     },
     {
       "id": "ab",
@@ -5980,7 +6056,7 @@
           "help": "Run Align Bottom, then set opacity to 80%"
         }
       ],
-      "order": 174
+      "order": 176
     },
     {
       "id": "atl",
@@ -6017,7 +6093,7 @@
           "help": "Run Align Top Left, then set opacity to 80%"
         }
       ],
-      "order": 175
+      "order": 177
     },
     {
       "id": "atr",
@@ -6054,7 +6130,7 @@
           "help": "Run Align Top Right, then set opacity to 80%"
         }
       ],
-      "order": 176
+      "order": 178
     },
     {
       "id": "abl",
@@ -6091,7 +6167,7 @@
           "help": "Run Align Bottom Left, then set opacity to 80%"
         }
       ],
-      "order": 177
+      "order": 179
     },
     {
       "id": "abr",
@@ -6128,7 +6204,7 @@
           "help": "Run Align Bottom Right, then set opacity to 80%"
         }
       ],
-      "order": 178
+      "order": 180
     },
     {
       "id": "acm",
@@ -6165,7 +6241,7 @@
           "help": "Run Align Center Both, then set opacity to 80%"
         }
       ],
-      "order": 179
+      "order": 181
     },
     {
       "id": "ts",
@@ -6206,7 +6282,7 @@
           "help": "Progressively increase Text Size"
         }
       ],
-      "order": 181
+      "order": 183
     },
     {
       "id": "fw",
@@ -6245,7 +6321,7 @@
           "help": "Set black font weight"
         }
       ],
-      "order": 182
+      "order": 184
     },
     {
       "id": "ta",
@@ -6284,7 +6360,7 @@
           "help": "Justify text"
         }
       ],
-      "order": 183
+      "order": 185
     },
     {
       "id": "tv",
@@ -6323,7 +6399,7 @@
           "help": "Align text to the middle (full word)"
         }
       ],
-      "order": 184
+      "order": 186
     },
     {
       "id": "tt",
@@ -6362,7 +6438,7 @@
           "help": "Use title-case styling"
         }
       ],
-      "order": 185
+      "order": 187
     },
     {
       "id": "uc",
@@ -6399,7 +6475,7 @@
           "help": "Run Uppercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 186
+      "order": 188
     },
     {
       "id": "lc",
@@ -6436,7 +6512,7 @@
           "help": "Run Lowercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 187
+      "order": 189
     },
     {
       "id": "tc",
@@ -6473,7 +6549,7 @@
           "help": "Run Title Case (Style), then set opacity to 80%"
         }
       ],
-      "order": 188
+      "order": 190
     },
     {
       "id": "smc",
@@ -6510,7 +6586,7 @@
           "help": "Run Small Caps (Style), then set opacity to 80%"
         }
       ],
-      "order": 189
+      "order": 191
     },
     {
       "id": "ucr",
@@ -6547,7 +6623,7 @@
           "help": "Run Uppercase (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 190
+      "order": 192
     },
     {
       "id": "lcr",
@@ -6584,7 +6660,7 @@
           "help": "Run Lowercase (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 191
+      "order": 193
     },
     {
       "id": "tcr",
@@ -6621,7 +6697,7 @@
           "help": "Run Title Case (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 192
+      "order": 194
     },
     {
       "id": "senr",
@@ -6658,7 +6734,7 @@
           "help": "Run Sentence Case (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 193
+      "order": 195
     },
     {
       "id": "upper",
@@ -6695,7 +6771,7 @@
           "help": "Run Transform To Uppercase (Actual), then set opacity to 80%"
         }
       ],
-      "order": 194
+      "order": 196
     },
     {
       "id": "lower",
@@ -6732,7 +6808,7 @@
           "help": "Run Transform To Lowercase (Actual), then set opacity to 80%"
         }
       ],
-      "order": 195
+      "order": 197
     },
     {
       "id": "sentence",
@@ -6769,7 +6845,7 @@
           "help": "Run Transform To Sentence Case (Actual), then set opacity to 80%"
         }
       ],
-      "order": 196
+      "order": 198
     },
     {
       "id": "title",
@@ -6806,7 +6882,7 @@
           "help": "Run Transform To Title Case (Actual), then set opacity to 80%"
         }
       ],
-      "order": 197
+      "order": 199
     },
     {
       "id": "ls",
@@ -6849,7 +6925,7 @@
           "help": "Increase letter spacing by 0.5px"
         }
       ],
-      "order": 198
+      "order": 200
     },
     {
       "id": "lh",
@@ -6890,7 +6966,7 @@
           "help": "Increase line height by 2px"
         }
       ],
-      "order": 199
+      "order": 201
     },
     {
       "id": "lsp",
@@ -6927,7 +7003,7 @@
           "help": "Run Letter Spacing to %, then set opacity to 80%"
         }
       ],
-      "order": 200
+      "order": 202
     },
     {
       "id": "lspx",
@@ -6964,7 +7040,7 @@
           "help": "Run Letter Spacing to px, then set opacity to 80%"
         }
       ],
-      "order": 201
+      "order": 203
     },
     {
       "id": "lhp",
@@ -7001,7 +7077,7 @@
           "help": "Run Line Height to %, then set opacity to 80%"
         }
       ],
-      "order": 202
+      "order": 204
     },
     {
       "id": "lhpx",
@@ -7038,7 +7114,7 @@
           "help": "Run Line Height to px, then set opacity to 80%"
         }
       ],
-      "order": 203
+      "order": 205
     },
     {
       "id": "lha",
@@ -7075,7 +7151,7 @@
           "help": "Run Line Height to Auto, then set opacity to 80%"
         }
       ],
-      "order": 204
+      "order": 206
     },
     {
       "id": "nr",
@@ -7112,7 +7188,7 @@
           "help": "Run Create Rectangle, then set opacity to 80%"
         }
       ],
-      "order": 206
+      "order": 208
     },
     {
       "id": "nl",
@@ -7149,7 +7225,7 @@
           "help": "Run Create Line, then set opacity to 80%"
         }
       ],
-      "order": 207
+      "order": 209
     },
     {
       "id": "ne",
@@ -7186,7 +7262,7 @@
           "help": "Run Create Ellipse, then set opacity to 80%"
         }
       ],
-      "order": 208
+      "order": 210
     },
     {
       "id": "np",
@@ -7223,7 +7299,7 @@
           "help": "Run Create Polygon, then set opacity to 80%"
         }
       ],
-      "order": 209
+      "order": 211
     },
     {
       "id": "ns",
@@ -7260,7 +7336,7 @@
           "help": "Run Create Star, then set opacity to 80%"
         }
       ],
-      "order": 210
+      "order": 212
     },
     {
       "id": "nv",
@@ -7297,7 +7373,7 @@
           "help": "Run Create Vector, then set opacity to 80%"
         }
       ],
-      "order": 211
+      "order": 213
     },
     {
       "id": "nt",
@@ -7334,7 +7410,7 @@
           "help": "Run Create Text, then set opacity to 80%"
         }
       ],
-      "order": 212
+      "order": 214
     },
     {
       "id": "nf",
@@ -7371,7 +7447,7 @@
           "help": "Run Create Frame, then set opacity to 80%"
         }
       ],
-      "order": 213
+      "order": 215
     },
     {
       "id": "nse",
@@ -7408,7 +7484,7 @@
           "help": "Run Create Section, then set opacity to 80%"
         }
       ],
-      "order": 214
+      "order": 216
     },
     {
       "id": "nst",
@@ -7445,7 +7521,7 @@
           "help": "Run Create Sticky, then set opacity to 80%"
         }
       ],
-      "order": 215
+      "order": 217
     },
     {
       "id": "nct",
@@ -7482,7 +7558,7 @@
           "help": "Run Create Connector, then set opacity to 80%"
         }
       ],
-      "order": 216
+      "order": 218
     },
     {
       "id": "nsh",
@@ -7519,7 +7595,7 @@
           "help": "Run Create Shape With Text, then set opacity to 80%"
         }
       ],
-      "order": 217
+      "order": 219
     },
     {
       "id": "ncb",
@@ -7556,7 +7632,7 @@
           "help": "Run Create Code Block, then set opacity to 80%"
         }
       ],
-      "order": 218
+      "order": 220
     },
     {
       "id": "ntb",
@@ -7593,7 +7669,7 @@
           "help": "Run Create Table, then set opacity to 80%"
         }
       ],
-      "order": 219
+      "order": 221
     },
     {
       "id": "nsd",
@@ -7630,7 +7706,7 @@
           "help": "Run Create Slide, then set opacity to 80%"
         }
       ],
-      "order": 220
+      "order": 222
     },
     {
       "id": "nsr",
@@ -7667,7 +7743,7 @@
           "help": "Run Create Slide Row, then set opacity to 80%"
         }
       ],
-      "order": 221
+      "order": 223
     },
     {
       "id": "npg",
@@ -7704,7 +7780,7 @@
           "help": "Run Create Page, then set opacity to 80%"
         }
       ],
-      "order": 222
+      "order": 224
     },
     {
       "id": "ndv",
@@ -7741,7 +7817,7 @@
           "help": "Run Create Page Divider, then set opacity to 80%"
         }
       ],
-      "order": 223
+      "order": 225
     },
     {
       "id": "clip",
@@ -7778,7 +7854,7 @@
           "help": "Run Toggle Clipping, then set opacity to 80%"
         }
       ],
-      "order": 225
+      "order": 227
     },
     {
       "id": "count",
@@ -7816,7 +7892,7 @@
           "help": "Run Count Elements, then set opacity to 80%"
         }
       ],
-      "order": 228
+      "order": 230
     },
     {
       "id": "countn",
@@ -7855,7 +7931,7 @@
           "help": "Run Count Nested Elements, then set opacity to 80%"
         }
       ],
-      "order": 229
+      "order": 231
     },
     {
       "id": "swap",
@@ -7893,7 +7969,7 @@
           "help": "Run Swap Elements, then set opacity to 80%"
         }
       ],
-      "order": 232
+      "order": 234
     },
     {
       "id": "swapx",
@@ -7932,7 +8008,7 @@
           "help": "Run Swap horizontal positions, then set opacity to 80%"
         }
       ],
-      "order": 233
+      "order": 235
     },
     {
       "id": "swapy",
@@ -7971,7 +8047,7 @@
           "help": "Run Swap vertical positions, then set opacity to 80%"
         }
       ],
-      "order": 234
+      "order": 236
     },
     {
       "id": "reverse",
@@ -8009,7 +8085,7 @@
           "help": "Run Reverse positions, then set opacity to 80%"
         }
       ],
-      "order": 235
+      "order": 237
     },
     {
       "id": "rotate",
@@ -8047,7 +8123,7 @@
           "help": "Run Rotate positions, then set opacity to 80%"
         }
       ],
-      "order": 236
+      "order": 238
     },
     {
       "id": "front",
@@ -8085,7 +8161,7 @@
           "help": "Run Bring to Front, then set opacity to 80%"
         }
       ],
-      "order": 237
+      "order": 239
     },
     {
       "id": "fwd",
@@ -8123,7 +8199,7 @@
           "help": "Run Bring Forward, then set opacity to 80%"
         }
       ],
-      "order": 238
+      "order": 240
     },
     {
       "id": "back",
@@ -8161,7 +8237,7 @@
           "help": "Run Send to Back, then set opacity to 80%"
         }
       ],
-      "order": 239
+      "order": 241
     },
     {
       "id": "bwd",
@@ -8199,7 +8275,7 @@
           "help": "Run Send Backward, then set opacity to 80%"
         }
       ],
-      "order": 240
+      "order": 242
     },
     {
       "id": "dh",
@@ -8237,7 +8313,7 @@
           "help": "Run Distribute Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 241
+      "order": 243
     },
     {
       "id": "dv",
@@ -8275,7 +8351,7 @@
           "help": "Run Distribute Vertically, then set opacity to 80%"
         }
       ],
-      "order": 242
+      "order": 244
     },
     {
       "id": "tidy",
@@ -8313,7 +8389,7 @@
           "help": "Run Tidy Up, then set opacity to 80%"
         }
       ],
-      "order": 243
+      "order": 245
     },
     {
       "id": "wf",
@@ -8350,7 +8426,7 @@
           "help": "Run Wrap in Frame, then set opacity to 80%"
         }
       ],
-      "order": 244
+      "order": 246
     },
     {
       "id": "dup",
@@ -8389,7 +8465,7 @@
           "help": "Duplicate ten times for stress-testing layout"
         }
       ],
-      "order": 245
+      "order": 247
     },
     {
       "id": "rot",
@@ -8433,7 +8509,7 @@
           "help": "Progressively rotate backwards across selection"
         }
       ],
-      "order": 246
+      "order": 248
     },
     {
       "id": "op",
@@ -8475,7 +8551,7 @@
           "help": "Progressively reduce opacity across selection"
         }
       ],
-      "order": 247
+      "order": 249
     }
   ]
 }
