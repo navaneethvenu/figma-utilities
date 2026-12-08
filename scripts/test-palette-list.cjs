@@ -50,7 +50,7 @@ assert(!app.includes('palette-header'), 'warm palette must not render its own ti
 assertIncludes(app, 'to traverse the list', 'warm palette must render list navigation hint');
 assert(!app.includes('Tab fill'), 'warm palette must not render the Tab fill hint');
 assertIncludes(app, 'palette-keycap-esc', 'warm palette must render the Esc footer keycap');
-assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query }", 'row click must execute the selected command');
+assertIncludes(app, "pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query, keepOpen }", 'row click must execute the selected command');
 assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'width: 600px', 'warm palette must use the selected width');
 assertIncludes(fs.readFileSync('src/app/styles/ui.css', 'utf8'), 'radial-gradient', 'selected rows must use the warm radial gradient');
 assertIncludes(fs.readFileSync('src/plugin/controller.ts', 'utf8'), 'width: 600, height: 360', 'warm palette must open at the selected size');

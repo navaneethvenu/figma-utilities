@@ -190,7 +190,10 @@ function App() {
         setShownCursor(cursorRef.current);
       } else if (payload.type === 'hotkey-executed') {
         setStatus(payload.ok ? `Ran: ${payload.command}` : payload.message || 'Command did not run');
-        if (payload.ok) {
+        if (payload.ok && !payload.keepOpen) {
+          // Enter: the command ran, so the window closes. An error never reaches here, so it stays open.
+          parent.postMessage({ pluginMessage: { type: 'hotkey-close' } }, '*');
+        } else if (payload.ok) {
           walkDraft.current = '';
           walkMode.current = 'empty';
           setQuery('');
@@ -252,9 +255,9 @@ function App() {
     });
   };
 
-  const execute = (item: Suggestion) => {
+  const execute = (item: Suggestion, keepOpen = true) => {
     if (errorMessage(item)) return;
-    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: composeSuggestion(query, cursorPosition, item.data).query, keepOpen } }, '*');
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -299,7 +302,8 @@ function App() {
       }
       const toRun = commandForEnter(query, lastCommand);
       if (toRun === null) return;
-      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: toRun } }, '*');
+      // Enter runs and closes the window on success; Shift+Enter runs and keeps it open. An error keeps it open either way.
+      parent.postMessage({ pluginMessage: { type: 'hotkey-execute', command: toRun, keepOpen: e.shiftKey } }, '*');
     } else if (e.key === 'Tab') {
       e.preventDefault();
       if (items[active]) fill(items[active]);
