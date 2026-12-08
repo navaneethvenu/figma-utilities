@@ -1,9 +1,9 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-08T05:19:08.080Z",
+  "generatedAt": "2026-12-08T10:36:28.576Z",
   "counts": {
-    "groups": 38,
-    "commands": 198
+    "groups": 39,
+    "commands": 208
   },
   "groups": [
     {
@@ -265,7 +265,7 @@
       "name": "Autolayout Behavior",
       "description": "Shortcuts for toggling autolayout children behavior and spacing.",
       "depth": 0,
-      "order": 153
+      "order": 157
     },
     {
       "id": "a/afi",
@@ -274,7 +274,15 @@
       "description": "Command group for Fixed Both Auto Layout Sizing. Start with: `awfi`, `ahfi`.",
       "parent": "a",
       "depth": 1,
-      "order": 157
+      "order": 161
+    },
+    {
+      "id": "align",
+      "shortcut": "align",
+      "name": "Align",
+      "description": "Shortcuts for aligning selected layers to edges, centers, or corners.",
+      "depth": 0,
+      "order": 168
     },
     {
       "id": "text",
@@ -282,7 +290,7 @@
       "name": "Text",
       "description": "Shortcuts for text spacing, typography, and casing controls.",
       "depth": 0,
-      "order": 170
+      "order": 180
     },
     {
       "id": "n",
@@ -290,7 +298,7 @@
       "name": "Create",
       "description": "Create new nodes directly from command shortcuts.",
       "depth": 0,
-      "order": 194
+      "order": 205
     },
     {
       "id": "misc",
@@ -298,7 +306,7 @@
       "name": "Misc",
       "description": "Miscellaneous shortcuts that do not fit into other categories.",
       "depth": 0,
-      "order": 213
+      "order": 224
     },
     {
       "id": "misc/count",
@@ -307,7 +315,7 @@
       "description": "These are the shortcuts related to counting elements",
       "parent": "misc",
       "depth": 1,
-      "order": 215
+      "order": 226
     },
     {
       "id": "misc/count/count",
@@ -316,7 +324,7 @@
       "description": "Command group for Count Elements. Start with: countn.",
       "parent": "misc/count",
       "depth": 2,
-      "order": 216
+      "order": 227
     },
     {
       "id": "misc/swap",
@@ -325,7 +333,7 @@
       "description": "Swap positions. Swap order. Swap items across containers. These layers cannot be swapped. Select two layers to swap. Choose Reverse positions or Rotate positions.",
       "parent": "misc",
       "depth": 1,
-      "order": 219
+      "order": 230
     },
     {
       "id": "misc/swap/swap",
@@ -334,7 +342,7 @@
       "description": "Command group for Swap Elements. Start with: swapx, swapy.",
       "parent": "misc/swap",
       "depth": 2,
-      "order": 220
+      "order": 231
     }
   ],
   "commands": [
@@ -5258,6 +5266,154 @@
       "order": 152
     },
     {
+      "id": "cxtl",
+      "token": "cxtl",
+      "name": "Set Constraints to Top Left",
+      "group": "c",
+      "groupName": "Constraints",
+      "groupPath": [
+        "c"
+      ],
+      "parent": "c",
+      "path": "Constraints",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "cxtl",
+      "description": "Run Set Constraints to Top Left using cxtl.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "cxtl",
+          "help": "Run Set Constraints to Top Left"
+        },
+        {
+          "token": "cxtl w160",
+          "help": "Run Set Constraints to Top Left, then set width to 160px"
+        },
+        {
+          "token": "cxtl h96",
+          "help": "Run Set Constraints to Top Left, then set height to 96px"
+        },
+        {
+          "token": "cxtl op80",
+          "help": "Run Set Constraints to Top Left, then set opacity to 80%"
+        }
+      ],
+      "order": 153
+    },
+    {
+      "id": "cxtr",
+      "token": "cxtr",
+      "name": "Set Constraints to Top Right",
+      "group": "c",
+      "groupName": "Constraints",
+      "groupPath": [
+        "c"
+      ],
+      "parent": "c",
+      "path": "Constraints",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "cxtr",
+      "description": "Run Set Constraints to Top Right using cxtr.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "cxtr",
+          "help": "Run Set Constraints to Top Right"
+        },
+        {
+          "token": "cxtr w160",
+          "help": "Run Set Constraints to Top Right, then set width to 160px"
+        },
+        {
+          "token": "cxtr h96",
+          "help": "Run Set Constraints to Top Right, then set height to 96px"
+        },
+        {
+          "token": "cxtr op80",
+          "help": "Run Set Constraints to Top Right, then set opacity to 80%"
+        }
+      ],
+      "order": 154
+    },
+    {
+      "id": "cxbl",
+      "token": "cxbl",
+      "name": "Set Constraints to Bottom Left",
+      "group": "c",
+      "groupName": "Constraints",
+      "groupPath": [
+        "c"
+      ],
+      "parent": "c",
+      "path": "Constraints",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "cxbl",
+      "description": "Run Set Constraints to Bottom Left using cxbl.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "cxbl",
+          "help": "Run Set Constraints to Bottom Left"
+        },
+        {
+          "token": "cxbl w160",
+          "help": "Run Set Constraints to Bottom Left, then set width to 160px"
+        },
+        {
+          "token": "cxbl h96",
+          "help": "Run Set Constraints to Bottom Left, then set height to 96px"
+        },
+        {
+          "token": "cxbl op80",
+          "help": "Run Set Constraints to Bottom Left, then set opacity to 80%"
+        }
+      ],
+      "order": 155
+    },
+    {
+      "id": "cxbr",
+      "token": "cxbr",
+      "name": "Set Constraints to Bottom Right",
+      "group": "c",
+      "groupName": "Constraints",
+      "groupPath": [
+        "c"
+      ],
+      "parent": "c",
+      "path": "Constraints",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "cxbr",
+      "description": "Run Set Constraints to Bottom Right using cxbr.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "cxbr",
+          "help": "Run Set Constraints to Bottom Right"
+        },
+        {
+          "token": "cxbr w160",
+          "help": "Run Set Constraints to Bottom Right, then set width to 160px"
+        },
+        {
+          "token": "cxbr h96",
+          "help": "Run Set Constraints to Bottom Right, then set height to 96px"
+        },
+        {
+          "token": "cxbr op80",
+          "help": "Run Set Constraints to Bottom Right, then set opacity to 80%"
+        }
+      ],
+      "order": 156
+    },
+    {
       "id": "ax",
       "token": "ax",
       "name": "Toggle Hug ↔ Fill Horizontally",
@@ -5292,7 +5448,7 @@
           "help": "Run Toggle Hug ↔ Fill Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 154
+      "order": 158
     },
     {
       "id": "ay",
@@ -5329,7 +5485,7 @@
           "help": "Run Toggle Hug ↔ Fill Vertically, then set opacity to 80%"
         }
       ],
-      "order": 155
+      "order": 159
     },
     {
       "id": "aa",
@@ -5366,7 +5522,7 @@
           "help": "Run Auto Behavior (Smart Fill/Hug), then set opacity to 80%"
         }
       ],
-      "order": 156
+      "order": 160
     },
     {
       "id": "afi",
@@ -5403,7 +5559,7 @@
           "help": "Run Fixed Both Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 158
+      "order": 162
     },
     {
       "id": "awfi",
@@ -5441,7 +5597,7 @@
           "help": "Run Fixed Width Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 159
+      "order": 163
     },
     {
       "id": "ahfi",
@@ -5479,229 +5635,7 @@
           "help": "Run Fixed Height Auto Layout Sizing, then set opacity to 80%"
         }
       ],
-      "order": 160
-    },
-    {
-      "id": "al",
-      "token": "al",
-      "name": "Align Left",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "al",
-      "description": "Align selected layers to their left edge.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "al",
-          "help": "Run Align Left"
-        },
-        {
-          "token": "al w160",
-          "help": "Run Align Left, then set width to 160px"
-        },
-        {
-          "token": "al h96",
-          "help": "Run Align Left, then set height to 96px"
-        },
-        {
-          "token": "al op80",
-          "help": "Run Align Left, then set opacity to 80%"
-        }
-      ],
-      "order": 161
-    },
-    {
-      "id": "ac",
-      "token": "ac",
-      "name": "Align Horizontal Centers",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "ac",
-      "description": "Align selected layers to their horizontal centers.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "ac",
-          "help": "Run Align Horizontal Centers"
-        },
-        {
-          "token": "ac w160",
-          "help": "Run Align Horizontal Centers, then set width to 160px"
-        },
-        {
-          "token": "ac h96",
-          "help": "Run Align Horizontal Centers, then set height to 96px"
-        },
-        {
-          "token": "ac op80",
-          "help": "Run Align Horizontal Centers, then set opacity to 80%"
-        }
-      ],
-      "order": 162
-    },
-    {
-      "id": "ar",
-      "token": "ar",
-      "name": "Align Right",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "ar",
-      "description": "Align selected layers to their right edge.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "ar",
-          "help": "Run Align Right"
-        },
-        {
-          "token": "ar w160",
-          "help": "Run Align Right, then set width to 160px"
-        },
-        {
-          "token": "ar h96",
-          "help": "Run Align Right, then set height to 96px"
-        },
-        {
-          "token": "ar op80",
-          "help": "Run Align Right, then set opacity to 80%"
-        }
-      ],
-      "order": 163
-    },
-    {
-      "id": "at",
-      "token": "at",
-      "name": "Align Top",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "at",
-      "description": "Align selected layers to their top edge.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "at",
-          "help": "Run Align Top"
-        },
-        {
-          "token": "at w160",
-          "help": "Run Align Top, then set width to 160px"
-        },
-        {
-          "token": "at h96",
-          "help": "Run Align Top, then set height to 96px"
-        },
-        {
-          "token": "at op80",
-          "help": "Run Align Top, then set opacity to 80%"
-        }
-      ],
       "order": 164
-    },
-    {
-      "id": "am",
-      "token": "am",
-      "name": "Align Vertical Centers",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "am",
-      "description": "Align selected layers to their vertical centers.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "am",
-          "help": "Run Align Vertical Centers"
-        },
-        {
-          "token": "am w160",
-          "help": "Run Align Vertical Centers, then set width to 160px"
-        },
-        {
-          "token": "am h96",
-          "help": "Run Align Vertical Centers, then set height to 96px"
-        },
-        {
-          "token": "am op80",
-          "help": "Run Align Vertical Centers, then set opacity to 80%"
-        }
-      ],
-      "order": 165
-    },
-    {
-      "id": "ab",
-      "token": "ab",
-      "name": "Align Bottom",
-      "group": "a",
-      "groupName": "Autolayout Behavior",
-      "groupPath": [
-        "a"
-      ],
-      "parent": "a",
-      "path": "Autolayout Behavior",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "ab",
-      "description": "Align selected layers to their bottom edge.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "ab",
-          "help": "Run Align Bottom"
-        },
-        {
-          "token": "ab w160",
-          "help": "Run Align Bottom, then set width to 160px"
-        },
-        {
-          "token": "ab h96",
-          "help": "Run Align Bottom, then set height to 96px"
-        },
-        {
-          "token": "ab op80",
-          "help": "Run Align Bottom, then set opacity to 80%"
-        }
-      ],
-      "order": 166
     },
     {
       "id": "gap",
@@ -5742,7 +5676,7 @@
           "help": "Progressively increase Set Auto-layout Gap"
         }
       ],
-      "order": 167
+      "order": 165
     },
     {
       "id": "gapx",
@@ -5783,7 +5717,7 @@
           "help": "Progressively increase Set Horizontal Gap"
         }
       ],
-      "order": 168
+      "order": 166
     },
     {
       "id": "gapy",
@@ -5824,7 +5758,414 @@
           "help": "Progressively increase Set Vertical Gap"
         }
       ],
+      "order": 167
+    },
+    {
+      "id": "al",
+      "token": "al",
+      "name": "Align Left",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "al",
+      "description": "Align selected layers to their left edge.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "al",
+          "help": "Run Align Left"
+        },
+        {
+          "token": "al w160",
+          "help": "Run Align Left, then set width to 160px"
+        },
+        {
+          "token": "al h96",
+          "help": "Run Align Left, then set height to 96px"
+        },
+        {
+          "token": "al op80",
+          "help": "Run Align Left, then set opacity to 80%"
+        }
+      ],
       "order": 169
+    },
+    {
+      "id": "ac",
+      "token": "ac",
+      "name": "Align Horizontal Centers",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "ac",
+      "description": "Align selected layers to their horizontal centers.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "ac",
+          "help": "Run Align Horizontal Centers"
+        },
+        {
+          "token": "ac w160",
+          "help": "Run Align Horizontal Centers, then set width to 160px"
+        },
+        {
+          "token": "ac h96",
+          "help": "Run Align Horizontal Centers, then set height to 96px"
+        },
+        {
+          "token": "ac op80",
+          "help": "Run Align Horizontal Centers, then set opacity to 80%"
+        }
+      ],
+      "order": 170
+    },
+    {
+      "id": "ar",
+      "token": "ar",
+      "name": "Align Right",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "ar",
+      "description": "Align selected layers to their right edge.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "ar",
+          "help": "Run Align Right"
+        },
+        {
+          "token": "ar w160",
+          "help": "Run Align Right, then set width to 160px"
+        },
+        {
+          "token": "ar h96",
+          "help": "Run Align Right, then set height to 96px"
+        },
+        {
+          "token": "ar op80",
+          "help": "Run Align Right, then set opacity to 80%"
+        }
+      ],
+      "order": 171
+    },
+    {
+      "id": "at",
+      "token": "at",
+      "name": "Align Top",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "at",
+      "description": "Align selected layers to their top edge.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "at",
+          "help": "Run Align Top"
+        },
+        {
+          "token": "at w160",
+          "help": "Run Align Top, then set width to 160px"
+        },
+        {
+          "token": "at h96",
+          "help": "Run Align Top, then set height to 96px"
+        },
+        {
+          "token": "at op80",
+          "help": "Run Align Top, then set opacity to 80%"
+        }
+      ],
+      "order": 172
+    },
+    {
+      "id": "am",
+      "token": "am",
+      "name": "Align Vertical Centers",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "am",
+      "description": "Align selected layers to their vertical centers.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "am",
+          "help": "Run Align Vertical Centers"
+        },
+        {
+          "token": "am w160",
+          "help": "Run Align Vertical Centers, then set width to 160px"
+        },
+        {
+          "token": "am h96",
+          "help": "Run Align Vertical Centers, then set height to 96px"
+        },
+        {
+          "token": "am op80",
+          "help": "Run Align Vertical Centers, then set opacity to 80%"
+        }
+      ],
+      "order": 173
+    },
+    {
+      "id": "ab",
+      "token": "ab",
+      "name": "Align Bottom",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "ab",
+      "description": "Align selected layers to their bottom edge.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "ab",
+          "help": "Run Align Bottom"
+        },
+        {
+          "token": "ab w160",
+          "help": "Run Align Bottom, then set width to 160px"
+        },
+        {
+          "token": "ab h96",
+          "help": "Run Align Bottom, then set height to 96px"
+        },
+        {
+          "token": "ab op80",
+          "help": "Run Align Bottom, then set opacity to 80%"
+        }
+      ],
+      "order": 174
+    },
+    {
+      "id": "atl",
+      "token": "atl",
+      "name": "Align Top Left",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "atl",
+      "description": "Align selected layers to their top and left edges.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "atl",
+          "help": "Run Align Top Left"
+        },
+        {
+          "token": "atl w160",
+          "help": "Run Align Top Left, then set width to 160px"
+        },
+        {
+          "token": "atl h96",
+          "help": "Run Align Top Left, then set height to 96px"
+        },
+        {
+          "token": "atl op80",
+          "help": "Run Align Top Left, then set opacity to 80%"
+        }
+      ],
+      "order": 175
+    },
+    {
+      "id": "atr",
+      "token": "atr",
+      "name": "Align Top Right",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "atr",
+      "description": "Align selected layers to their top and right edges.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "atr",
+          "help": "Run Align Top Right"
+        },
+        {
+          "token": "atr w160",
+          "help": "Run Align Top Right, then set width to 160px"
+        },
+        {
+          "token": "atr h96",
+          "help": "Run Align Top Right, then set height to 96px"
+        },
+        {
+          "token": "atr op80",
+          "help": "Run Align Top Right, then set opacity to 80%"
+        }
+      ],
+      "order": 176
+    },
+    {
+      "id": "abl",
+      "token": "abl",
+      "name": "Align Bottom Left",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "abl",
+      "description": "Align selected layers to their bottom and left edges.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "abl",
+          "help": "Run Align Bottom Left"
+        },
+        {
+          "token": "abl w160",
+          "help": "Run Align Bottom Left, then set width to 160px"
+        },
+        {
+          "token": "abl h96",
+          "help": "Run Align Bottom Left, then set height to 96px"
+        },
+        {
+          "token": "abl op80",
+          "help": "Run Align Bottom Left, then set opacity to 80%"
+        }
+      ],
+      "order": 177
+    },
+    {
+      "id": "abr",
+      "token": "abr",
+      "name": "Align Bottom Right",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "abr",
+      "description": "Align selected layers to their bottom and right edges.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "abr",
+          "help": "Run Align Bottom Right"
+        },
+        {
+          "token": "abr w160",
+          "help": "Run Align Bottom Right, then set width to 160px"
+        },
+        {
+          "token": "abr h96",
+          "help": "Run Align Bottom Right, then set height to 96px"
+        },
+        {
+          "token": "abr op80",
+          "help": "Run Align Bottom Right, then set opacity to 80%"
+        }
+      ],
+      "order": 178
+    },
+    {
+      "id": "acm",
+      "token": "acm",
+      "name": "Align Center Both",
+      "group": "align",
+      "groupName": "Align",
+      "groupPath": [
+        "align"
+      ],
+      "parent": "align",
+      "path": "Align",
+      "hasValue": false,
+      "value": "none",
+      "flags": [],
+      "syntax": "acm",
+      "description": "Align selected layers to their horizontal and vertical centers.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "acm",
+          "help": "Run Align Center Both"
+        },
+        {
+          "token": "acm w160",
+          "help": "Run Align Center Both, then set width to 160px"
+        },
+        {
+          "token": "acm h96",
+          "help": "Run Align Center Both, then set height to 96px"
+        },
+        {
+          "token": "acm op80",
+          "help": "Run Align Center Both, then set opacity to 80%"
+        }
+      ],
+      "order": 179
     },
     {
       "id": "ts",
@@ -5865,7 +6206,7 @@
           "help": "Progressively increase Text Size"
         }
       ],
-      "order": 171
+      "order": 181
     },
     {
       "id": "fw",
@@ -5904,7 +6245,7 @@
           "help": "Set black font weight"
         }
       ],
-      "order": 172
+      "order": 182
     },
     {
       "id": "ta",
@@ -5943,7 +6284,46 @@
           "help": "Justify text"
         }
       ],
-      "order": 173
+      "order": 183
+    },
+    {
+      "id": "tv",
+      "token": "tv",
+      "name": "Text Align Vertical",
+      "group": "text",
+      "groupName": "Text",
+      "groupPath": [
+        "text"
+      ],
+      "parent": "text",
+      "path": "Text",
+      "hasValue": true,
+      "value": "required",
+      "flags": [
+        "value"
+      ],
+      "syntax": "tv<value>",
+      "description": "Use tv<value> to set Text Align Vertical.",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "tvt",
+          "help": "Align text to the top"
+        },
+        {
+          "token": "tvm",
+          "help": "Align text to the middle"
+        },
+        {
+          "token": "tvb",
+          "help": "Align text to the bottom"
+        },
+        {
+          "token": "tvmiddle",
+          "help": "Align text to the middle (full word)"
+        }
+      ],
+      "order": 184
     },
     {
       "id": "tt",
@@ -5982,7 +6362,7 @@
           "help": "Use title-case styling"
         }
       ],
-      "order": 174
+      "order": 185
     },
     {
       "id": "uc",
@@ -6019,7 +6399,7 @@
           "help": "Run Uppercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 175
+      "order": 186
     },
     {
       "id": "lc",
@@ -6056,7 +6436,7 @@
           "help": "Run Lowercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 176
+      "order": 187
     },
     {
       "id": "tc",
@@ -6093,7 +6473,7 @@
           "help": "Run Title Case (Style), then set opacity to 80%"
         }
       ],
-      "order": 177
+      "order": 188
     },
     {
       "id": "smc",
@@ -6130,7 +6510,7 @@
           "help": "Run Small Caps (Style), then set opacity to 80%"
         }
       ],
-      "order": 178
+      "order": 189
     },
     {
       "id": "ucr",
@@ -6167,7 +6547,7 @@
           "help": "Run Uppercase (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 179
+      "order": 190
     },
     {
       "id": "lcr",
@@ -6204,7 +6584,7 @@
           "help": "Run Lowercase (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 180
+      "order": 191
     },
     {
       "id": "tcr",
@@ -6241,7 +6621,7 @@
           "help": "Run Title Case (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 181
+      "order": 192
     },
     {
       "id": "senr",
@@ -6278,7 +6658,7 @@
           "help": "Run Sentence Case (Rewrite), then set opacity to 80%"
         }
       ],
-      "order": 182
+      "order": 193
     },
     {
       "id": "upper",
@@ -6315,7 +6695,7 @@
           "help": "Run Transform To Uppercase (Actual), then set opacity to 80%"
         }
       ],
-      "order": 183
+      "order": 194
     },
     {
       "id": "lower",
@@ -6352,7 +6732,7 @@
           "help": "Run Transform To Lowercase (Actual), then set opacity to 80%"
         }
       ],
-      "order": 184
+      "order": 195
     },
     {
       "id": "sentence",
@@ -6389,7 +6769,7 @@
           "help": "Run Transform To Sentence Case (Actual), then set opacity to 80%"
         }
       ],
-      "order": 185
+      "order": 196
     },
     {
       "id": "title",
@@ -6426,7 +6806,7 @@
           "help": "Run Transform To Title Case (Actual), then set opacity to 80%"
         }
       ],
-      "order": 186
+      "order": 197
     },
     {
       "id": "ls",
@@ -6469,7 +6849,7 @@
           "help": "Increase letter spacing by 0.5px"
         }
       ],
-      "order": 187
+      "order": 198
     },
     {
       "id": "lh",
@@ -6510,7 +6890,7 @@
           "help": "Increase line height by 2px"
         }
       ],
-      "order": 188
+      "order": 199
     },
     {
       "id": "lsp",
@@ -6547,7 +6927,7 @@
           "help": "Run Letter Spacing to %, then set opacity to 80%"
         }
       ],
-      "order": 189
+      "order": 200
     },
     {
       "id": "lspx",
@@ -6584,7 +6964,7 @@
           "help": "Run Letter Spacing to px, then set opacity to 80%"
         }
       ],
-      "order": 190
+      "order": 201
     },
     {
       "id": "lhp",
@@ -6621,7 +7001,7 @@
           "help": "Run Line Height to %, then set opacity to 80%"
         }
       ],
-      "order": 191
+      "order": 202
     },
     {
       "id": "lhpx",
@@ -6658,7 +7038,7 @@
           "help": "Run Line Height to px, then set opacity to 80%"
         }
       ],
-      "order": 192
+      "order": 203
     },
     {
       "id": "lha",
@@ -6695,7 +7075,7 @@
           "help": "Run Line Height to Auto, then set opacity to 80%"
         }
       ],
-      "order": 193
+      "order": 204
     },
     {
       "id": "nr",
@@ -6732,7 +7112,7 @@
           "help": "Run Create Rectangle, then set opacity to 80%"
         }
       ],
-      "order": 195
+      "order": 206
     },
     {
       "id": "nl",
@@ -6769,7 +7149,7 @@
           "help": "Run Create Line, then set opacity to 80%"
         }
       ],
-      "order": 196
+      "order": 207
     },
     {
       "id": "ne",
@@ -6806,7 +7186,7 @@
           "help": "Run Create Ellipse, then set opacity to 80%"
         }
       ],
-      "order": 197
+      "order": 208
     },
     {
       "id": "np",
@@ -6843,7 +7223,7 @@
           "help": "Run Create Polygon, then set opacity to 80%"
         }
       ],
-      "order": 198
+      "order": 209
     },
     {
       "id": "ns",
@@ -6880,7 +7260,7 @@
           "help": "Run Create Star, then set opacity to 80%"
         }
       ],
-      "order": 199
+      "order": 210
     },
     {
       "id": "nv",
@@ -6917,7 +7297,7 @@
           "help": "Run Create Vector, then set opacity to 80%"
         }
       ],
-      "order": 200
+      "order": 211
     },
     {
       "id": "nt",
@@ -6954,7 +7334,7 @@
           "help": "Run Create Text, then set opacity to 80%"
         }
       ],
-      "order": 201
+      "order": 212
     },
     {
       "id": "nf",
@@ -6991,7 +7371,7 @@
           "help": "Run Create Frame, then set opacity to 80%"
         }
       ],
-      "order": 202
+      "order": 213
     },
     {
       "id": "nse",
@@ -7028,7 +7408,7 @@
           "help": "Run Create Section, then set opacity to 80%"
         }
       ],
-      "order": 203
+      "order": 214
     },
     {
       "id": "nst",
@@ -7065,7 +7445,7 @@
           "help": "Run Create Sticky, then set opacity to 80%"
         }
       ],
-      "order": 204
+      "order": 215
     },
     {
       "id": "nct",
@@ -7102,7 +7482,7 @@
           "help": "Run Create Connector, then set opacity to 80%"
         }
       ],
-      "order": 205
+      "order": 216
     },
     {
       "id": "nsh",
@@ -7139,7 +7519,7 @@
           "help": "Run Create Shape With Text, then set opacity to 80%"
         }
       ],
-      "order": 206
+      "order": 217
     },
     {
       "id": "ncb",
@@ -7176,7 +7556,7 @@
           "help": "Run Create Code Block, then set opacity to 80%"
         }
       ],
-      "order": 207
+      "order": 218
     },
     {
       "id": "ntb",
@@ -7213,7 +7593,7 @@
           "help": "Run Create Table, then set opacity to 80%"
         }
       ],
-      "order": 208
+      "order": 219
     },
     {
       "id": "nsd",
@@ -7250,7 +7630,7 @@
           "help": "Run Create Slide, then set opacity to 80%"
         }
       ],
-      "order": 209
+      "order": 220
     },
     {
       "id": "nsr",
@@ -7287,7 +7667,7 @@
           "help": "Run Create Slide Row, then set opacity to 80%"
         }
       ],
-      "order": 210
+      "order": 221
     },
     {
       "id": "npg",
@@ -7324,7 +7704,7 @@
           "help": "Run Create Page, then set opacity to 80%"
         }
       ],
-      "order": 211
+      "order": 222
     },
     {
       "id": "ndv",
@@ -7361,7 +7741,7 @@
           "help": "Run Create Page Divider, then set opacity to 80%"
         }
       ],
-      "order": 212
+      "order": 223
     },
     {
       "id": "clip",
@@ -7398,7 +7778,7 @@
           "help": "Run Toggle Clipping, then set opacity to 80%"
         }
       ],
-      "order": 214
+      "order": 225
     },
     {
       "id": "count",
@@ -7436,7 +7816,7 @@
           "help": "Run Count Elements, then set opacity to 80%"
         }
       ],
-      "order": 217
+      "order": 228
     },
     {
       "id": "countn",
@@ -7475,7 +7855,7 @@
           "help": "Run Count Nested Elements, then set opacity to 80%"
         }
       ],
-      "order": 218
+      "order": 229
     },
     {
       "id": "swap",
@@ -7513,7 +7893,7 @@
           "help": "Run Swap Elements, then set opacity to 80%"
         }
       ],
-      "order": 221
+      "order": 232
     },
     {
       "id": "swapx",
@@ -7552,7 +7932,7 @@
           "help": "Run Swap horizontal positions, then set opacity to 80%"
         }
       ],
-      "order": 222
+      "order": 233
     },
     {
       "id": "swapy",
@@ -7591,7 +7971,7 @@
           "help": "Run Swap vertical positions, then set opacity to 80%"
         }
       ],
-      "order": 223
+      "order": 234
     },
     {
       "id": "reverse",
@@ -7629,7 +8009,7 @@
           "help": "Run Reverse positions, then set opacity to 80%"
         }
       ],
-      "order": 224
+      "order": 235
     },
     {
       "id": "rotate",
@@ -7667,7 +8047,7 @@
           "help": "Run Rotate positions, then set opacity to 80%"
         }
       ],
-      "order": 225
+      "order": 236
     },
     {
       "id": "front",
@@ -7705,7 +8085,7 @@
           "help": "Run Bring to Front, then set opacity to 80%"
         }
       ],
-      "order": 226
+      "order": 237
     },
     {
       "id": "fwd",
@@ -7743,7 +8123,7 @@
           "help": "Run Bring Forward, then set opacity to 80%"
         }
       ],
-      "order": 227
+      "order": 238
     },
     {
       "id": "back",
@@ -7781,7 +8161,7 @@
           "help": "Run Send to Back, then set opacity to 80%"
         }
       ],
-      "order": 228
+      "order": 239
     },
     {
       "id": "bwd",
@@ -7819,7 +8199,7 @@
           "help": "Run Send Backward, then set opacity to 80%"
         }
       ],
-      "order": 229
+      "order": 240
     },
     {
       "id": "dh",
@@ -7857,7 +8237,7 @@
           "help": "Run Distribute Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 230
+      "order": 241
     },
     {
       "id": "dv",
@@ -7895,7 +8275,7 @@
           "help": "Run Distribute Vertically, then set opacity to 80%"
         }
       ],
-      "order": 231
+      "order": 242
     },
     {
       "id": "tidy",
@@ -7933,7 +8313,7 @@
           "help": "Run Tidy Up, then set opacity to 80%"
         }
       ],
-      "order": 232
+      "order": 243
     },
     {
       "id": "wf",
@@ -7970,7 +8350,7 @@
           "help": "Run Wrap in Frame, then set opacity to 80%"
         }
       ],
-      "order": 233
+      "order": 244
     },
     {
       "id": "dup",
@@ -8009,7 +8389,7 @@
           "help": "Duplicate ten times for stress-testing layout"
         }
       ],
-      "order": 234
+      "order": 245
     },
     {
       "id": "rot",
@@ -8053,7 +8433,7 @@
           "help": "Progressively rotate backwards across selection"
         }
       ],
-      "order": 235
+      "order": 246
     },
     {
       "id": "op",
@@ -8095,7 +8475,7 @@
           "help": "Progressively reduce opacity across selection"
         }
       ],
-      "order": 236
+      "order": 247
     }
   ]
 }

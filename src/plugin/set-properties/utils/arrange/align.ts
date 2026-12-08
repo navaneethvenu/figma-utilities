@@ -1,7 +1,26 @@
 import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 
-type Mode = 'al' | 'ac' | 'ar' | 'at' | 'am' | 'ab';
+type Mode =
+  | 'al'
+  | 'ac'
+  | 'ar'
+  | 'at'
+  | 'am'
+  | 'ab'
+  | 'atl'
+  | 'atr'
+  | 'abl'
+  | 'abr'
+  | 'acm';
+
+const LEFT_MODES: ReadonlySet<Mode> = new Set(['al', 'atl', 'abl']);
+const RIGHT_MODES: ReadonlySet<Mode> = new Set(['ar', 'atr', 'abr']);
+const HCENTER_MODES: ReadonlySet<Mode> = new Set(['ac', 'acm']);
+const TOP_MODES: ReadonlySet<Mode> = new Set(['at', 'atl', 'atr']);
+const BOTTOM_MODES: ReadonlySet<Mode> = new Set(['ab', 'abl', 'abr']);
+const VCENTER_MODES: ReadonlySet<Mode> = new Set(['am', 'acm']);
+
 export function alignLayers(mode: Mode, nodes: readonly SceneNode[]) {
   if (!nodes.length) { notifyError({ type: ErrorType.UNSUPPORTED_PROP, message: 'Select at least one layer' }); return; }
   const parent = nodes[0].parent;
@@ -10,12 +29,12 @@ export function alignLayers(mode: Mode, nodes: readonly SceneNode[]) {
     if (!('width' in parent) || !('height' in parent)) { notifyError({ type: ErrorType.UNSUPPORTED_PROP, message: 'align to parent requires a parent with dimensions' }); return; }
     const frame = parent as unknown as { width: number; height: number };
     const node = nodes[0];
-    if (mode === 'al') node.x = 0;
-    if (mode === 'ac') node.x = (frame.width - node.width) / 2;
-    if (mode === 'ar') node.x = frame.width - node.width;
-    if (mode === 'at') node.y = 0;
-    if (mode === 'am') node.y = (frame.height - node.height) / 2;
-    if (mode === 'ab') node.y = frame.height - node.height;
+    if (LEFT_MODES.has(mode)) node.x = 0;
+    if (RIGHT_MODES.has(mode)) node.x = frame.width - node.width;
+    if (HCENTER_MODES.has(mode)) node.x = (frame.width - node.width) / 2;
+    if (TOP_MODES.has(mode)) node.y = 0;
+    if (BOTTOM_MODES.has(mode)) node.y = frame.height - node.height;
+    if (VCENTER_MODES.has(mode)) node.y = (frame.height - node.height) / 2;
     return;
   }
   const bounds = nodes.map((node) => ({ node, left: node.x, top: node.y, right: node.x + node.width, bottom: node.y + node.height }));
@@ -23,14 +42,14 @@ export function alignLayers(mode: Mode, nodes: readonly SceneNode[]) {
   const top = Math.min(...bounds.map((item) => item.top));
   const right = Math.max(...bounds.map((item) => item.right));
   const bottom = Math.max(...bounds.map((item) => item.bottom));
-  const center = (left + right) / 2;
-  const middle = (top + bottom) / 2;
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
   for (const item of bounds) {
-    if (mode === 'al') item.node.x = left;
-    if (mode === 'ac') item.node.x = center - item.node.width / 2;
-    if (mode === 'ar') item.node.x = right - item.node.width;
-    if (mode === 'at') item.node.y = top;
-    if (mode === 'am') item.node.y = middle - item.node.height / 2;
-    if (mode === 'ab') item.node.y = bottom - item.node.height;
+    if (LEFT_MODES.has(mode)) item.node.x = left;
+    if (RIGHT_MODES.has(mode)) item.node.x = right - item.node.width;
+    if (HCENTER_MODES.has(mode)) item.node.x = centerX - item.node.width / 2;
+    if (TOP_MODES.has(mode)) item.node.y = top;
+    if (BOTTOM_MODES.has(mode)) item.node.y = bottom - item.node.height;
+    if (VCENTER_MODES.has(mode)) item.node.y = centerY - item.node.height / 2;
   }
 }

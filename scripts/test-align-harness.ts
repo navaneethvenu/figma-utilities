@@ -47,4 +47,18 @@ const f11 = frame(); const f12 = frame(); const x1 = node('x1', f11, 1, 1); cons
 expectThrow(() => alignLayers('al', [x1, x2]), 'mixed parents refused');
 expectThrow(() => alignLayers('al', []), 'empty selection refused');
 
+// Corners and center-both, single selection (aligns to the parent frame, 400x300, node 100x50).
+const corners: Array<[string, number, number]> = [['atl', 0, 0], ['atr', 300, 0], ['abl', 0, 250], ['abr', 300, 250], ['acm', 150, 125]];
+for (const [mode, wx, wy] of corners) {
+  const fc = frame(); const nc = node(mode, fc, 37, 42);
+  alignLayers(mode as any, [nc]); expect(nc.x, wx, 'single ' + mode + ' x'); expect(nc.y, wy, 'single ' + mode + ' y');
+}
+// Corners and center-both, multi selection (aligns to the selection bounds).
+const mcorners: Array<[string, number, number]> = [['atl', 10, 0], ['atr', 200, 0], ['abl', 10, 9], ['abr', 200, 9], ['acm', 105, 4.5]];
+for (const [mode, wx, wy] of mcorners) {
+  const fm = frame(); const p1 = node('p1', fm, 10, 0); const p2 = node('p2', fm, 80, 5); const p3 = node('p3', fm, 200, 9);
+  alignLayers(mode as any, [p1, p2, p3]);
+  expect(p3.x, wx, 'multi ' + mode + ' p3 x'); expect(p3.y, wy, 'multi ' + mode + ' p3 y');
+}
+
 console.log('align harness passed:', passed, 'checks');

@@ -87,6 +87,23 @@ function parseConstraints(
     case 'cyb':
       vertical = 'MAX';
       break;
+    //corners
+    case 'cxtl':
+      horizontal = 'MIN';
+      vertical = 'MIN';
+      break;
+    case 'cxtr':
+      horizontal = 'MAX';
+      vertical = 'MIN';
+      break;
+    case 'cxbl':
+      horizontal = 'MIN';
+      vertical = 'MAX';
+      break;
+    case 'cxbr':
+      horizontal = 'MAX';
+      vertical = 'MAX';
+      break;
   }
 
   return { horizontal, vertical };
