@@ -1,9 +1,9 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-08T11:07:48.491Z",
+  "generatedAt": "2026-12-08T14:49:05.358Z",
   "counts": {
     "groups": 39,
-    "commands": 210
+    "commands": 206
   },
   "groups": [
     {
@@ -298,7 +298,7 @@
       "name": "Create",
       "description": "Create new nodes directly from command shortcuts.",
       "depth": 0,
-      "order": 207
+      "order": 203
     },
     {
       "id": "misc",
@@ -306,7 +306,7 @@
       "name": "Misc",
       "description": "Miscellaneous shortcuts that do not fit into other categories.",
       "depth": 0,
-      "order": 226
+      "order": 222
     },
     {
       "id": "misc/count",
@@ -315,7 +315,7 @@
       "description": "These are the shortcuts related to counting elements",
       "parent": "misc",
       "depth": 1,
-      "order": 228
+      "order": 224
     },
     {
       "id": "misc/count/count",
@@ -324,7 +324,7 @@
       "description": "Command group for Count Elements. Start with: countn.",
       "parent": "misc/count",
       "depth": 2,
-      "order": 229
+      "order": 225
     },
     {
       "id": "misc/swap",
@@ -333,7 +333,7 @@
       "description": "Swap positions. Swap order. Swap items across containers. These layers cannot be swapped. Select two layers to swap. Choose Reverse positions or Rotate positions.",
       "parent": "misc",
       "depth": 1,
-      "order": 232
+      "order": 228
     },
     {
       "id": "misc/swap/swap",
@@ -342,7 +342,7 @@
       "description": "Command group for Swap Elements. Start with: swapx, swapy.",
       "parent": "misc/swap",
       "depth": 2,
-      "order": 233
+      "order": 229
     }
   ],
   "commands": [
@@ -6737,154 +6737,6 @@
       "order": 195
     },
     {
-      "id": "upper",
-      "token": "upper",
-      "name": "Transform To Uppercase (Actual)",
-      "group": "text",
-      "groupName": "Text",
-      "groupPath": [
-        "text"
-      ],
-      "parent": "text",
-      "path": "Text",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "upper",
-      "description": "Run upper to transform characters to uppercase.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "upper",
-          "help": "Run Transform To Uppercase (Actual)"
-        },
-        {
-          "token": "upper w160",
-          "help": "Run Transform To Uppercase (Actual), then set width to 160px"
-        },
-        {
-          "token": "upper h96",
-          "help": "Run Transform To Uppercase (Actual), then set height to 96px"
-        },
-        {
-          "token": "upper op80",
-          "help": "Run Transform To Uppercase (Actual), then set opacity to 80%"
-        }
-      ],
-      "order": 196
-    },
-    {
-      "id": "lower",
-      "token": "lower",
-      "name": "Transform To Lowercase (Actual)",
-      "group": "text",
-      "groupName": "Text",
-      "groupPath": [
-        "text"
-      ],
-      "parent": "text",
-      "path": "Text",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "lower",
-      "description": "Run lower to transform characters to lowercase.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "lower",
-          "help": "Run Transform To Lowercase (Actual)"
-        },
-        {
-          "token": "lower w160",
-          "help": "Run Transform To Lowercase (Actual), then set width to 160px"
-        },
-        {
-          "token": "lower h96",
-          "help": "Run Transform To Lowercase (Actual), then set height to 96px"
-        },
-        {
-          "token": "lower op80",
-          "help": "Run Transform To Lowercase (Actual), then set opacity to 80%"
-        }
-      ],
-      "order": 197
-    },
-    {
-      "id": "sentence",
-      "token": "sentence",
-      "name": "Transform To Sentence Case (Actual)",
-      "group": "text",
-      "groupName": "Text",
-      "groupPath": [
-        "text"
-      ],
-      "parent": "text",
-      "path": "Text",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "sentence",
-      "description": "Run sentence to transform characters to sentence case.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "sentence",
-          "help": "Run Transform To Sentence Case (Actual)"
-        },
-        {
-          "token": "sentence w160",
-          "help": "Run Transform To Sentence Case (Actual), then set width to 160px"
-        },
-        {
-          "token": "sentence h96",
-          "help": "Run Transform To Sentence Case (Actual), then set height to 96px"
-        },
-        {
-          "token": "sentence op80",
-          "help": "Run Transform To Sentence Case (Actual), then set opacity to 80%"
-        }
-      ],
-      "order": 198
-    },
-    {
-      "id": "title",
-      "token": "title",
-      "name": "Transform To Title Case (Actual)",
-      "group": "text",
-      "groupName": "Text",
-      "groupPath": [
-        "text"
-      ],
-      "parent": "text",
-      "path": "Text",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "title",
-      "description": "Run title to transform characters to title case.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "title",
-          "help": "Run Transform To Title Case (Actual)"
-        },
-        {
-          "token": "title w160",
-          "help": "Run Transform To Title Case (Actual), then set width to 160px"
-        },
-        {
-          "token": "title h96",
-          "help": "Run Transform To Title Case (Actual), then set height to 96px"
-        },
-        {
-          "token": "title op80",
-          "help": "Run Transform To Title Case (Actual), then set opacity to 80%"
-        }
-      ],
-      "order": 199
-    },
-    {
       "id": "ls",
       "token": "ls",
       "name": "Letter Spacing",
@@ -6925,7 +6777,7 @@
           "help": "Increase letter spacing by 0.5px"
         }
       ],
-      "order": 200
+      "order": 196
     },
     {
       "id": "lh",
@@ -6966,7 +6818,7 @@
           "help": "Increase line height by 2px"
         }
       ],
-      "order": 201
+      "order": 197
     },
     {
       "id": "lsp",
@@ -7003,7 +6855,7 @@
           "help": "Run Letter Spacing to %, then set opacity to 80%"
         }
       ],
-      "order": 202
+      "order": 198
     },
     {
       "id": "lspx",
@@ -7040,7 +6892,7 @@
           "help": "Run Letter Spacing to px, then set opacity to 80%"
         }
       ],
-      "order": 203
+      "order": 199
     },
     {
       "id": "lhp",
@@ -7077,7 +6929,7 @@
           "help": "Run Line Height to %, then set opacity to 80%"
         }
       ],
-      "order": 204
+      "order": 200
     },
     {
       "id": "lhpx",
@@ -7114,7 +6966,7 @@
           "help": "Run Line Height to px, then set opacity to 80%"
         }
       ],
-      "order": 205
+      "order": 201
     },
     {
       "id": "lha",
@@ -7151,7 +7003,7 @@
           "help": "Run Line Height to Auto, then set opacity to 80%"
         }
       ],
-      "order": 206
+      "order": 202
     },
     {
       "id": "nr",
@@ -7188,7 +7040,7 @@
           "help": "Run Create Rectangle, then set opacity to 80%"
         }
       ],
-      "order": 208
+      "order": 204
     },
     {
       "id": "nl",
@@ -7225,7 +7077,7 @@
           "help": "Run Create Line, then set opacity to 80%"
         }
       ],
-      "order": 209
+      "order": 205
     },
     {
       "id": "ne",
@@ -7262,7 +7114,7 @@
           "help": "Run Create Ellipse, then set opacity to 80%"
         }
       ],
-      "order": 210
+      "order": 206
     },
     {
       "id": "np",
@@ -7299,7 +7151,7 @@
           "help": "Run Create Polygon, then set opacity to 80%"
         }
       ],
-      "order": 211
+      "order": 207
     },
     {
       "id": "ns",
@@ -7336,7 +7188,7 @@
           "help": "Run Create Star, then set opacity to 80%"
         }
       ],
-      "order": 212
+      "order": 208
     },
     {
       "id": "nv",
@@ -7373,7 +7225,7 @@
           "help": "Run Create Vector, then set opacity to 80%"
         }
       ],
-      "order": 213
+      "order": 209
     },
     {
       "id": "nt",
@@ -7410,7 +7262,7 @@
           "help": "Run Create Text, then set opacity to 80%"
         }
       ],
-      "order": 214
+      "order": 210
     },
     {
       "id": "nf",
@@ -7447,7 +7299,7 @@
           "help": "Run Create Frame, then set opacity to 80%"
         }
       ],
-      "order": 215
+      "order": 211
     },
     {
       "id": "nse",
@@ -7484,7 +7336,7 @@
           "help": "Run Create Section, then set opacity to 80%"
         }
       ],
-      "order": 216
+      "order": 212
     },
     {
       "id": "nst",
@@ -7521,7 +7373,7 @@
           "help": "Run Create Sticky, then set opacity to 80%"
         }
       ],
-      "order": 217
+      "order": 213
     },
     {
       "id": "nct",
@@ -7558,7 +7410,7 @@
           "help": "Run Create Connector, then set opacity to 80%"
         }
       ],
-      "order": 218
+      "order": 214
     },
     {
       "id": "nsh",
@@ -7595,7 +7447,7 @@
           "help": "Run Create Shape With Text, then set opacity to 80%"
         }
       ],
-      "order": 219
+      "order": 215
     },
     {
       "id": "ncb",
@@ -7632,7 +7484,7 @@
           "help": "Run Create Code Block, then set opacity to 80%"
         }
       ],
-      "order": 220
+      "order": 216
     },
     {
       "id": "ntb",
@@ -7669,7 +7521,7 @@
           "help": "Run Create Table, then set opacity to 80%"
         }
       ],
-      "order": 221
+      "order": 217
     },
     {
       "id": "nsd",
@@ -7706,7 +7558,7 @@
           "help": "Run Create Slide, then set opacity to 80%"
         }
       ],
-      "order": 222
+      "order": 218
     },
     {
       "id": "nsr",
@@ -7743,7 +7595,7 @@
           "help": "Run Create Slide Row, then set opacity to 80%"
         }
       ],
-      "order": 223
+      "order": 219
     },
     {
       "id": "npg",
@@ -7780,7 +7632,7 @@
           "help": "Run Create Page, then set opacity to 80%"
         }
       ],
-      "order": 224
+      "order": 220
     },
     {
       "id": "ndv",
@@ -7817,7 +7669,7 @@
           "help": "Run Create Page Divider, then set opacity to 80%"
         }
       ],
-      "order": 225
+      "order": 221
     },
     {
       "id": "clip",
@@ -7854,7 +7706,7 @@
           "help": "Run Toggle Clipping, then set opacity to 80%"
         }
       ],
-      "order": 227
+      "order": 223
     },
     {
       "id": "count",
@@ -7892,7 +7744,7 @@
           "help": "Run Count Elements, then set opacity to 80%"
         }
       ],
-      "order": 230
+      "order": 226
     },
     {
       "id": "countn",
@@ -7931,7 +7783,7 @@
           "help": "Run Count Nested Elements, then set opacity to 80%"
         }
       ],
-      "order": 231
+      "order": 227
     },
     {
       "id": "swap",
@@ -7969,7 +7821,7 @@
           "help": "Run Swap Elements, then set opacity to 80%"
         }
       ],
-      "order": 234
+      "order": 230
     },
     {
       "id": "swapx",
@@ -8008,7 +7860,7 @@
           "help": "Run Swap horizontal positions, then set opacity to 80%"
         }
       ],
-      "order": 235
+      "order": 231
     },
     {
       "id": "swapy",
@@ -8047,7 +7899,7 @@
           "help": "Run Swap vertical positions, then set opacity to 80%"
         }
       ],
-      "order": 236
+      "order": 232
     },
     {
       "id": "reverse",
@@ -8085,7 +7937,7 @@
           "help": "Run Reverse positions, then set opacity to 80%"
         }
       ],
-      "order": 237
+      "order": 233
     },
     {
       "id": "rotate",
@@ -8123,7 +7975,7 @@
           "help": "Run Rotate positions, then set opacity to 80%"
         }
       ],
-      "order": 238
+      "order": 234
     },
     {
       "id": "front",
@@ -8161,7 +8013,7 @@
           "help": "Run Bring to Front, then set opacity to 80%"
         }
       ],
-      "order": 239
+      "order": 235
     },
     {
       "id": "fwd",
@@ -8199,7 +8051,7 @@
           "help": "Run Bring Forward, then set opacity to 80%"
         }
       ],
-      "order": 240
+      "order": 236
     },
     {
       "id": "back",
@@ -8237,7 +8089,7 @@
           "help": "Run Send to Back, then set opacity to 80%"
         }
       ],
-      "order": 241
+      "order": 237
     },
     {
       "id": "bwd",
@@ -8275,7 +8127,7 @@
           "help": "Run Send Backward, then set opacity to 80%"
         }
       ],
-      "order": 242
+      "order": 238
     },
     {
       "id": "dh",
@@ -8313,7 +8165,7 @@
           "help": "Run Distribute Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 243
+      "order": 239
     },
     {
       "id": "dv",
@@ -8351,7 +8203,7 @@
           "help": "Run Distribute Vertically, then set opacity to 80%"
         }
       ],
-      "order": 244
+      "order": 240
     },
     {
       "id": "tidy",
@@ -8389,7 +8241,7 @@
           "help": "Run Tidy Up, then set opacity to 80%"
         }
       ],
-      "order": 245
+      "order": 241
     },
     {
       "id": "wf",
@@ -8426,7 +8278,7 @@
           "help": "Run Wrap in Frame, then set opacity to 80%"
         }
       ],
-      "order": 246
+      "order": 242
     },
     {
       "id": "dup",
@@ -8465,7 +8317,7 @@
           "help": "Duplicate ten times for stress-testing layout"
         }
       ],
-      "order": 247
+      "order": 243
     },
     {
       "id": "rot",
@@ -8509,7 +8361,7 @@
           "help": "Progressively rotate backwards across selection"
         }
       ],
-      "order": 248
+      "order": 244
     },
     {
       "id": "op",
@@ -8551,7 +8403,7 @@
           "help": "Progressively reduce opacity across selection"
         }
       ],
-      "order": 249
+      "order": 245
     }
   ]
 }

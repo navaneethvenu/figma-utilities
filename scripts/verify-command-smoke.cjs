@@ -98,13 +98,11 @@ async function main() {
   }
   parse('text-edit', 'parse text commands', 'pre:+t:"x" +t:"y" t:"x"=>"z"');
 
-  const rewriteNode = { ...textNode, characters: 'Hello WORLD.' };
-  for (const [token, expected] of [['upper', 'HELLO WORLD.'], ['lower', 'hello world.'], ['title', 'Hello World.'], ['sentence', 'Hello world.']]) {
-    rewriteNode.characters = 'Hello WORLD.';
-    await applyTextCommand(token, [rewriteNode]);
-    record('text-style', token, rewriteNode.characters);
-    assert.strictEqual(rewriteNode.characters, expected);
+  for (const token of ['upper', 'lower', 'title', 'sentence']) {
+    await assert.rejects(() => applyTextCommand(token, [{ ...textNode, characters: 'Hello WORLD.' }]), /Invalid Command/, `removed alias ${token} must refuse`);
   }
+  record('text-style', 'removed aliases refuse', 'upper/lower/title/sentence -> Invalid Command; rewrites on ucr/lcr/tcr/senr (see test-text-format.cjs)');
+  for (const token of ['ucr', 'tcr', 'senr']) parse('text-style', `parse ${token}`, token);
   for (const token of ['fw700', 'lh24', 'lhp', 'lc', 'lcr', 'ts16']) parse('text-style', `parse ${token}`, token);
   parse('text-style', 'parse ts14', 'ts14');
   assert.throws(() => parseParameters({ smoke: 'fs14' }), /Invalid Value|Invalid Command/);
