@@ -1,6 +1,6 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-02T17:23:53.218Z",
+  "generatedAt": "2026-12-08T05:09:54.817Z",
   "counts": {
     "groups": 38,
     "commands": 198
@@ -351,9 +351,11 @@
       "path": "Position",
       "hasValue": true,
       "value": "required",
+      "supportsOrigin": true,
       "allowsNegative": true,
       "flags": [
         "value",
+        "origin",
         "negative"
       ],
       "syntax": "xy<value>",
@@ -394,10 +396,12 @@
       "hasValue": true,
       "value": "required",
       "supportsModifiers": true,
+      "supportsOrigin": true,
       "allowsNegative": true,
       "flags": [
         "value",
         "modifiers",
+        "origin",
         "negative"
       ],
       "syntax": "x<value>",
@@ -438,10 +442,12 @@
       "hasValue": true,
       "value": "required",
       "supportsModifiers": true,
+      "supportsOrigin": true,
       "allowsNegative": true,
       "flags": [
         "value",
         "modifiers",
+        "origin",
         "negative"
       ],
       "syntax": "y<value>",
