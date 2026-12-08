@@ -9,6 +9,7 @@ Before orchestrating work in this repository, personally read the applicable `AG
 ## Candidate workflow
 
 - Keep one writer per shared branch. Use separate disposable worktrees for experiments and native smoke packages.
+- Worktree naming: any new git worktree of this repo must be named `figma-utils-<feature>` (for example `figma-utils-empty-palette`), so its path is recognisably Hotkey. Do not use random ids or generic names for the worktree folder. Existing worktrees stay where they are.
 - Preserve in-flight changes. Stage only files belonging to the intended atomic commit.
 - Review multi-file and user-facing changes independently, then inspect the actual commit and clean status.
 - Use `yarn build`, `yarn tsc --noEmit --skipLibCheck`, and the focused harnesses relevant to changed behavior. Reuse the existing installed tooling. Do not install dependencies without explicit direction.
