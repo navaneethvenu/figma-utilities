@@ -178,12 +178,9 @@ const rawPropList: Record<string, PropItem> = {
             description: 'Use x<value> to set Position X.',
             hasValue: true,
             allowsNegative: true,
-            allowedUnits: ['px', '%'],
-            valueKind: 'number',
             supportsModifiers: true,
-            supportsOrigin: true,
             getModifierValue: readNumberProp('x'),
-            action: ({ param, value, nodes, origin }) => setPosition({ param, value, nodes, origin }),
+            action: ({ param, value, nodes }) => setPosition({ param, value, nodes }),
           },
           y: {
             name: 'Position Y',
@@ -191,20 +188,14 @@ const rawPropList: Record<string, PropItem> = {
             description: 'Use y<value> to set Position Y.',
             hasValue: true,
             allowsNegative: true,
-            allowedUnits: ['px', '%'],
-            valueKind: 'number',
             supportsModifiers: true,
-            supportsOrigin: true,
             getModifierValue: readNumberProp('y'),
-            action: ({ param, value, nodes, origin }) => setPosition({ param, value, nodes, origin }),
+            action: ({ param, value, nodes }) => setPosition({ param, value, nodes }),
           },
           //Move
         },
         allowsNegative: true,
-        allowedUnits: ['px', '%'],
-        valueKind: 'pair',
-        supportsOrigin: true,
-        action: ({ param, value, nodes, origin }) => setPosition({ param, value, nodes, origin }),
+        action: ({ param, value, nodes }) => setPosition({ param, value, nodes }),
       },
       //Dock In with Constraints
       d: {
@@ -2417,7 +2408,7 @@ function buildNotes(command: PropItem) {
 
   if (command.allowsNegative) notes.push('Supports negative values.');
   if (command.supportsModifiers) notes.push('Supports modifier adjustments.');
-  if (command.supportsOrigin) notes.push(['x', 'y', 'xy'].includes(command.shortcut) ? 'Supports origin-based placement (the origin point of the layer lands on the value).' : 'Supports origin-based resizing.');
+  if (command.supportsOrigin) notes.push('Supports origin-based resizing.');
   if (command.unit === 'hex') notes.push('Accepts hex color values.');
 
   return notes;

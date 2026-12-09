@@ -48,7 +48,7 @@ export function getOriginLabel(origin: TransformOrigin) {
   }
 }
 
-export function getOriginFactors(origin: TransformOrigin) {
+function getOriginFactors(origin: TransformOrigin) {
   switch (origin) {
     case 'tl':
       return { ax: 0, ay: 0 };
