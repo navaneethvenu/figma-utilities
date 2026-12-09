@@ -8,20 +8,8 @@ interface SetTextFormatProps {
 }
 
 type TextAlignToken = 'l' | 'left' | 'c' | 'center' | 'r' | 'right' | 'j' | 'justify' | 'justified';
-type TextCaseToken =
-  | 'none'
-  | 'original'
-  | 'upper'
-  | 'uppercase'
-  | 'lower'
-  | 'lowercase'
-  | 'title'
-  | 'smallcaps'
-  | 'small_caps'
-  | 'smallcapsforced'
-  | 'small_caps_forced';
 type TextCaseTransformToken = 'upper' | 'lower' | 'title' | 'sentence';
-type TextStyleToken = 'uc' | 'lc' | 'tc' | 'smc';
+type TextStyleToken = 'uc' | 'lc' | 'tc' | 'smc' | 'rc';
 
 let availableFontsCache: readonly Font[] | null = null;
 
@@ -100,31 +88,6 @@ function parseTextVerticalAlign(value: string): 'TOP' | 'CENTER' | 'BOTTOM' | nu
     case 'b':
     case 'bottom':
       return 'BOTTOM';
-    default:
-      return null;
-  }
-}
-
-function parseFigmaTextCase(value: string): TextCase | null {
-  const normalized = value.trim().toLowerCase() as TextCaseToken;
-  switch (normalized) {
-    case 'none':
-    case 'original':
-      return 'ORIGINAL';
-    case 'upper':
-    case 'uppercase':
-      return 'UPPER';
-    case 'lower':
-    case 'lowercase':
-      return 'LOWER';
-    case 'title':
-      return 'TITLE';
-    case 'smallcaps':
-    case 'small_caps':
-      return 'SMALL_CAPS';
-    case 'smallcapsforced':
-    case 'small_caps_forced':
-      return 'SMALL_CAPS_FORCED';
     default:
       return null;
   }
@@ -361,37 +324,9 @@ export default async function setTextFormat({ param, value, nodes }: SetTextForm
     return;
   }
 
-  if (param === 'tt') {
-    const textCase = parseFigmaTextCase(value);
-    if (!textCase) {
-      notifyError({ type: ErrorType.INVALID_VAL, message: param });
-      return;
-    }
-
-    for (const node of nodes) {
-      if (node.type !== 'TEXT') {
-        notifyError({
-          type: ErrorType.UNSUPPORTED_PROP,
-          message: `${param} is only applicable on text nodes, not ${node.type}`,
-        });
-        continue;
-      }
-      try {
-        await loadFontsForTextNode(node);
-        node.textCase = textCase;
-      } catch {
-        notifyError({
-          type: ErrorType.UNSUPPORTED_PROP,
-          message: `Cannot update text case on ${node.name}: required fonts are not loaded/available`,
-        });
-      }
-    }
-    return;
-  }
-
-  if (param === 'uc' || param === 'lc' || param === 'tc' || param === 'smc') {
+  if (param === 'uc' || param === 'lc' || param === 'tc' || param === 'smc' || param === 'rc') {
     const textCase: TextCase = (
-      { uc: 'UPPER', lc: 'LOWER', tc: 'TITLE', smc: 'SMALL_CAPS' } as Record<TextStyleToken, TextCase>
+      { uc: 'UPPER', lc: 'LOWER', tc: 'TITLE', smc: 'SMALL_CAPS', rc: 'ORIGINAL' } as Record<TextStyleToken, TextCase>
     )[param as TextStyleToken];
 
     for (const node of nodes) {

@@ -10,6 +10,7 @@ interface dockProps {
 }
 
 export default function dockOutWithConstraints({ param, nodes, value }: dockProps) {
+  const direction = param.slice(2); // dol dor dot dotl dotr dob dobl dobr
   const offset = parseFiniteNumber(value);
   if (offset === null) {
     notifyError({
@@ -43,28 +44,28 @@ export default function dockOutWithConstraints({ param, nodes, value }: dockProp
 
         ensureAbsolutePositioning(assertedNode);
 
-        if (param.includes('L')) {
+        if (direction.includes('l')) {
           assertedNode.x = -offset - assertedNode.width;
           assertedNode.constraints = {
             horizontal: 'MIN',
             vertical: assertedNode.constraints.vertical,
           };
         }
-        if (param.includes('R')) {
+        if (direction.includes('r')) {
           assertedNode.x = (parentNode as SupportedNodes).width + offset;
           assertedNode.constraints = {
             horizontal: 'MAX',
             vertical: assertedNode.constraints.vertical,
           };
         }
-        if (param.includes('T')) {
+        if (direction.includes('t')) {
           assertedNode.y = -offset - assertedNode.height;
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,
             vertical: 'MIN',
           };
         }
-        if (param.includes('B')) {
+        if (direction.includes('b')) {
           assertedNode.y = (parentNode as SupportedNodes).height + offset;
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,

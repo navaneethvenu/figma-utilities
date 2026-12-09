@@ -18,14 +18,14 @@ const base = 'e99d5bd336ac68ce9837e983253aae2a697714aa';
 const catalogPath = 'src/plugin/set-properties/prop-list.ts';
 const { propList, flattenCommands } = require(path.join(repo, catalogPath));
 const expected = [
-  'DB',
-  'DBL',
-  'DBR',
-  'DL',
-  'DR',
-  'DT',
-  'DTL',
-  'DTR',
+  'dob',
+  'dobl',
+  'dobr',
+  'dol',
+  'dor',
+  'dot',
+  'dotl',
+  'dotr',
   'aa',
   'ax',
   'ay',
