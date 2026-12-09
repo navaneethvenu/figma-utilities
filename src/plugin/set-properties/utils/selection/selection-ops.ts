@@ -172,7 +172,7 @@ function autoLayoutFrame(nodes: readonly SceneNode[]) {
     if (!framed) return;
     target = framed;
   }
-  applyAutolayout({ direction: 'AUTO', nodes: [target] });
+  applyAutolayout({ param: 'al', nodes: [target] });
 }
 
 export default function selectionOps({ param, value, nodes }: SelectionOpsProps) {

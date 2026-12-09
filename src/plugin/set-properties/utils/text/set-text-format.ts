@@ -86,25 +86,6 @@ function parseTextAlign(value: string): 'LEFT' | 'CENTER' | 'RIGHT' | 'JUSTIFIED
   }
 }
 
-function parseTextVerticalAlign(value: string): 'TOP' | 'CENTER' | 'BOTTOM' | null {
-  const normalized = value.trim().toLowerCase();
-  switch (normalized) {
-    case 't':
-    case 'top':
-      return 'TOP';
-    case 'm':
-    case 'middle':
-    case 'c':
-    case 'center':
-      return 'CENTER';
-    case 'b':
-    case 'bottom':
-      return 'BOTTOM';
-    default:
-      return null;
-  }
-}
-
 function parseFigmaTextCase(value: string): TextCase | null {
   const normalized = value.trim().toLowerCase() as TextCaseToken;
   switch (normalized) {
@@ -327,34 +308,6 @@ export default async function setTextFormat({ param, value, nodes }: SetTextForm
         notifyError({
           type: ErrorType.UNSUPPORTED_PROP,
           message: `Cannot update text alignment on ${node.name}: required fonts are not loaded/available`,
-        });
-      }
-    }
-    return;
-  }
-
-  if (param === 'tv') {
-    const align = parseTextVerticalAlign(value);
-    if (!align) {
-      notifyError({ type: ErrorType.INVALID_VAL, message: param });
-      return;
-    }
-
-    for (const node of nodes) {
-      if (node.type !== 'TEXT') {
-        notifyError({
-          type: ErrorType.UNSUPPORTED_PROP,
-          message: `${param} is only applicable on text nodes, not ${node.type}`,
-        });
-        continue;
-      }
-      try {
-        await loadFontsForTextNode(node);
-        node.textAlignVertical = align;
-      } catch {
-        notifyError({
-          type: ErrorType.UNSUPPORTED_PROP,
-          message: `Cannot update text vertical alignment on ${node.name}: required fonts are not loaded/available`,
         });
       }
     }

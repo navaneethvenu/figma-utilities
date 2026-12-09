@@ -2,7 +2,7 @@ import notifyError, { notifyWarning } from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 
 interface ApplyAutolayoutProps {
-  direction?: 'AUTO' | 'HORIZONTAL' | 'VERTICAL';
+  param: string;
   nodes: readonly SceneNode[];
 }
 
@@ -203,8 +203,21 @@ function inferPadding(container: AutoLayoutContainerNode, metrics: ChildMetrics[
   return { left, right, top, bottom };
 }
 
-export default function applyAutolayout({ direction, nodes }: ApplyAutolayoutProps) {
-  const forcedDirection = direction === 'HORIZONTAL' || direction === 'VERTICAL' ? direction : null;
+function getDirectionFromCommand(param: string): LayoutDirection | null {
+  if (param === 'alx') return 'HORIZONTAL';
+  if (param === 'aly') return 'VERTICAL';
+  if (param === 'al') return null;
+  return null;
+}
+
+export default function applyAutolayout({ param, nodes }: ApplyAutolayoutProps) {
+  if (!['al', 'alx', 'aly'].includes(param)) {
+    notifyError({
+      type: ErrorType.INVALID_CMD,
+      message: param,
+    });
+    return;
+  }
 
   let appliedCount = 0;
   let skippedCount = 0;
@@ -217,6 +230,7 @@ export default function applyAutolayout({ direction, nodes }: ApplyAutolayoutPro
 
     try {
       const metrics = collectChildMetrics(node);
+      const forcedDirection = getDirectionFromCommand(param);
       const targetDirection = forcedDirection ?? (metrics.length >= 2 ? inferDirection(metrics) : 'VERTICAL');
       const spacing = inferItemSpacing(metrics, targetDirection);
       const padding = inferPadding(node, metrics);
