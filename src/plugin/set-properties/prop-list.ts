@@ -988,22 +988,6 @@ const rawPropList: Record<string, PropItem> = {
         allowsNegative: false,
         action: ({ param, nodes }) => selectionOps({ param, nodes }),
       },
-      alfh: {
-        name: 'Auto-layout Frame Horizontal',
-        shortcut: 'alfh',
-        description: 'Wrap the selected layers in one horizontal auto-layout frame, direction forced. On a single selected frame, adds horizontal auto layout to it directly.',
-        hasValue: false,
-        allowsNegative: false,
-        action: ({ param, nodes }) => selectionOps({ param, nodes }),
-      },
-      alfv: {
-        name: 'Auto-layout Frame Vertical',
-        shortcut: 'alfv',
-        description: 'Wrap the selected layers in one vertical auto-layout frame, direction forced. On a single selected frame, adds vertical auto layout to it directly.',
-        hasValue: false,
-        allowsNegative: false,
-        action: ({ param, nodes }) => selectionOps({ param, nodes }),
-      },
       rename: {
         name: 'Rename Layers',
         shortcut: 'rename',
@@ -2305,12 +2289,6 @@ function byShortcutExamples(shortcut: string) {
       { token: 'tacenter', help: 'Align text center' },
       { token: 'tar', help: 'Align text right' },
       { token: 'taj', help: 'Justify text' },
-    ],
-    alfh: [
-      { token: 'alfh', help: 'Wrap selection in a horizontal auto-layout frame' },
-    ],
-    alfv: [
-      { token: 'alfv', help: 'Wrap selection in a vertical auto-layout frame' },
     ],
     tv: [
       { token: 'tvt', help: 'Align text to the top' },
