@@ -101,21 +101,21 @@ for (const command of commands)
     for (let index = 1; index <= example.token.length; index++) check(example.token.slice(0, index));
   }
 const first = {
-  dob: 'dob',
-  dobl: 'dobl',
-  dobr: 'dobr',
-  dol: 'dol',
-  dor: 'dor',
-  dot: 'dot',
-  dotl: 'dotl',
-  dotr: 'dotr',
+  DB: 'DB',
+  DBL: 'DBL',
+  DBR: 'DBR',
+  DL: 'DL',
+  DR: 'DR',
+  DT: 'DT',
+  DTL: 'DTL',
+  DTR: 'DTR',
   c: 'c',
   cs: 'cs',
   'c:': 'c:',
   'b:h12': 'b:h12',
   width: 'w100',
   height: 'h100',
-  'dock out bottom': 'dob',
+  'dock out bottom': 'DB',
   'w12 ': 'w12 fit',
   'w12 h ': 'w12 h100',
   'w10..50': 'w10..50',
@@ -148,7 +148,7 @@ for (const [query, data] of [['text', 't:"text"'], ['content', 't:"text"'], ['fi
   assert(suggest({ query }).some((result) => result.data === data), `Missing canonical text suggestion ${query}`);
 }
 for (const query of ['alx', 'aly']) assert(!valid(query), `Removed Auto Layout alias still parses: ${query}`);
-for (const query of ['fa#123456', 'fi1#123456', 's#123456', 'sa#123456', 'si1#123456', 'sd', 'fw700', 'ts14', 'taL', 'uc', 'nr', 'each(w100)'])
+for (const query of ['fa#123456', 'fi1#123456', 's#123456', 'sa#123456', 'si1#123456', 'sd', 'fw700', 'ts14', 'taL', 'ttupper', 'uc', 'nr', 'each(w100)'])
   assert(valid(query), `Integrated built command does not parse: ${query}`);
 check('each(');
 check('t"unfinished');

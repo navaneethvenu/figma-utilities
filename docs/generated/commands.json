@@ -1,8 +1,8 @@
 {
   "generatedFrom": "src/plugin/set-properties/prop-list.ts",
-  "generatedAt": "2026-12-09T07:25:46.427Z",
+  "generatedAt": "2026-12-08T14:49:05.358Z",
   "counts": {
-    "groups": 40,
+    "groups": 39,
     "commands": 206
   },
   "groups": [
@@ -51,8 +51,8 @@
       "order": 13
     },
     {
-      "id": "pos/do",
-      "shortcut": "do",
+      "id": "pos/D",
+      "shortcut": "D",
       "name": "Dock Out",
       "description": "Dock elements outside a container according to directional constraints.",
       "parent": "pos",
@@ -60,20 +60,20 @@
       "order": 17
     },
     {
-      "id": "pos/do/dot",
-      "shortcut": "dot",
+      "id": "pos/D/DT",
+      "shortcut": "DT",
       "name": "Dock out Top",
-      "description": "Command group for Dock out Top. Start with: dotl, dotr.",
-      "parent": "pos/do",
+      "description": "Command group for Dock out Top. Start with: DTL, DTR.",
+      "parent": "pos/D",
       "depth": 2,
       "order": 20
     },
     {
-      "id": "pos/do/dob",
-      "shortcut": "dob",
+      "id": "pos/D/DB",
+      "shortcut": "DB",
       "name": "Dock out Bottom",
-      "description": "Command group for Dock out Bottom. Start with: dobl, dobr.",
-      "parent": "pos/do",
+      "description": "Command group for Dock out Bottom. Start with: DBL, DBR.",
+      "parent": "pos/D",
       "depth": 2,
       "order": 24
     },
@@ -343,15 +343,6 @@
       "parent": "misc/swap",
       "depth": 2,
       "order": 229
-    },
-    {
-      "id": "misc/arrange",
-      "shortcut": "arrange",
-      "name": "Arrange",
-      "description": "Layer order and spacing: bring forward or back, distribute, tidy up.",
-      "parent": "misc",
-      "depth": 1,
-      "order": 235
     }
   ],
   "commands": [
@@ -386,6 +377,14 @@
         {
           "token": "xy50%",
           "help": "Set Position to 50%"
+        },
+        {
+          "token": "+xy8",
+          "help": "Increase Position by 8"
+        },
+        {
+          "token": "++xy8+2",
+          "help": "Progressively increase Position"
         }
       ],
       "order": 3
@@ -430,8 +429,8 @@
           "help": "Increase Position X by 8"
         },
         {
-          "token": "x10..50",
-          "help": "Spread Position X from 10 to 50 across the selection"
+          "token": "++x8+2",
+          "help": "Progressively increase Position X"
         }
       ],
       "order": 4
@@ -476,8 +475,8 @@
           "help": "Increase Position Y by 8"
         },
         {
-          "token": "y10..50",
-          "help": "Spread Position Y from 10 to 50 across the selection"
+          "token": "++y8+2",
+          "help": "Progressively increase Position Y"
         }
       ],
       "order": 5
@@ -815,16 +814,16 @@
       "order": 16
     },
     {
-      "id": "dol",
-      "token": "dol",
+      "id": "DL",
+      "token": "DL",
       "name": "Dock out Left",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do"
+        "D"
       ],
-      "parent": "do",
+      "parent": "D",
       "path": "Position / Dock Out",
       "hasValue": false,
       "value": "none",
@@ -832,40 +831,40 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dol",
-      "description": "Run Dock out Left using dol.",
+      "syntax": "DL",
+      "description": "Run Dock out Left using DL.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dol",
+          "token": "DL",
           "help": "Run Dock out Left"
         },
         {
-          "token": "dol w160",
+          "token": "DL w160",
           "help": "Run Dock out Left, then set width to 160px"
         },
         {
-          "token": "dol h96",
+          "token": "DL h96",
           "help": "Run Dock out Left, then set height to 96px"
         },
         {
-          "token": "dol op80",
+          "token": "DL op80",
           "help": "Run Dock out Left, then set opacity to 80%"
         }
       ],
       "order": 18
     },
     {
-      "id": "dor",
-      "token": "dor",
+      "id": "DR",
+      "token": "DR",
       "name": "Dock out Right",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do"
+        "D"
       ],
-      "parent": "do",
+      "parent": "D",
       "path": "Position / Dock Out",
       "hasValue": false,
       "value": "none",
@@ -873,40 +872,40 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dor",
-      "description": "Run Dock out Right using dor.",
+      "syntax": "DR",
+      "description": "Run Dock out Right using DR.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dor",
+          "token": "DR",
           "help": "Run Dock out Right"
         },
         {
-          "token": "dor w160",
+          "token": "DR w160",
           "help": "Run Dock out Right, then set width to 160px"
         },
         {
-          "token": "dor h96",
+          "token": "DR h96",
           "help": "Run Dock out Right, then set height to 96px"
         },
         {
-          "token": "dor op80",
+          "token": "DR op80",
           "help": "Run Dock out Right, then set opacity to 80%"
         }
       ],
       "order": 19
     },
     {
-      "id": "dot",
-      "token": "dot",
+      "id": "DT",
+      "token": "DT",
       "name": "Dock out Top",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do"
+        "D"
       ],
-      "parent": "do",
+      "parent": "D",
       "path": "Position / Dock Out",
       "hasValue": false,
       "value": "none",
@@ -914,41 +913,41 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dot",
-      "description": "Command group for Dock out Top. Start with: dotl, dotr.",
+      "syntax": "DT",
+      "description": "Command group for Dock out Top. Start with: DTL, DTR.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dot",
+          "token": "DT",
           "help": "Run Dock out Top"
         },
         {
-          "token": "dot w160",
+          "token": "DT w160",
           "help": "Run Dock out Top, then set width to 160px"
         },
         {
-          "token": "dot h96",
+          "token": "DT h96",
           "help": "Run Dock out Top, then set height to 96px"
         },
         {
-          "token": "dot op80",
+          "token": "DT op80",
           "help": "Run Dock out Top, then set opacity to 80%"
         }
       ],
       "order": 21
     },
     {
-      "id": "dotl",
-      "token": "dotl",
+      "id": "DTL",
+      "token": "DTL",
       "name": "Dock out to Top Left",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do",
-        "dot"
+        "D",
+        "DT"
       ],
-      "parent": "dot",
+      "parent": "DT",
       "path": "Position / Dock Out / Dock out Top",
       "hasValue": false,
       "value": "none",
@@ -956,41 +955,41 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dotl",
-      "description": "Run Dock out to Top Left using dotl.",
+      "syntax": "DTL",
+      "description": "Run Dock out to Top Left using DTL.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dotl",
+          "token": "DTL",
           "help": "Run Dock out to Top Left"
         },
         {
-          "token": "dotl w160",
+          "token": "DTL w160",
           "help": "Run Dock out to Top Left, then set width to 160px"
         },
         {
-          "token": "dotl h96",
+          "token": "DTL h96",
           "help": "Run Dock out to Top Left, then set height to 96px"
         },
         {
-          "token": "dotl op80",
+          "token": "DTL op80",
           "help": "Run Dock out to Top Left, then set opacity to 80%"
         }
       ],
       "order": 22
     },
     {
-      "id": "dotr",
-      "token": "dotr",
+      "id": "DTR",
+      "token": "DTR",
       "name": "Dock out to Top Right",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do",
-        "dot"
+        "D",
+        "DT"
       ],
-      "parent": "dot",
+      "parent": "DT",
       "path": "Position / Dock Out / Dock out Top",
       "hasValue": false,
       "value": "none",
@@ -998,40 +997,40 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dotr",
-      "description": "Run Dock out to Top Right using dotr.",
+      "syntax": "DTR",
+      "description": "Run Dock out to Top Right using DTR.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dotr",
+          "token": "DTR",
           "help": "Run Dock out to Top Right"
         },
         {
-          "token": "dotr w160",
+          "token": "DTR w160",
           "help": "Run Dock out to Top Right, then set width to 160px"
         },
         {
-          "token": "dotr h96",
+          "token": "DTR h96",
           "help": "Run Dock out to Top Right, then set height to 96px"
         },
         {
-          "token": "dotr op80",
+          "token": "DTR op80",
           "help": "Run Dock out to Top Right, then set opacity to 80%"
         }
       ],
       "order": 23
     },
     {
-      "id": "dob",
-      "token": "dob",
+      "id": "DB",
+      "token": "DB",
       "name": "Dock out Bottom",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do"
+        "D"
       ],
-      "parent": "do",
+      "parent": "D",
       "path": "Position / Dock Out",
       "hasValue": false,
       "value": "none",
@@ -1039,41 +1038,41 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dob",
-      "description": "Command group for Dock out Bottom. Start with: dobl, dobr.",
+      "syntax": "DB",
+      "description": "Command group for Dock out Bottom. Start with: DBL, DBR.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dob",
+          "token": "DB",
           "help": "Run Dock out Bottom"
         },
         {
-          "token": "dob w160",
+          "token": "DB w160",
           "help": "Run Dock out Bottom, then set width to 160px"
         },
         {
-          "token": "dob h96",
+          "token": "DB h96",
           "help": "Run Dock out Bottom, then set height to 96px"
         },
         {
-          "token": "dob op80",
+          "token": "DB op80",
           "help": "Run Dock out Bottom, then set opacity to 80%"
         }
       ],
       "order": 25
     },
     {
-      "id": "dobl",
-      "token": "dobl",
+      "id": "DBL",
+      "token": "DBL",
       "name": "Dock out to Bottom Left",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do",
-        "dob"
+        "D",
+        "DB"
       ],
-      "parent": "dob",
+      "parent": "DB",
       "path": "Position / Dock Out / Dock out Bottom",
       "hasValue": false,
       "value": "none",
@@ -1081,41 +1080,41 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dobl",
-      "description": "Run Dock out to Bottom Left using dobl.",
+      "syntax": "DBL",
+      "description": "Run Dock out to Bottom Left using DBL.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dobl",
+          "token": "DBL",
           "help": "Run Dock out to Bottom Left"
         },
         {
-          "token": "dobl w160",
+          "token": "DBL w160",
           "help": "Run Dock out to Bottom Left, then set width to 160px"
         },
         {
-          "token": "dobl h96",
+          "token": "DBL h96",
           "help": "Run Dock out to Bottom Left, then set height to 96px"
         },
         {
-          "token": "dobl op80",
+          "token": "DBL op80",
           "help": "Run Dock out to Bottom Left, then set opacity to 80%"
         }
       ],
       "order": 26
     },
     {
-      "id": "dobr",
-      "token": "dobr",
+      "id": "DBR",
+      "token": "DBR",
       "name": "Dock out to Bottom Right",
       "group": "pos",
       "groupName": "Position",
       "groupPath": [
         "pos",
-        "do",
-        "dob"
+        "D",
+        "DB"
       ],
-      "parent": "dob",
+      "parent": "DB",
       "path": "Position / Dock Out / Dock out Bottom",
       "hasValue": false,
       "value": "none",
@@ -1123,24 +1122,24 @@
       "flags": [
         "negative"
       ],
-      "syntax": "dobr",
-      "description": "Run Dock out to Bottom Right using dobr.",
+      "syntax": "DBR",
+      "description": "Run Dock out to Bottom Right using DBR.",
       "type": "ACTION",
       "examples": [
         {
-          "token": "dobr",
+          "token": "DBR",
           "help": "Run Dock out to Bottom Right"
         },
         {
-          "token": "dobr w160",
+          "token": "DBR w160",
           "help": "Run Dock out to Bottom Right, then set width to 160px"
         },
         {
-          "token": "dobr h96",
+          "token": "DBR h96",
           "help": "Run Dock out to Bottom Right, then set height to 96px"
         },
         {
-          "token": "dobr op80",
+          "token": "DBR op80",
           "help": "Run Dock out to Bottom Right, then set opacity to 80%"
         }
       ],
@@ -1512,16 +1511,16 @@
           "help": "Set Corner Radius to 100"
         },
         {
-          "token": "r50",
-          "help": "Set Corner Radius to 50"
+          "token": "r50%",
+          "help": "Set Corner Radius to 50%"
         },
         {
           "token": "+r8",
           "help": "Increase Corner Radius by 8"
         },
         {
-          "token": "r10..50",
-          "help": "Spread Corner Radius from 10 to 50 across the selection"
+          "token": "++r8+2",
+          "help": "Progressively increase Corner Radius"
         }
       ],
       "order": 40
@@ -1554,16 +1553,16 @@
           "help": "Set Top Corner Radius to 100"
         },
         {
-          "token": "rt50",
-          "help": "Set Top Corner Radius to 50"
+          "token": "rt50%",
+          "help": "Set Top Corner Radius to 50%"
         },
         {
           "token": "+rt8",
           "help": "Increase Top Corner Radius by 8"
         },
         {
-          "token": "rt10..50",
-          "help": "Spread Top Corner Radius from 10 to 50 across the selection"
+          "token": "++rt8+2",
+          "help": "Progressively increase Top Corner Radius"
         }
       ],
       "order": 42
@@ -1597,16 +1596,16 @@
           "help": "Set Top Left Corner Radius to 100"
         },
         {
-          "token": "rtl50",
-          "help": "Set Top Left Corner Radius to 50"
+          "token": "rtl50%",
+          "help": "Set Top Left Corner Radius to 50%"
         },
         {
           "token": "+rtl8",
           "help": "Increase Top Left Corner Radius by 8"
         },
         {
-          "token": "rtl10..50",
-          "help": "Spread Top Left Corner Radius from 10 to 50 across the selection"
+          "token": "++rtl8+2",
+          "help": "Progressively increase Top Left Corner Radius"
         }
       ],
       "order": 43
@@ -1640,16 +1639,16 @@
           "help": "Set Top Right Corner Radius to 100"
         },
         {
-          "token": "rtr50",
-          "help": "Set Top Right Corner Radius to 50"
+          "token": "rtr50%",
+          "help": "Set Top Right Corner Radius to 50%"
         },
         {
           "token": "+rtr8",
           "help": "Increase Top Right Corner Radius by 8"
         },
         {
-          "token": "rtr10..50",
-          "help": "Spread Top Right Corner Radius from 10 to 50 across the selection"
+          "token": "++rtr8+2",
+          "help": "Progressively increase Top Right Corner Radius"
         }
       ],
       "order": 44
@@ -1682,16 +1681,16 @@
           "help": "Set Bottom Corner Radius to 100"
         },
         {
-          "token": "rb50",
-          "help": "Set Bottom Corner Radius to 50"
+          "token": "rb50%",
+          "help": "Set Bottom Corner Radius to 50%"
         },
         {
           "token": "+rb8",
           "help": "Increase Bottom Corner Radius by 8"
         },
         {
-          "token": "rb10..50",
-          "help": "Spread Bottom Corner Radius from 10 to 50 across the selection"
+          "token": "++rb8+2",
+          "help": "Progressively increase Bottom Corner Radius"
         }
       ],
       "order": 46
@@ -1725,16 +1724,16 @@
           "help": "Set Bottom Left Corner Radius to 100"
         },
         {
-          "token": "rbl50",
-          "help": "Set Bottom Left Corner Radius to 50"
+          "token": "rbl50%",
+          "help": "Set Bottom Left Corner Radius to 50%"
         },
         {
           "token": "+rbl8",
           "help": "Increase Bottom Left Corner Radius by 8"
         },
         {
-          "token": "rbl10..50",
-          "help": "Spread Bottom Left Corner Radius from 10 to 50 across the selection"
+          "token": "++rbl8+2",
+          "help": "Progressively increase Bottom Left Corner Radius"
         }
       ],
       "order": 47
@@ -1768,16 +1767,16 @@
           "help": "Set Bottom Right Corner Radius to 100"
         },
         {
-          "token": "rbr50",
-          "help": "Set Bottom Right Corner Radius to 50"
+          "token": "rbr50%",
+          "help": "Set Bottom Right Corner Radius to 50%"
         },
         {
           "token": "+rbr8",
           "help": "Increase Bottom Right Corner Radius by 8"
         },
         {
-          "token": "rbr10..50",
-          "help": "Spread Bottom Right Corner Radius from 10 to 50 across the selection"
+          "token": "++rbr8+2",
+          "help": "Progressively increase Bottom Right Corner Radius"
         }
       ],
       "order": 48
@@ -1810,16 +1809,16 @@
           "help": "Set Left Corner Radius to 100"
         },
         {
-          "token": "rl50",
-          "help": "Set Left Corner Radius to 50"
+          "token": "rl50%",
+          "help": "Set Left Corner Radius to 50%"
         },
         {
           "token": "+rl8",
           "help": "Increase Left Corner Radius by 8"
         },
         {
-          "token": "rl10..50",
-          "help": "Spread Left Corner Radius from 10 to 50 across the selection"
+          "token": "++rl8+2",
+          "help": "Progressively increase Left Corner Radius"
         }
       ],
       "order": 49
@@ -1852,16 +1851,16 @@
           "help": "Set Right Corner Radius to 100"
         },
         {
-          "token": "rr50",
-          "help": "Set Right Corner Radius to 50"
+          "token": "rr50%",
+          "help": "Set Right Corner Radius to 50%"
         },
         {
           "token": "+rr8",
           "help": "Increase Right Corner Radius by 8"
         },
         {
-          "token": "rr10..50",
-          "help": "Spread Right Corner Radius from 10 to 50 across the selection"
+          "token": "++rr8+2",
+          "help": "Progressively increase Right Corner Radius"
         }
       ],
       "order": 50
@@ -1893,16 +1892,16 @@
           "help": "Set Padding to 100"
         },
         {
-          "token": "p50",
-          "help": "Set Padding to 50"
+          "token": "p50%",
+          "help": "Set Padding to 50%"
         },
         {
           "token": "+p8",
           "help": "Increase Padding by 8"
         },
         {
-          "token": "p10..50",
-          "help": "Spread Padding from 10 to 50 across the selection"
+          "token": "++p8+2",
+          "help": "Progressively increase Padding"
         }
       ],
       "order": 53
@@ -1935,16 +1934,16 @@
           "help": "Set Left Padding to 100"
         },
         {
-          "token": "pl50",
-          "help": "Set Left Padding to 50"
+          "token": "pl50%",
+          "help": "Set Left Padding to 50%"
         },
         {
           "token": "+pl8",
           "help": "Increase Left Padding by 8"
         },
         {
-          "token": "pl10..50",
-          "help": "Spread Left Padding from 10 to 50 across the selection"
+          "token": "++pl8+2",
+          "help": "Progressively increase Left Padding"
         }
       ],
       "order": 54
@@ -1977,16 +1976,16 @@
           "help": "Set Right Padding to 100"
         },
         {
-          "token": "pr50",
-          "help": "Set Right Padding to 50"
+          "token": "pr50%",
+          "help": "Set Right Padding to 50%"
         },
         {
           "token": "+pr8",
           "help": "Increase Right Padding by 8"
         },
         {
-          "token": "pr10..50",
-          "help": "Spread Right Padding from 10 to 50 across the selection"
+          "token": "++pr8+2",
+          "help": "Progressively increase Right Padding"
         }
       ],
       "order": 55
@@ -2019,16 +2018,16 @@
           "help": "Set Top Padding to 100"
         },
         {
-          "token": "pt50",
-          "help": "Set Top Padding to 50"
+          "token": "pt50%",
+          "help": "Set Top Padding to 50%"
         },
         {
           "token": "+pt8",
           "help": "Increase Top Padding by 8"
         },
         {
-          "token": "pt10..50",
-          "help": "Spread Top Padding from 10 to 50 across the selection"
+          "token": "++pt8+2",
+          "help": "Progressively increase Top Padding"
         }
       ],
       "order": 56
@@ -2061,16 +2060,16 @@
           "help": "Set Bottom Padding to 100"
         },
         {
-          "token": "pb50",
-          "help": "Set Bottom Padding to 50"
+          "token": "pb50%",
+          "help": "Set Bottom Padding to 50%"
         },
         {
           "token": "+pb8",
           "help": "Increase Bottom Padding by 8"
         },
         {
-          "token": "pb10..50",
-          "help": "Spread Bottom Padding from 10 to 50 across the selection"
+          "token": "++pb8+2",
+          "help": "Progressively increase Bottom Padding"
         }
       ],
       "order": 57
@@ -2103,16 +2102,16 @@
           "help": "Set Horizontal Padding to 100"
         },
         {
-          "token": "px50",
-          "help": "Set Horizontal Padding to 50"
+          "token": "px50%",
+          "help": "Set Horizontal Padding to 50%"
         },
         {
           "token": "+px8",
           "help": "Increase Horizontal Padding by 8"
         },
         {
-          "token": "px10..50",
-          "help": "Spread Horizontal Padding from 10 to 50 across the selection"
+          "token": "++px8+2",
+          "help": "Progressively increase Horizontal Padding"
         }
       ],
       "order": 58
@@ -2145,16 +2144,16 @@
           "help": "Set Vertical Padding to 100"
         },
         {
-          "token": "py50",
-          "help": "Set Vertical Padding to 50"
+          "token": "py50%",
+          "help": "Set Vertical Padding to 50%"
         },
         {
           "token": "+py8",
           "help": "Increase Vertical Padding by 8"
         },
         {
-          "token": "py10..50",
-          "help": "Spread Vertical Padding from 10 to 50 across the selection"
+          "token": "++py8+2",
+          "help": "Progressively increase Vertical Padding"
         }
       ],
       "order": 59
@@ -2187,16 +2186,16 @@
           "help": "Set Strokes to 100"
         },
         {
-          "token": "sw50",
-          "help": "Set Strokes to 50"
+          "token": "sw50%",
+          "help": "Set Strokes to 50%"
         },
         {
           "token": "+sw8",
           "help": "Increase Strokes by 8"
         },
         {
-          "token": "sw10..50",
-          "help": "Spread Strokes from 10 to 50 across the selection"
+          "token": "++sw8+2",
+          "help": "Progressively increase Strokes"
         }
       ],
       "order": 63
@@ -2230,16 +2229,16 @@
           "help": "Set Left Stroke to 100"
         },
         {
-          "token": "swl50",
-          "help": "Set Left Stroke to 50"
+          "token": "swl50%",
+          "help": "Set Left Stroke to 50%"
         },
         {
           "token": "+swl8",
           "help": "Increase Left Stroke by 8"
         },
         {
-          "token": "swl10..50",
-          "help": "Spread Left Stroke from 10 to 50 across the selection"
+          "token": "++swl8+2",
+          "help": "Progressively increase Left Stroke"
         }
       ],
       "order": 64
@@ -2273,16 +2272,16 @@
           "help": "Set Right Stroke to 100"
         },
         {
-          "token": "swr50",
-          "help": "Set Right Stroke to 50"
+          "token": "swr50%",
+          "help": "Set Right Stroke to 50%"
         },
         {
           "token": "+swr8",
           "help": "Increase Right Stroke by 8"
         },
         {
-          "token": "swr10..50",
-          "help": "Spread Right Stroke from 10 to 50 across the selection"
+          "token": "++swr8+2",
+          "help": "Progressively increase Right Stroke"
         }
       ],
       "order": 65
@@ -2316,16 +2315,16 @@
           "help": "Set Top Stroke to 100"
         },
         {
-          "token": "swt50",
-          "help": "Set Top Stroke to 50"
+          "token": "swt50%",
+          "help": "Set Top Stroke to 50%"
         },
         {
           "token": "+swt8",
           "help": "Increase Top Stroke by 8"
         },
         {
-          "token": "swt10..50",
-          "help": "Spread Top Stroke from 10 to 50 across the selection"
+          "token": "++swt8+2",
+          "help": "Progressively increase Top Stroke"
         }
       ],
       "order": 66
@@ -2359,16 +2358,16 @@
           "help": "Set Bottom Stroke to 100"
         },
         {
-          "token": "swb50",
-          "help": "Set Bottom Stroke to 50"
+          "token": "swb50%",
+          "help": "Set Bottom Stroke to 50%"
         },
         {
           "token": "+swb8",
           "help": "Increase Bottom Stroke by 8"
         },
         {
-          "token": "swb10..50",
-          "help": "Spread Bottom Stroke from 10 to 50 across the selection"
+          "token": "++swb8+2",
+          "help": "Progressively increase Bottom Stroke"
         }
       ],
       "order": 67
@@ -2402,16 +2401,16 @@
           "help": "Set Horizontal Strokes to 100"
         },
         {
-          "token": "swx50",
-          "help": "Set Horizontal Strokes to 50"
+          "token": "swx50%",
+          "help": "Set Horizontal Strokes to 50%"
         },
         {
           "token": "+swx8",
           "help": "Increase Horizontal Strokes by 8"
         },
         {
-          "token": "swx10..50",
-          "help": "Spread Horizontal Strokes from 10 to 50 across the selection"
+          "token": "++swx8+2",
+          "help": "Progressively increase Horizontal Strokes"
         }
       ],
       "order": 68
@@ -2445,16 +2444,16 @@
           "help": "Set Vertical Strokes to 100"
         },
         {
-          "token": "swy50",
-          "help": "Set Vertical Strokes to 50"
+          "token": "swy50%",
+          "help": "Set Vertical Strokes to 50%"
         },
         {
           "token": "+swy8",
           "help": "Increase Vertical Strokes by 8"
         },
         {
-          "token": "swy10..50",
-          "help": "Spread Vertical Strokes from 10 to 50 across the selection"
+          "token": "++swy8+2",
+          "help": "Progressively increase Vertical Strokes"
         }
       ],
       "order": 69
@@ -4689,7 +4688,7 @@
         },
         {
           "token": "fd-2",
-          "help": "Delete fills up to the second (fills 1 and 2)"
+          "help": "Delete second-to-last fill"
         }
       ],
       "order": 134
@@ -4848,7 +4847,7 @@
         },
         {
           "token": "sd-2",
-          "help": "Delete strokes up to the second (strokes 1 and 2)"
+          "help": "Delete second-to-last stroke"
         }
       ],
       "order": 138
@@ -5741,16 +5740,16 @@
           "help": "Set Set Auto-layout Gap to 100"
         },
         {
-          "token": "gap50",
-          "help": "Set Set Auto-layout Gap to 50"
+          "token": "gap50%",
+          "help": "Set Set Auto-layout Gap to 50%"
         },
         {
           "token": "+gap8",
           "help": "Increase Set Auto-layout Gap by 8"
         },
         {
-          "token": "gap10..50",
-          "help": "Spread Set Auto-layout Gap from 10 to 50 across the selection"
+          "token": "++gap8+2",
+          "help": "Progressively increase Set Auto-layout Gap"
         }
       ],
       "order": 167
@@ -5782,16 +5781,16 @@
           "help": "Set Set Horizontal Gap to 100"
         },
         {
-          "token": "gapx50",
-          "help": "Set Set Horizontal Gap to 50"
+          "token": "gapx50%",
+          "help": "Set Set Horizontal Gap to 50%"
         },
         {
           "token": "+gapx8",
           "help": "Increase Set Horizontal Gap by 8"
         },
         {
-          "token": "gapx10..50",
-          "help": "Spread Set Horizontal Gap from 10 to 50 across the selection"
+          "token": "++gapx8+2",
+          "help": "Progressively increase Set Horizontal Gap"
         }
       ],
       "order": 168
@@ -5823,16 +5822,16 @@
           "help": "Set Set Vertical Gap to 100"
         },
         {
-          "token": "gapy50",
-          "help": "Set Set Vertical Gap to 50"
+          "token": "gapy50%",
+          "help": "Set Set Vertical Gap to 50%"
         },
         {
           "token": "+gapy8",
           "help": "Increase Set Vertical Gap by 8"
         },
         {
-          "token": "gapy10..50",
-          "help": "Spread Set Vertical Gap from 10 to 50 across the selection"
+          "token": "++gapy8+2",
+          "help": "Progressively increase Set Vertical Gap"
         }
       ],
       "order": 169
@@ -6271,16 +6270,16 @@
           "help": "Set Text Size to 100"
         },
         {
-          "token": "ts50",
-          "help": "Set Text Size to 50"
+          "token": "ts50%",
+          "help": "Set Text Size to 50%"
         },
         {
           "token": "+ts8",
           "help": "Increase Text Size by 8"
         },
         {
-          "token": "ts10..50",
-          "help": "Spread Text Size from 10 to 50 across the selection"
+          "token": "++ts8+2",
+          "help": "Progressively increase Text Size"
         }
       ],
       "order": 183
@@ -6403,6 +6402,45 @@
       "order": 186
     },
     {
+      "id": "tt",
+      "token": "tt",
+      "name": "Text Case (Figma)",
+      "group": "text",
+      "groupName": "Text",
+      "groupPath": [
+        "text"
+      ],
+      "parent": "text",
+      "path": "Text",
+      "hasValue": true,
+      "value": "required",
+      "flags": [
+        "value"
+      ],
+      "syntax": "tt<value>",
+      "description": "Use tt<value> to set Text Case (Figma).",
+      "type": "ACTION",
+      "examples": [
+        {
+          "token": "ttoriginal",
+          "help": "Use original text case"
+        },
+        {
+          "token": "ttupper",
+          "help": "Use uppercase styling"
+        },
+        {
+          "token": "ttlower",
+          "help": "Use lowercase styling"
+        },
+        {
+          "token": "tttitle",
+          "help": "Use title-case styling"
+        }
+      ],
+      "order": 187
+    },
+    {
       "id": "uc",
       "token": "uc",
       "name": "Uppercase (Style)",
@@ -6437,7 +6475,7 @@
           "help": "Run Uppercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 187
+      "order": 188
     },
     {
       "id": "lc",
@@ -6474,7 +6512,7 @@
           "help": "Run Lowercase (Style), then set opacity to 80%"
         }
       ],
-      "order": 188
+      "order": 189
     },
     {
       "id": "tc",
@@ -6511,7 +6549,7 @@
           "help": "Run Title Case (Style), then set opacity to 80%"
         }
       ],
-      "order": 189
+      "order": 190
     },
     {
       "id": "smc",
@@ -6546,43 +6584,6 @@
         {
           "token": "smc op80",
           "help": "Run Small Caps (Style), then set opacity to 80%"
-        }
-      ],
-      "order": 190
-    },
-    {
-      "id": "rc",
-      "token": "rc",
-      "name": "Reset Case (Style)",
-      "group": "text",
-      "groupName": "Text",
-      "groupPath": [
-        "text"
-      ],
-      "parent": "text",
-      "path": "Text",
-      "hasValue": false,
-      "value": "none",
-      "flags": [],
-      "syntax": "rc",
-      "description": "Clear uppercase, lowercase, title-case or small-caps styling.",
-      "type": "ACTION",
-      "examples": [
-        {
-          "token": "rc",
-          "help": "Run Reset Case (Style)"
-        },
-        {
-          "token": "rc w160",
-          "help": "Run Reset Case (Style), then set width to 160px"
-        },
-        {
-          "token": "rc h96",
-          "help": "Run Reset Case (Style), then set height to 96px"
-        },
-        {
-          "token": "rc op80",
-          "help": "Run Reset Case (Style), then set opacity to 80%"
         }
       ],
       "order": 191
@@ -7984,10 +7985,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8012,7 +8013,7 @@
           "help": "Run Bring to Front, then set opacity to 80%"
         }
       ],
-      "order": 236
+      "order": 235
     },
     {
       "id": "fwd",
@@ -8022,10 +8023,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8050,7 +8051,7 @@
           "help": "Run Bring Forward, then set opacity to 80%"
         }
       ],
-      "order": 237
+      "order": 236
     },
     {
       "id": "back",
@@ -8060,10 +8061,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8088,7 +8089,7 @@
           "help": "Run Send to Back, then set opacity to 80%"
         }
       ],
-      "order": 238
+      "order": 237
     },
     {
       "id": "bwd",
@@ -8098,10 +8099,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8126,7 +8127,7 @@
           "help": "Run Send Backward, then set opacity to 80%"
         }
       ],
-      "order": 239
+      "order": 238
     },
     {
       "id": "dh",
@@ -8136,10 +8137,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8164,7 +8165,7 @@
           "help": "Run Distribute Horizontally, then set opacity to 80%"
         }
       ],
-      "order": 240
+      "order": 239
     },
     {
       "id": "dv",
@@ -8174,10 +8175,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8202,7 +8203,7 @@
           "help": "Run Distribute Vertically, then set opacity to 80%"
         }
       ],
-      "order": 241
+      "order": 240
     },
     {
       "id": "tidy",
@@ -8212,10 +8213,10 @@
       "groupName": "Misc",
       "groupPath": [
         "misc",
-        "arrange"
+        "swap"
       ],
-      "parent": "arrange",
-      "path": "Misc / Arrange",
+      "parent": "swap",
+      "path": "Misc / Swap Elements",
       "hasValue": false,
       "value": "none",
       "flags": [],
@@ -8240,7 +8241,7 @@
           "help": "Run Tidy Up, then set opacity to 80%"
         }
       ],
-      "order": 242
+      "order": 241
     },
     {
       "id": "wf",
@@ -8277,7 +8278,7 @@
           "help": "Run Wrap in Frame, then set opacity to 80%"
         }
       ],
-      "order": 243
+      "order": 242
     },
     {
       "id": "dup",
@@ -8316,7 +8317,7 @@
           "help": "Duplicate ten times for stress-testing layout"
         }
       ],
-      "order": 244
+      "order": 243
     },
     {
       "id": "rot",
@@ -8360,7 +8361,7 @@
           "help": "Progressively rotate backwards across selection"
         }
       ],
-      "order": 245
+      "order": 244
     },
     {
       "id": "op",
@@ -8402,7 +8403,7 @@
           "help": "Progressively reduce opacity across selection"
         }
       ],
-      "order": 246
+      "order": 245
     }
   ]
 }

@@ -149,7 +149,7 @@ function buildFlags(item) {
   return flags;
 }
 
-function buildFallbackExamples({ token, name, hasValue, unit, allowsPercent, supportsModifiers }) {
+function buildFallbackExamples({ token, name, hasValue, unit }) {
   if (hasValue === false) {
     return [
       { token, help: `Run ${name}` },
@@ -188,19 +188,12 @@ function buildFallbackExamples({ token, name, hasValue, unit, allowsPercent, sup
     ];
   }
 
-  const examples = [
+  return [
     { token: `${token}100`, help: `Set ${name} to 100` },
-    allowsPercent
-      ? { token: `${token}50%`, help: `Set ${name} to 50%` }
-      : { token: `${token}50`, help: `Set ${name} to 50` },
+    { token: `${token}50%`, help: `Set ${name} to 50%` },
+    { token: `+${token}8`, help: `Increase ${name} by 8` },
+    { token: `++${token}8+2`, help: `Progressively increase ${name}` },
   ];
-  const relativeOk = token !== "xy"; // xy takes two values at once; relative forms are x and y only
-  if (relativeOk) examples.push({ token: `+${token}8`, help: `Increase ${name} by 8` });
-  if (supportsModifiers) {
-    examples.push({ token: `${token}10..50`, help: `Spread ${name} from 10 to 50 across the selection` });
-  }
-  if (relativeOk) examples.push({ token: `++${token}8+2`, help: `Progressively increase ${name}` });
-  return examples;
 }
 
 function ensureAtLeastFourExamples(baseExamples) {
@@ -240,12 +233,6 @@ function parseCommandObject(
   const supportsModifiers = toBooleanLiteral(getObjectProp(objNode, 'supportsModifiers'));
   const supportsOrigin = toBooleanLiteral(getObjectProp(objNode, 'supportsOrigin'));
   const allowsNegative = toBooleanLiteral(getObjectProp(objNode, 'allowsNegative'));
-  const allowedUnitsNode = getObjectProp(objNode, 'allowedUnits');
-  const allowsPercent = Boolean(
-    allowedUnitsNode &&
-      ts.isArrayLiteralExpression(allowedUnitsNode) &&
-      allowedUnitsNode.elements.some((el) => ts.isStringLiteralLike(el) && el.text === '%')
-  );
 
   const hasAction = Boolean(getObjectProp(objNode, 'action'));
   const subcommandsNode = getObjectProp(objNode, 'subcommands');
@@ -316,7 +303,7 @@ function parseCommandObject(
       examples: [],
       order: ordinal.value++,
     };
-    const fallbackExamples = buildFallbackExamples({ ...item, allowsPercent, supportsModifiers });
+    const fallbackExamples = buildFallbackExamples(item);
     item.examples = ensureAtLeastFourExamples([
       ...(inlineExamples.length ? inlineExamples : mappedExamples),
       ...fallbackExamples,
