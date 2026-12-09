@@ -173,8 +173,6 @@ const LEGACY_TEXT_CASE: Record<string, string> = {
 function removedCommandMessage(token: string): string | null {
   const dock = token.match(LEGACY_DOCK_OUT);
   if (dock) return `${dock[0]} is now ${dock[0] === 'D' ? 'do' : `do${dock[0].slice(1).toLowerCase()}`}`;
-  const rewrite = { upper: 'ucr', lower: 'lcr', title: 'tcr', sentence: 'senr' } as Record<string, string>;
-  if (Object.prototype.hasOwnProperty.call(rewrite, token)) return `${token} is now ${rewrite[token]}`;
   const tt = token.match(/^tt([A-Za-z_]*)/);
   if (tt) {
     const kind = tt[1].toLowerCase();

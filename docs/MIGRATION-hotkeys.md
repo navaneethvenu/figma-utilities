@@ -37,17 +37,6 @@ The `uc lc tc smc` set already does this job. `rc` is new and resets case.
 
 `rc` sets the text case back to the original. It changes only the style, not the characters.
 
-## Text rewrite words removed (Dec 8)
-
-| Old | New | Error shown for the old form |
-| --- | --- | --- |
-| `upper` | `ucr` | upper is now ucr |
-| `lower` | `lcr` | lower is now lcr |
-| `title` | `tcr` | title is now tcr |
-| `sentence` | `senr` | sentence is now senr |
-
-They ran the same character rewrite as the new forms.
-
 ## Moved, not removed
 
 - `front fwd back bwd dh dv tidy` moved from the Swap group to a new Arrange group. The tokens are the same.
