@@ -22,6 +22,8 @@ Navaneeth's rules, taken from his own messages (2026-11-24 to 2026-12-09). The H
 - Never claim removal of a public feature. A release must not remove public commands (see the gate in the runbook).
 - Hard cuts show a one-line "X is now Y" error. Mention a breaking case in notes with the new spelling.
 
+Provenance: the Luna release-notes skill from the Paseo Hotkey Releases workspace was not found on the Mac on 2026-12-09. This file is rebuilt from his own messages (hotkey-release-model and hotkey-figma-publish records), and is the reference now.
+
 ## Sources he used (research behind the style)
 Common Changelog and Keep a Changelog (labels), dev.to, uxdesign.cc, ProductPlan and Featurebase release note examples, a 1Password Reddit thread, r/opensource, and a conference talk on release notes. Takeaways he accepted: group by what changed, lead with the benefit, keep it correct and friendly, avoid noise.
 

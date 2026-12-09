@@ -5,7 +5,7 @@ One short index. Read the files it points to, do not copy them.
 Read first, in order:
 1. `AGENTS.md` at the repo root (rules for everyone).
 2. `FEATURES.md` (the feature record, the only source for public claims).
-3. This pack: `RELEASE-RUNBOOK.md`, `RELEASE-NOTES-CONVENTIONS.md`, `CLAIMS.md`.
+3. This pack: `RELEASE-RUNBOOK.md`, `RELEASE-NOTES-CONVENTIONS.md`, `CLAIMS.md`, `WEBSITE-COPY-CONTEXT.md` (website and public copy, for the marketing bots).
 4. `docs/vision.md`, `backlog.md`, `releases/figma-release.md` (ledger and version map).
 5. The Bot Company Guide in Notion (queue and status only).
 
