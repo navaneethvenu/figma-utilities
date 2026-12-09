@@ -24,4 +24,17 @@ eq('|rename"hell$N" h100 fill', false, true);
 eq('rename"hel|l$N" h100 fill', false, true);
 eq('rename"hell$N" h1|00 fill', true, true);
 eq('wh20|', false, false);
+// origin piece typed apart from its command is one chip: no "…" for it
+eq('tr: -h12| f#1A73E8', false, true);
+eq('tr: -h1|2 f#1A73E8', false, true);
+eq('tr:-h12| f#1A73E8', false, true);
+eq('tr: -h12 f#1A|73E8', true, false);
+eq('w100 tr: -h12|', true, false);
+eq('w100 tr:| -h12', true, true);
+// two origins in a row, another origin token, upper case: still one chip
+eq('tl: tr: h12|', false, false);
+eq('bl: -h12| f#1A73E8', false, true);
+eq('TR: -h12| f#1A73E8', false, true);
+// a digit after the origin is not merged (current behaviour): the origin counts as its own word
+eq('tr: 12|', true, false);
 console.log('PASS hidden sides');

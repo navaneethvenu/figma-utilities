@@ -33,6 +33,8 @@ assert.equal(cursorWordIndex(q, 9), 1, 'cursor after y100 selects the y100 chip'
 assert.equal(cursorWordIndex(q, 10), 2, 'cursor at the start of the last word selects that chip');
 assert.equal(cursorWordIndex('wh20  y100', 5), 0, 'cursor between spaces selects the word before it');
 assert.equal(cursorWordIndex('', 0), 0);
+assert.equal(cursorWordIndex('tr: -h12', 8), 0, 'origin piece typed apart from its command is one word');
+assert.equal(cursorWordIndex('w100 tr: -h12', 13), 1, 'origin plus command counts once after another word');
 
 const app = fs.readFileSync(path.join(root, 'src/app/components/App.tsx'), 'utf8');
 assert(app.includes('cursorScope(value, position).prefix'), 'queries must be scoped to the cursor word');
