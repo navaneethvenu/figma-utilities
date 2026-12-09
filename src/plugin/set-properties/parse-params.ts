@@ -85,6 +85,10 @@ function parseTextCommandToken(token: string): ParsedParameter | null {
   const postAppendRe = new RegExp(`^post:\\+t:?${TEXT_QUOTED}$`);
   const splitRe = new RegExp(`^split:?${TEXT_QUOTED}$`);
 
+  if (/^(upper|lower|sentence|title)$/i.test(token)) {
+    return { param: token.toLowerCase(), value: '', raw: token, textCommand: true };
+  }
+
   if (
     replaceFirstRe.test(token) ||
     replaceAllRe.test(token) ||

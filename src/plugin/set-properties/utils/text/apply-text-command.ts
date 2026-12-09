@@ -289,6 +289,21 @@ async function apply(nodes: readonly SceneNode[], change: (value: string) => str
   if (succeeded === 0) throw new Error(`${ErrorType.UNSUPPORTED_PROP}: ${label} failed for all selected text nodes`);
 }
 export default async function applyTextCommand(token: string, nodes: readonly SceneNode[]) {
+  if (/^(upper|lower|sentence|title)$/i.test(token)) {
+    const mode = token.toLowerCase();
+    const transform = (value: string) => {
+      if (mode === 'upper') return value.toLocaleUpperCase();
+      if (mode === 'lower') return value.toLocaleLowerCase();
+      if (mode === 'title') return value.replace(/\S+/g, word => word.charAt(0).toLocaleUpperCase() + word.slice(1).toLocaleLowerCase());
+      let cap = true;
+      return Array.from(value.toLocaleLowerCase()).map(ch => {
+        if (cap && /[A-Za-z]/.test(ch)) { cap = false; return ch.toLocaleUpperCase(); }
+        if (/[.!?]/.test(ch)) cap = true;
+        return ch;
+      }).join('');
+    };
+    return apply(nodes, transform, mode);
+  }
   const splitMatch = token.match(new RegExp(`^split:?${Q}$`));
   if (splitMatch) return applySplit(nodes, splitMatch[1]);
   if (token === 'split' || token === 'split:') return applySplit(nodes, ' ');

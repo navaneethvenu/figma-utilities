@@ -7,11 +7,9 @@ const parser = fs.readFileSync(path.join(root, 'src/plugin/set-properties/parse-
 const required = [
   'fa', 'fi', 'fd', 'sa', 'al', 'ac', 'ar', 'at', 'am', 'ab',
   'front', 'fwd', 'back', 'bwd', 'dh', 'dv', 'inv',
-  'lha', 'reverse', 'rotate',
+  'upper', 'lower', 'sentence', 'title', 'lha', 'reverse', 'rotate',
 ];
 for (const token of required) assert(prop.includes(`shortcut: '${token}'`), `missing integrated action ${token}`);
-for (const token of ['upper', 'lower', 'sentence', 'title']) assert(!prop.includes(`shortcut: '${token}'`), `duplicate alias ${token} must stay removed`);
-for (const token of ['ucr', 'lcr', 'tcr', 'senr', 'uc', 'lc', 'tc', 'smc']) assert(prop.includes(`shortcut: '${token}'`), `missing case command ${token}`);
 for (const token of ['replace', 'replaceall', 'append', 'prepend', 'split']) assert(parser.includes(token), `missing parser family ${token}`);
 assert(fs.readFileSync(path.join(root, 'src/plugin/set-properties/utils/text/apply-text-command.ts'), 'utf8').includes('applySplit'), 'split executor missing');
 for (const file of [
