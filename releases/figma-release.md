@@ -1,12 +1,21 @@
 # Figma Release Tracker
 
-- Latest version: 26
-- Published on: 2026-12-02
-- Published source: `7f57b1b422383f401d27a2262e02a174a94f71d3`
+- Latest version: 27
+- Published on: 2026-12-09
+- Published source: `44984eda4f0d38246448531e278348ab3199dc6a`
 - Figma plugin ID: `1504713278524433842`
 - Publisher: werb.co, with Navaneeth Venu retained as contributor
-- Publication: published live on 2026-12-02 ~19:17 IST (Figma confirmed live; user-verified on the Community page 2026-12-04).
-- Rollback source: Version 25, exact source `0976f70459d6518977d74a891bedc2223b5487fd` (tag `v25`). Rollback requires publishing another Figma version.
+- Publication: published live on 2026-12-09 ~16:33 IST (Figma showed "And you're live!"; Community page shows Version 27).
+- Rollback source: Version 26, exact source `7f57b1b422383f401d27a2262e02a174a94f71d3` (tag `v26`). Rollback requires publishing another Figma version.
+
+## Version 27
+
+- Published on: 2026-12-09 (~16:33 IST)
+- Published source: `44984eda4f0d38246448531e278348ab3199dc6a` (tag `v27`, branch `box-release`, "Revert \"feat: x/y/xy accept percent of parent and origin placement...\"")
+- Hotkey version: **4.1.0** "Faster Command Box" (tag `hotkey/4.1.0`).
+- Command box release only: empty box hint and Enter to rerun, Enter closes / Shift+Enter keeps open, steadier history editing, focus and default list on open, clearer errors, plain-word example search, wrap grid fix. No commands added, renamed or removed. Commands release ships next as Version 28 / Hotkey 5.0.0 from dev.
+- Built from `box-release` (dev with the command commits reverted). Native smoke on this build passed; build diffed against v26 (differs); 17 of 17 checks passed.
+- Release notes confirmed in chat before the publish click; he said "I confirm, go to publish" (16:28 IST) and "go" (16:30 IST). Exact notes: `releases/v27-published-notes.md`.
 
 ## Version 26
 
@@ -84,6 +93,7 @@ Approved by Navaneeth on 2026-12-02 (voice note: "This seems right"). Hotkey ver
 | v24 | 2026-12-01 | 3.3.0 | | 126 to 183 executables; swap-on-grid fixes; text safety; search gate |
 | v25 | 2026-12-01 | not recorded | | Ten layer commands: sela, group, ungroup, lock, unlock, hide, show, rename, frame, alf. Tag `v25` on `0976f70` |
 | v26 | 2026-12-02 | 4.0.0 | **Improved Command Box** | Command box with editable history, single-layer align, tidy up, rename `$n`, cross-frame swapx/swapy. No commands renamed or removed. Tag `v26` on `7f57b1b` |
+| v27 | 2026-12-09 | 4.1.0 | **Faster Command Box** | Command box release: empty-box hint and Enter to rerun, Enter closes / Shift+Enter keeps open, steadier history editing, clearer errors, plain-word example search, wrap grid fix. No command changes. Tag `v27` on `44984ed`, tag `hotkey/4.1.0` |
 
 Republish-only versions: Figma 19, 20 and 21 (all 2026-03-01) published byte-identical code. Each marker commit changed only this ledger's "Latest version" line. Figma assigns a new version number to every publish, so they exist as Figma versions but carry no Hotkey version.
 
