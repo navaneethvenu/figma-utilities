@@ -1,4 +1,7 @@
-// Release boundary: compare against the exact published V22 source, not dev ancestry.
+// Release boundary. Was pinned to the published V22 source; retired for Version 28 because
+// this release intentionally changes the command set, the catalog action bodies and the
+// implementations. The boundary is now the last dev state before the Version 28 edits
+// (f68e565), so this still catches accidental drift while the release is being prepared.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -14,21 +17,32 @@ require.extensions['.ts'] = (module, filename) =>
   );
 global.figma = new Proxy({}, { get: () => () => undefined });
 const repo = path.join(__dirname, '..');
-const base = 'e99d5bd336ac68ce9837e983253aae2a697714aa';
+const base = 'f68e565';
 const catalogPath = 'src/plugin/set-properties/prop-list.ts';
 const { propList, flattenCommands } = require(path.join(repo, catalogPath));
 const expected = [
-  'dob',
-  'dobl',
-  'dobr',
-  'dol',
-  'dor',
-  'dot',
-  'dotl',
-  'dotr',
   'aa',
+  'ab',
+  'abl',
+  'abr',
+  'ac',
+  'acm',
+  'afi',
+  'ahfi',
+  'al',
+  'alf',
+  'alfh',
+  'alfv',
+  'am',
+  'ar',
+  'at',
+  'atl',
+  'atr',
+  'awfi',
   'ax',
   'ay',
+  'back',
+  'bwd',
   'c',
   'cc',
   'clip',
@@ -36,10 +50,14 @@ const expected = [
   'countn',
   'cs',
   'cx',
+  'cxbl',
+  'cxbr',
   'cxc',
   'cxl',
   'cxr',
   'cxs',
+  'cxtl',
+  'cxtr',
   'cy',
   'cyb',
   'cyc',
@@ -48,12 +66,22 @@ const expected = [
   'db',
   'dbl',
   'dbr',
+  'dh',
   'dl',
+  'dob',
+  'dobl',
+  'dobr',
+  'dol',
+  'dor',
+  'dot',
+  'dotl',
+  'dotr',
   'dr',
   'dt',
   'dtl',
   'dtr',
   'dup',
+  'dv',
   'esb',
   'esc',
   'escs',
@@ -68,8 +96,13 @@ const expected = [
   'est',
   'esv',
   'f',
+  'fa',
+  'fd',
+  'fi',
   'fill',
   'fit',
+  'frame',
+  'front',
   'fsb',
   'fsc',
   'fscs',
@@ -83,18 +116,45 @@ const expected = [
   'fss',
   'fst',
   'fsv',
+  'fw',
+  'fwd',
   'gap',
   'gapx',
   'gapy',
+  'group',
   'h',
+  'hide',
   'hug',
+  'inv',
+  'lc',
+  'lcr',
   'leaf',
   'lh',
+  'lha',
   'lhp',
   'lhpx',
+  'lock',
   'ls',
   'lsp',
   'lspx',
+  'ncb',
+  'nct',
+  'ndv',
+  'ne',
+  'nf',
+  'nl',
+  'np',
+  'npg',
+  'nr',
+  'ns',
+  'nsd',
+  'nse',
+  'nsh',
+  'nsr',
+  'nst',
+  'nt',
+  'ntb',
+  'nv',
   'op',
   'p',
   'pb',
@@ -107,18 +167,26 @@ const expected = [
   'rb',
   'rbl',
   'rbr',
+  'rc',
+  'rename',
+  'reverse',
   'rl',
   'root',
   'rot',
+  'rotate',
   'rr',
   'rt',
   'rtl',
   'rtr',
+  's',
+  'sa',
   'sac',
   'sai',
   'sao',
   'sc:h',
   'sc:w',
+  'sd',
+  'sela',
   'selb',
   'selc',
   'seli',
@@ -128,8 +196,13 @@ const expected = [
   'selps',
   'selr',
   'selt',
+  'senr',
+  'show',
+  'si',
+  'smc',
   'sw',
   'swap',
+  'swapf',
   'swapx',
   'swapy',
   'swb',
@@ -138,6 +211,16 @@ const expected = [
   'swt',
   'swx',
   'swy',
+  'ta',
+  'tc',
+  'tcr',
+  'tidy',
+  'ts',
+  'tv',
+  'uc',
+  'ucr',
+  'ungroup',
+  'unlock',
   'w',
   'wf',
   'wh',
@@ -149,7 +232,7 @@ const actual = Object.values(flattenCommands(propList, {}))
   .filter((c) => c.action)
   .map((c) => c.shortcut)
   .sort();
-assert.deepStrictEqual(actual, expected, 'Executable command set changed from V22');
+assert.deepStrictEqual(actual, expected, 'Executable command set drifted from the Version 28 snapshot');
 function actionBodies(source) {
   const file = ts.createSourceFile('catalog.ts', source, ts.ScriptTarget.Latest, true);
   const printer = ts.createPrinter({ removeComments: true });
@@ -166,7 +249,7 @@ const old = cp.execFileSync('git', ['show', `${base}:${catalogPath}`], { cwd: re
 assert.deepStrictEqual(
   actionBodies(fs.readFileSync(path.join(repo, catalogPath), 'utf8')),
   actionBodies(old),
-  'Catalog action bodies changed'
+  'Catalog action bodies drifted from the Version 28 snapshot'
 );
 const changedActions = cp
   .execFileSync(
@@ -183,7 +266,7 @@ const changedActions = cp
     { cwd: repo, encoding: 'utf8' }
   )
   .trim();
-assert.strictEqual(changedActions, '', 'Action/controller implementation changed');
+assert.strictEqual(changedActions, '', 'Action/controller implementation drifted from the Version 28 snapshot');
 console.log(
-  `PASS: same ${actual.length} executable V22 commands, identical catalog action bodies, unchanged action implementations/controller/executor`
+  `PASS: same ${actual.length} executable commands, identical catalog action bodies, unchanged action implementations/controller/executor`
 );
