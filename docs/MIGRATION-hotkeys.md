@@ -1,12 +1,14 @@
 # Hotkey migration notes (dev, after Version 26 / Hotkey 4.0.0)
 
-Old forms listed here stop working. Each one shows a one-line error that names the new form.
+Old forms listed here are removed outright. There is no alias, no fallback and no pointer message: typing an old form now fails the same way as any unknown command.
+
+The tables below are the map from old spelling to new spelling, for people reading old notes and messages. The last column is kept only as a record of what the old form used to mean.
 
 ## Dock out: now lowercase
 
 Case no longer carries meaning. Dock out gets a lowercase `do` prefix.
 
-| Old | New | Error shown for the old form |
+| Old | New | Note |
 | --- | --- | --- |
 | `D` | `do` | D is now do |
 | `DL` | `dol` | DL is now dol |
@@ -25,7 +27,7 @@ Behaviour of each command is unchanged.
 
 The `uc lc tc smc` set already does this job. `rc` is new and resets case.
 
-| Old | New | Error shown for the old form |
+| Old | New | Note |
 | --- | --- | --- |
 | `ttupper`, `ttuppercase` | `uc` | ttupper is now uc |
 | `ttlower`, `ttlowercase` | `lc` | ttlower is now lc |
@@ -39,7 +41,7 @@ The `uc lc tc smc` set already does this job. `rc` is new and resets case.
 
 ## Text rewrite words removed (Dec 8)
 
-| Old | New | Error shown for the old form |
+| Old | New | Note |
 | --- | --- | --- |
 | `upper` | `ucr` | upper is now ucr |
 | `lower` | `lcr` | lower is now lcr |

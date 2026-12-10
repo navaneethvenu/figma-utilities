@@ -156,35 +156,6 @@ function isInvalidValueForKnownCommand(token: string): boolean {
   return false;
 }
 
-const LEGACY_DOCK_OUT = /^D(TL|TR|BL|BR|L|R|T|B)?(?=$|-?\d|\.)/;
-const LEGACY_TEXT_CASE: Record<string, string> = {
-  original: 'rc',
-  none: 'rc',
-  upper: 'uc',
-  uppercase: 'uc',
-  lower: 'lc',
-  lowercase: 'lc',
-  title: 'tc',
-  smallcaps: 'smc',
-  small_caps: 'smc',
-};
-
-// Removed commands. They stop parsing and name their replacement in one line.
-function removedCommandMessage(token: string): string | null {
-  const dock = token.match(LEGACY_DOCK_OUT);
-  if (dock) return `${dock[0]} is now ${dock[0] === 'D' ? 'do' : `do${dock[0].slice(1).toLowerCase()}`}`;
-  const rewrite = { upper: 'ucr', lower: 'lcr', title: 'tcr', sentence: 'senr' } as Record<string, string>;
-  if (Object.prototype.hasOwnProperty.call(rewrite, token)) return `${token} is now ${rewrite[token]}`;
-  const tt = token.match(/^tt([A-Za-z_]*)/);
-  if (tt) {
-    const kind = tt[1].toLowerCase();
-    if (kind === 'smallcapsforced' || kind === 'small_caps_forced') return `${tt[0]} is removed. Use smc`;
-    const next = LEGACY_TEXT_CASE[kind];
-    return next ? `${tt[0]} is now ${next}` : 'tt is removed. Use uc, lc, tc, smc or rc';
-  }
-  return null;
-}
-
 export default function parseParameters(parameters: { [key: string]: string }): ParsedParameter[] {
   const parsedParams: ParsedParameter[] = [];
 
@@ -200,9 +171,6 @@ export default function parseParameters(parameters: { [key: string]: string }): 
       .filter((value) => value.trim() !== '');
 
     for (const value of values) {
-      const removed = removedCommandMessage(value);
-      if (removed) throw new Error(removed);
-
       const parsedOrigin = parseOriginToken(value);
       if (parsedOrigin) {
         parsedParams.push({ param: value, value: '', raw: value, originModifier: true });
