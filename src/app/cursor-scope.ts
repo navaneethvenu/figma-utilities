@@ -22,9 +22,13 @@ export function composeSuggestion(query: string, cursorPosition: number, suggest
 // Index of the word that suggestions are asked for: the last word of the prefix.
 // Chips in a typing row use this too, so the chip, the description and the suggestions
 // always point at the same word, including when the cursor sits at the start of a word.
+const ORIGIN_PIECE = /^(?:tl|tr|bl|br|t|b|l|r|c):$/i;
+
 export function cursorWordIndex(query: string, cursorPosition: number): number {
   const words = cursorScope(query, cursorPosition).prefix.trim().split(/\s+/).filter(Boolean);
-  return Math.max(words.length - 1, 0);
+  // An origin piece ("tr:") typed apart from its command ("-h12") is one chip with it, so it is one word here.
+  const merged = words.filter((word, index) => !(ORIGIN_PIECE.test(word) && /^[A-Za-z+\-*/]/.test(words[index + 1] ?? '')));
+  return Math.max(merged.length - 1, 0);
 }
 
 // Which sides of the cursor word have hidden words in a collapsed typing row.

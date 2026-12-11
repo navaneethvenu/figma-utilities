@@ -8,20 +8,8 @@ interface SetTextFormatProps {
 }
 
 type TextAlignToken = 'l' | 'left' | 'c' | 'center' | 'r' | 'right' | 'j' | 'justify' | 'justified';
-type TextCaseToken =
-  | 'none'
-  | 'original'
-  | 'upper'
-  | 'uppercase'
-  | 'lower'
-  | 'lowercase'
-  | 'title'
-  | 'smallcaps'
-  | 'small_caps'
-  | 'smallcapsforced'
-  | 'small_caps_forced';
 type TextCaseTransformToken = 'upper' | 'lower' | 'title' | 'sentence';
-type TextStyleToken = 'uc' | 'lc' | 'tc' | 'smc';
+type TextStyleToken = 'uc' | 'lc' | 'tc' | 'smc' | 'rc';
 
 let availableFontsCache: readonly Font[] | null = null;
 
@@ -86,26 +74,20 @@ function parseTextAlign(value: string): 'LEFT' | 'CENTER' | 'RIGHT' | 'JUSTIFIED
   }
 }
 
-function parseFigmaTextCase(value: string): TextCase | null {
-  const normalized = value.trim().toLowerCase() as TextCaseToken;
+function parseTextVerticalAlign(value: string): 'TOP' | 'CENTER' | 'BOTTOM' | null {
+  const normalized = value.trim().toLowerCase();
   switch (normalized) {
-    case 'none':
-    case 'original':
-      return 'ORIGINAL';
-    case 'upper':
-    case 'uppercase':
-      return 'UPPER';
-    case 'lower':
-    case 'lowercase':
-      return 'LOWER';
-    case 'title':
-      return 'TITLE';
-    case 'smallcaps':
-    case 'small_caps':
-      return 'SMALL_CAPS';
-    case 'smallcapsforced':
-    case 'small_caps_forced':
-      return 'SMALL_CAPS_FORCED';
+    case 't':
+    case 'top':
+      return 'TOP';
+    case 'm':
+    case 'middle':
+    case 'c':
+    case 'center':
+      return 'CENTER';
+    case 'b':
+    case 'bottom':
+      return 'BOTTOM';
     default:
       return null;
   }
@@ -314,9 +296,9 @@ export default async function setTextFormat({ param, value, nodes }: SetTextForm
     return;
   }
 
-  if (param === 'tt') {
-    const textCase = parseFigmaTextCase(value);
-    if (!textCase) {
+  if (param === 'tv') {
+    const align = parseTextVerticalAlign(value);
+    if (!align) {
       notifyError({ type: ErrorType.INVALID_VAL, message: param });
       return;
     }
@@ -331,20 +313,20 @@ export default async function setTextFormat({ param, value, nodes }: SetTextForm
       }
       try {
         await loadFontsForTextNode(node);
-        node.textCase = textCase;
+        node.textAlignVertical = align;
       } catch {
         notifyError({
           type: ErrorType.UNSUPPORTED_PROP,
-          message: `Cannot update text case on ${node.name}: required fonts are not loaded/available`,
+          message: `Cannot update text vertical alignment on ${node.name}: required fonts are not loaded/available`,
         });
       }
     }
     return;
   }
 
-  if (param === 'uc' || param === 'lc' || param === 'tc' || param === 'smc') {
+  if (param === 'uc' || param === 'lc' || param === 'tc' || param === 'smc' || param === 'rc') {
     const textCase: TextCase = (
-      { uc: 'UPPER', lc: 'LOWER', tc: 'TITLE', smc: 'SMALL_CAPS' } as Record<TextStyleToken, TextCase>
+      { uc: 'UPPER', lc: 'LOWER', tc: 'TITLE', smc: 'SMALL_CAPS', rc: 'ORIGINAL' } as Record<TextStyleToken, TextCase>
     )[param as TextStyleToken];
 
     for (const node of nodes) {

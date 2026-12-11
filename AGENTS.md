@@ -41,3 +41,7 @@ Report the exact branch, commit, changed files, commands and results, native evi
 ## Figma dev plugin binding
 
 Regular Figma and Figma Beta must load the Hotkey development build only from this folder (figma-utils). No agent or Paseo session may import its own Hotkey manifest into regular Figma or Beta, and nobody repoints or reloads the manifest. Run `python3 ~/.cache/instinct/hotkey-precheck.py` before any native smoke and after any Hotkey agent task. It must print only PASS.
+
+## Crew pack
+
+The Hotkey crew pack and the release runbook live in `docs/crew/` (start at `docs/crew/README.md`). The runbook must always let a person or the assistant run a release without bots.

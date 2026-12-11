@@ -50,8 +50,12 @@ assert.strictEqual(parse(newParse, 'fs14').ok, false, 'removed fs14 must remain 
 for (const parserOnly of ['t', 'replace', 'replaceall', 'append', 'prepend', '+t', 'pre:+t', 'post:+t', '*t', 'split']) {
   assert(!catalog.some((command) => command.token === parserOnly), `parser-only text form leaked into catalog: ${parserOnly}`);
 }
-for (const shortcut of ['uc', 'lc', 'tc', 'smc', 'ucr', 'lcr', 'tcr', 'senr', 'upper', 'lower', 'sentence', 'title']) {
+for (const shortcut of ['uc', 'lc', 'tc', 'smc', 'ucr', 'lcr', 'tcr', 'senr']) {
   assert(catalog.some((command) => command.token === shortcut), `missing text case catalog command: ${shortcut}`);
+}
+
+for (const gone of ['upper', 'lower', 'sentence', 'title', 'ttupper', 'ttlower', 'tttitle', 'ttsmallcaps', 'ttoriginal']) {
+  assert(!catalog.some((command) => command.token === gone), `removed form still in catalog: ${gone}`);
 }
 
 // Exercise the real candidate executor dispatch for representative parser-driven commands.

@@ -27,7 +27,7 @@ figma.ui.onmessage = async (message) => {
     if (!command) return;
     try {
       await setProperties({ property: command } as Parameters<typeof setProperties>[0]);
-      figma.ui.postMessage({ type: 'hotkey-executed', ok: true, command });
+      figma.ui.postMessage({ type: 'hotkey-executed', ok: true, command, keepOpen: message.keepOpen === true });
     } catch (error) {
       figma.ui.postMessage({
         type: 'hotkey-executed',

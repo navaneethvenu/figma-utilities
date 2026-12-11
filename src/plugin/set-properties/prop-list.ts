@@ -52,6 +52,7 @@ import { createByMethod } from './utils/create/create-node';
 import { invertImageFills } from './utils/color/invert-image-fills';
 import { arrangeLayers } from './utils/arrange/reorder';
 import { alignLayers } from './utils/arrange/align';
+import { currentDockOffset, isDockValueValid } from './utils/dock-with-constraints/resolve-dock-distance';
 
 export interface PropItem {
   name: string;
@@ -72,6 +73,7 @@ export interface PropItem {
   unit?: string;
   message?: string;
   description?: string;
+  keywords?: string[];
   notes?: string;
   examples?: Array<{ token: string; help: string }>;
   searchText?: string;
@@ -217,40 +219,65 @@ const rawPropList: Record<string, PropItem> = {
             name: 'Dock to Left',
             shortcut: 'dl',
             description: 'Run Dock to Left using dl.',
-            hasValue: false,
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dl', node),
             action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
           },
           dr: {
             name: 'Dock to Right',
             shortcut: 'dr',
             description: 'Run Dock to Right using dr.',
-            hasValue: false,
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dr', node),
             action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
           },
           dt: {
             name: 'Dock to Top',
             shortcut: 'dt',
             description: 'Command group for Dock to Top. Start with: dtl, dtr.',
-            hasValue: false,
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dt', node),
             action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
             subcommands: {
               dtl: {
                 name: 'Dock to Top Left',
                 shortcut: 'dtl',
                 description: 'Run Dock to Top Left using dtl.',
-                hasValue: false,
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dtl', node),
                 action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
               },
               dtr: {
                 name: 'Dock to Top Right',
                 shortcut: 'dtr',
                 description: 'Run Dock to Top Right using dtr.',
-                hasValue: false,
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dtr', node),
                 action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
               },
             },
@@ -259,24 +286,39 @@ const rawPropList: Record<string, PropItem> = {
             name: 'Dock to Bottom',
             shortcut: 'db',
             description: 'Command group for Dock to Bottom. Start with: dbl, dbr.',
-            hasValue: false,
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('db', node),
             action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
             subcommands: {
               dbl: {
                 name: 'Dock to Bottom Left',
                 shortcut: 'dbl',
                 description: 'Run Dock to Bottom Left using dbl.',
-                hasValue: false,
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dbl', node),
                 action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
               },
               dbr: {
                 name: 'Dock to Bottom Right',
                 shortcut: 'dbr',
                 description: 'Run Dock to Bottom Right using dbr.',
-                hasValue: false,
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dbr', node),
                 action: ({ param, nodes, value }) => dockWithConstraints({ param, nodes, value }),
               },
             },
@@ -285,77 +327,117 @@ const rawPropList: Record<string, PropItem> = {
       },
 
       //Dock out with Constraints
-      D: {
+      do: {
         name: 'Dock Out',
-        shortcut: 'D',
+        shortcut: 'do',
         type: 'GROUP',
         description: 'Dock elements outside a container according to directional constraints.',
 
         subcommands: {
-          DL: {
+          dol: {
             name: 'Dock out Left',
-            shortcut: 'DL',
-            description: 'Run Dock out Left using DL.',
-            hasValue: false,
+            shortcut: 'dol',
+            description: 'Run Dock out Left using dol.',
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dol', node),
             action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
           },
-          DR: {
+          dor: {
             name: 'Dock out Right',
-            shortcut: 'DR',
-            description: 'Run Dock out Right using DR.',
-            hasValue: false,
+            shortcut: 'dor',
+            description: 'Run Dock out Right using dor.',
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dor', node),
             action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
           },
-          DT: {
+          dot: {
             name: 'Dock out Top',
-            shortcut: 'DT',
-            description: 'Command group for Dock out Top. Start with: DTL, DTR.',
-            hasValue: false,
+            shortcut: 'dot',
+            description: 'Command group for Dock out Top. Start with: dotl, dotr.',
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dot', node),
             action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
             subcommands: {
-              DTL: {
+              dotl: {
                 name: 'Dock out to Top Left',
-                shortcut: 'DTL',
-                description: 'Run Dock out to Top Left using DTL.',
-                hasValue: false,
+                shortcut: 'dotl',
+                description: 'Run Dock out to Top Left using dotl.',
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dotl', node),
                 action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
               },
-              DTR: {
+              dotr: {
                 name: 'Dock out to Top Right',
-                shortcut: 'DTR',
-                description: 'Run Dock out to Top Right using DTR.',
-                hasValue: false,
+                shortcut: 'dotr',
+                description: 'Run Dock out to Top Right using dotr.',
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dotr', node),
                 action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
               },
             },
           },
-          DB: {
+          dob: {
             name: 'Dock out Bottom',
-            shortcut: 'DB',
-            description: 'Command group for Dock out Bottom. Start with: DBL, DBR.',
-            hasValue: false,
+            shortcut: 'dob',
+            description: 'Command group for Dock out Bottom. Start with: dobl, dobr.',
+            hasValue: true,
+            valueKind: 'number',
+            allowedUnits: ['px', '%'],
             allowsNegative: true,
+            validateValue: isDockValueValid,
+            supportsModifiers: true,
+            getModifierValue: (node) => currentDockOffset('dob', node),
             action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
             subcommands: {
-              DBL: {
+              dobl: {
                 name: 'Dock out to Bottom Left',
-                shortcut: 'DBL',
-                description: 'Run Dock out to Bottom Left using DBL.',
-                hasValue: false,
+                shortcut: 'dobl',
+                description: 'Run Dock out to Bottom Left using dobl.',
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dobl', node),
                 action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
               },
-              DBR: {
+              dobr: {
                 name: 'Dock out to Bottom Right',
-                shortcut: 'DBR',
-                description: 'Run Dock out to Bottom Right using DBR.',
-                hasValue: false,
+                shortcut: 'dobr',
+                description: 'Run Dock out to Bottom Right using dobr.',
+                hasValue: true,
+                valueKind: 'number',
+                allowedUnits: ['px', '%'],
                 allowsNegative: true,
+                validateValue: isDockValueValid,
+                supportsModifiers: true,
+                getModifierValue: (node) => currentDockOffset('dobr', node),
                 action: ({ param, nodes, value }) => dockOutWithConstraints({ param, nodes, value }),
               },
             },
@@ -370,6 +452,7 @@ const rawPropList: Record<string, PropItem> = {
     name: 'Size',
     description: 'Shortcuts for resizing elements, adjusting width, height, scale, and fitting to parent.',
     shortcut: 'size',
+    keywords: ['dimensions', 'resize'],
     type: 'GROUP',
     subcommands: {
       //Width
@@ -494,6 +577,7 @@ const rawPropList: Record<string, PropItem> = {
     name: 'Corner Radius',
     description: 'Shortcuts for modifying the corner radius of elements, including individual corners.',
     shortcut: 'r',
+    keywords: ['rounded', 'round'],
     type: 'GROUP',
     subcommands: {
       r: {
@@ -592,6 +676,7 @@ const rawPropList: Record<string, PropItem> = {
     description:
       'Shortcuts for adjusting padding on autolayout objects, including top, bottom, left, right, and combined axes.',
     shortcut: 'p',
+    keywords: ['margin', 'inset'],
     type: 'GROUP',
     subcommands: {
       p: {
@@ -667,6 +752,7 @@ const rawPropList: Record<string, PropItem> = {
     name: 'Strokes',
     description: 'Shortcuts for setting stroke width and alignment for elements, including individual edges.',
     shortcut: 'sw',
+    keywords: ['border', 'outline'],
     type: 'GROUP',
     subcommands: {
       //Set Stroke Width
@@ -988,6 +1074,22 @@ const rawPropList: Record<string, PropItem> = {
         allowsNegative: false,
         action: ({ param, nodes }) => selectionOps({ param, nodes }),
       },
+      alfh: {
+        name: 'Auto-layout Frame Horizontal',
+        shortcut: 'alfh',
+        description: 'Wrap the selected layers in one horizontal auto-layout frame, direction forced. On a single selected frame, adds horizontal auto layout to it directly.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
+      alfv: {
+        name: 'Auto-layout Frame Vertical',
+        shortcut: 'alfv',
+        description: 'Wrap the selected layers in one vertical auto-layout frame, direction forced. On a single selected frame, adds vertical auto layout to it directly.',
+        hasValue: false,
+        allowsNegative: false,
+        action: ({ param, nodes }) => selectionOps({ param, nodes }),
+      },
       rename: {
         name: 'Rename Layers',
         shortcut: 'rename',
@@ -1211,6 +1313,7 @@ const rawPropList: Record<string, PropItem> = {
     name: 'Colour',
     description: 'Shortcuts for setting or replacing element colors, including fills.',
     shortcut: 'colour',
+    keywords: ['color', 'paint'],
     type: 'GROUP',
     subcommands: {
       inv: {
@@ -1342,6 +1445,7 @@ const rawPropList: Record<string, PropItem> = {
     description:
       'Shortcuts for applying, centering, scaling, and adjusting horizontal and vertical constraints on elements.',
     shortcut: 'c',
+    keywords: ['pin', 'anchor'],
     type: 'GROUP',
     subcommands: {
       c: {
@@ -1439,6 +1543,34 @@ const rawPropList: Record<string, PropItem> = {
           },
         },
       },
+      cxtl: {
+        name: 'Set Constraints to Top Left',
+        shortcut: 'cxtl',
+        description: 'Run Set Constraints to Top Left using cxtl.',
+        hasValue: false,
+        action: ({ param, nodes }) => setConstraints({ shortcut: param, nodes }),
+      },
+      cxtr: {
+        name: 'Set Constraints to Top Right',
+        shortcut: 'cxtr',
+        description: 'Run Set Constraints to Top Right using cxtr.',
+        hasValue: false,
+        action: ({ param, nodes }) => setConstraints({ shortcut: param, nodes }),
+      },
+      cxbl: {
+        name: 'Set Constraints to Bottom Left',
+        shortcut: 'cxbl',
+        description: 'Run Set Constraints to Bottom Left using cxbl.',
+        hasValue: false,
+        action: ({ param, nodes }) => setConstraints({ shortcut: param, nodes }),
+      },
+      cxbr: {
+        name: 'Set Constraints to Bottom Right',
+        shortcut: 'cxbr',
+        description: 'Run Set Constraints to Bottom Right using cxbr.',
+        hasValue: false,
+        action: ({ param, nodes }) => setConstraints({ shortcut: param, nodes }),
+      },
     },
   },
 
@@ -1447,6 +1579,7 @@ const rawPropList: Record<string, PropItem> = {
     name: 'Autolayout Behavior',
     description: 'Shortcuts for toggling autolayout children behavior and spacing.',
     shortcut: 'a',
+    keywords: ['layout'],
     type: 'GROUP',
     subcommands: {
       // TOGGLES
@@ -1483,6 +1616,43 @@ const rawPropList: Record<string, PropItem> = {
           ahfi: { name: 'Fixed Height Auto Layout Sizing', shortcut: 'ahfi', hasValue: false, action: ({ param, nodes }) => setAutolayoutBehavior({ command: param, value: '', nodes }) },
         },
       },
+      gap: {
+        name: 'Set Auto-layout Gap',
+        shortcut: 'gap',
+        description: 'Use gap<value> to set Set Auto-layout Gap.',
+        hasValue: true,
+        supportsModifiers: true,
+        getModifierValue: readGap,
+        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      },
+      gapx: {
+        name: 'Set Horizontal Gap',
+        shortcut: 'gapx',
+        description: 'Use gapx<value> to set Set Horizontal Gap.',
+        hasValue: true,
+        supportsModifiers: true,
+        getModifierValue: readGapX,
+        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      },
+      gapy: {
+        name: 'Set Vertical Gap',
+        shortcut: 'gapy',
+        description: 'Use gapy<value> to set Set Vertical Gap.',
+        hasValue: true,
+        supportsModifiers: true,
+        getModifierValue: readGapY,
+        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      },
+    },
+  },
+
+  // Align
+  align: {
+    name: 'Align',
+    description: 'Shortcuts for aligning selected layers to edges, centers, or corners.',
+    shortcut: 'align',
+    type: 'GROUP',
+    subcommands: {
       al: {
         name: 'Align Left',
         shortcut: 'al',
@@ -1525,32 +1695,40 @@ const rawPropList: Record<string, PropItem> = {
         hasValue: false,
         action: ({ nodes }) => alignLayers('ab', nodes),
       },
-      gap: {
-        name: 'Set Auto-layout Gap',
-        shortcut: 'gap',
-        description: 'Use gap<value> to set Set Auto-layout Gap.',
-        hasValue: true,
-        supportsModifiers: true,
-        getModifierValue: readGap,
-        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      atl: {
+        name: 'Align Top Left',
+        shortcut: 'atl',
+        description: 'Align selected layers to their top and left edges.',
+        hasValue: false,
+        action: ({ nodes }) => alignLayers('atl', nodes),
       },
-      gapx: {
-        name: 'Set Horizontal Gap',
-        shortcut: 'gapx',
-        description: 'Use gapx<value> to set Set Horizontal Gap.',
-        hasValue: true,
-        supportsModifiers: true,
-        getModifierValue: readGapX,
-        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      atr: {
+        name: 'Align Top Right',
+        shortcut: 'atr',
+        description: 'Align selected layers to their top and right edges.',
+        hasValue: false,
+        action: ({ nodes }) => alignLayers('atr', nodes),
       },
-      gapy: {
-        name: 'Set Vertical Gap',
-        shortcut: 'gapy',
-        description: 'Use gapy<value> to set Set Vertical Gap.',
-        hasValue: true,
-        supportsModifiers: true,
-        getModifierValue: readGapY,
-        action: ({ param, value, nodes }) => setGap({ param, value, nodes }),
+      abl: {
+        name: 'Align Bottom Left',
+        shortcut: 'abl',
+        description: 'Align selected layers to their bottom and left edges.',
+        hasValue: false,
+        action: ({ nodes }) => alignLayers('abl', nodes),
+      },
+      abr: {
+        name: 'Align Bottom Right',
+        shortcut: 'abr',
+        description: 'Align selected layers to their bottom and right edges.',
+        hasValue: false,
+        action: ({ nodes }) => alignLayers('abr', nodes),
+      },
+      acm: {
+        name: 'Align Center Both',
+        shortcut: 'acm',
+        description: 'Align selected layers to their horizontal and vertical centers.',
+        hasValue: false,
+        action: ({ nodes }) => alignLayers('acm', nodes),
       },
     },
   },
@@ -1559,6 +1737,7 @@ const rawPropList: Record<string, PropItem> = {
   text: {
     name: 'Text',
     shortcut: 'text',
+    keywords: ['font'],
     description: 'Shortcuts for text spacing, typography, and casing controls.',
     type: 'GROUP',
     subcommands: {
@@ -1600,18 +1779,15 @@ const rawPropList: Record<string, PropItem> = {
         message: 'Set text alignment',
         action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
       },
-      tt: {
-        name: 'Text Case (Figma)',
-        shortcut: 'tt',
-        description: 'Use tt<value> to set Text Case (Figma).',
+      tv: {
+        name: 'Text Align Vertical',
+        shortcut: 'tv',
+        description: 'Use tv<value> to set Text Align Vertical.',
         hasValue: true,
         valueKind: 'none',
-        invalidValueHint: 'Use original|upper|lower|title|smallcaps|smallcapsforced',
-        validateValue: (value) =>
-          /^(?:none|original|upper|uppercase|lower|lowercase|title|smallcaps|small_caps|smallcapsforced|small_caps_forced)$/i.test(
-            value.trim()
-          ),
-        message: 'Set Figma textCase',
+        invalidValueHint: 'Use t|m|c|b (or top|middle|center|bottom)',
+        validateValue: (value) => /^(?:t|top|m|middle|c|center|b|bottom)$/i.test(value.trim()),
+        message: 'Set text vertical alignment',
         action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
       },
       uc: {
@@ -1646,6 +1822,14 @@ const rawPropList: Record<string, PropItem> = {
         message: 'Apply small-caps styling',
         action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
       },
+      rc: {
+        name: 'Reset Case (Style)',
+        shortcut: 'rc',
+        description: 'Clear uppercase, lowercase, title-case or small-caps styling.',
+        hasValue: false,
+        message: 'Reset case styling',
+        action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
+      },
       ucr: {
         name: 'Uppercase (Rewrite)',
         shortcut: 'ucr',
@@ -1676,38 +1860,6 @@ const rawPropList: Record<string, PropItem> = {
         description: 'Rewrite actual characters to sentence case.',
         hasValue: false,
         message: 'Rewrite selected text to sentence case',
-        action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
-      },
-      upper: {
-        name: 'Transform To Uppercase (Actual)',
-        shortcut: 'upper',
-        description: 'Run upper to transform characters to uppercase.',
-        hasValue: false,
-        message: 'Transform selected text to uppercase',
-        action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
-      },
-      lower: {
-        name: 'Transform To Lowercase (Actual)',
-        shortcut: 'lower',
-        description: 'Run lower to transform characters to lowercase.',
-        hasValue: false,
-        message: 'Transform selected text to lowercase',
-        action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
-      },
-      sentence: {
-        name: 'Transform To Sentence Case (Actual)',
-        shortcut: 'sentence',
-        description: 'Run sentence to transform characters to sentence case.',
-        hasValue: false,
-        message: 'Transform selected text to sentence case',
-        action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
-      },
-      title: {
-        name: 'Transform To Title Case (Actual)',
-        shortcut: 'title',
-        description: 'Run title to transform characters to title case.',
-        hasValue: false,
-        message: 'Transform selected text to title case',
         action: ({ param, value, nodes }) => setTextFormat({ param, value, nodes }),
       },
       ls: {
@@ -1784,6 +1936,7 @@ const rawPropList: Record<string, PropItem> = {
   create: {
     name: 'Create',
     shortcut: 'n',
+    keywords: ['new', 'add', 'make'],
     description: 'Create new nodes directly from command shortcuts.',
     type: 'GROUP',
     subcommands: {
@@ -2036,6 +2189,15 @@ const rawPropList: Record<string, PropItem> = {
             description: 'Move each layer to the next position. Move each layer to the next order slot. Unavailable across different containers.',
             message: 'Rotate positions', action: ({ nodes }) => reorderSelectedElements('rotate', nodes),
           },
+        },
+      },
+      arrange: {
+        name: 'Arrange',
+        description: 'Layer order and spacing: bring forward or back, distribute, tidy up.',
+        shortcut: 'arrange',
+        keywords: ['order', 'layer', 'stack', 'distribute'],
+        type: 'GROUP',
+        subcommands: {
           front: { name: 'Bring to Front', shortcut: 'front', hasValue: false, action: ({ nodes }) => arrangeLayers('front', nodes) },
           fwd: { name: 'Bring Forward', shortcut: 'fwd', hasValue: false, action: ({ nodes }) => arrangeLayers('fwd', nodes) },
           back: { name: 'Send to Back', shortcut: 'back', hasValue: false, action: ({ nodes }) => arrangeLayers('back', nodes) },
@@ -2168,7 +2330,7 @@ function byShortcutExamples(shortcut: string) {
       { token: 'fd2', help: 'Delete second fill' },
       { token: 'fd1-3', help: 'Delete fills 1 through 3' },
       { token: 'fd3+', help: 'Delete fill 3 onward' },
-      { token: 'fd-2', help: 'Delete second-to-last fill' },
+      { token: 'fd-2', help: 'Delete fills up to the second (fills 1 and 2)' },
     ],
     s: [
       { token: 's#1A73E8', help: 'Replace all strokes with #1A73E8' },
@@ -2192,7 +2354,7 @@ function byShortcutExamples(shortcut: string) {
       { token: 'sd2', help: 'Delete second stroke' },
       { token: 'sd1-3', help: 'Delete strokes 1 through 3' },
       { token: 'sd3+', help: 'Delete stroke 3 onward' },
-      { token: 'sd-2', help: 'Delete second-to-last stroke' },
+      { token: 'sd-2', help: 'Delete strokes up to the second (strokes 1 and 2)' },
     ],
     fw: [
       { token: 'fw400', help: 'Set regular font weight' },
@@ -2206,11 +2368,17 @@ function byShortcutExamples(shortcut: string) {
       { token: 'tar', help: 'Align text right' },
       { token: 'taj', help: 'Justify text' },
     ],
-    tt: [
-      { token: 'ttoriginal', help: 'Use original text case' },
-      { token: 'ttupper', help: 'Use uppercase styling' },
-      { token: 'ttlower', help: 'Use lowercase styling' },
-      { token: 'tttitle', help: 'Use title-case styling' },
+    alfh: [
+      { token: 'alfh', help: 'Wrap selection in a horizontal auto-layout frame' },
+    ],
+    alfv: [
+      { token: 'alfv', help: 'Wrap selection in a vertical auto-layout frame' },
+    ],
+    tv: [
+      { token: 'tvt', help: 'Align text to the top' },
+      { token: 'tvm', help: 'Align text to the middle' },
+      { token: 'tvb', help: 'Align text to the bottom' },
+      { token: 'tvmiddle', help: 'Align text to the middle (full word)' },
     ],
     ls: [
       { token: 'ls2', help: 'Set letter spacing to 2px' },
@@ -2354,6 +2522,7 @@ const groupDescriptionOverrides: Record<string, string> = {
   cx: 'Commands for horizontal constraint alignment and scaling.',
   cy: 'Commands for vertical constraint alignment and scaling.',
   a: 'Commands for auto-layout behavior, direction, and spacing.',
+  align: 'Commands for aligning selected layers to edges, centers, or corners.',
   text: 'Commands for letter spacing and line-height adjustments.',
   misc: 'Commands for clipping, counting, swapping, wrapping, duplicating, rotation, and opacity.',
   count: 'Commands for counting selected elements at top level or nested levels.',
@@ -2491,7 +2660,13 @@ export function flattenCommands(
 ): Record<string, PropItem> {
   for (const key in commands) {
     const command = commands[key];
-    const searchText = [parentSearchText, command.name, command.shortcut, command.description]
+    const searchText = [
+      parentSearchText,
+      command.name,
+      command.shortcut,
+      command.description,
+      ...(command.keywords ?? []),
+    ]
       .filter(Boolean)
       .join(' ');
     if (command.type !== 'GROUP' && command.action) flattenedCommands[key] = { ...command, searchText };

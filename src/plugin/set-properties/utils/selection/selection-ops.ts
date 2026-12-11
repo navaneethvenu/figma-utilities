@@ -157,9 +157,10 @@ function frameNodes(nodes: readonly SceneNode[]): FrameNode | null {
   return frame;
 }
 
-// alf - auto-layout frame: Shift+A semantics. A single selected frame/component gets auto layout applied
-// directly (direction inferred from its children); anything else is wrapped in one frame first.
-function autoLayoutFrame(nodes: readonly SceneNode[]) {
+// alf family - auto-layout frame: Shift+A semantics. A single selected frame/component gets auto layout
+// applied directly; anything else is wrapped in one frame first. alf infers the direction from the
+// children; alfh and alfv force horizontal or vertical.
+function autoLayoutFrame(nodes: readonly SceneNode[], direction: 'AUTO' | 'HORIZONTAL' | 'VERTICAL' = 'AUTO') {
   if (nodes.length === 0) {
     notifyError({ type: ErrorType.INVALID_VAL, message: 'alf needs at least one selected layer' });
     return;
@@ -172,7 +173,7 @@ function autoLayoutFrame(nodes: readonly SceneNode[]) {
     if (!framed) return;
     target = framed;
   }
-  applyAutolayout({ param: 'al', nodes: [target] });
+  applyAutolayout({ direction, nodes: [target] });
 }
 
 export default function selectionOps({ param, value, nodes }: SelectionOpsProps) {
@@ -185,6 +186,8 @@ export default function selectionOps({ param, value, nodes }: SelectionOpsProps)
   if (/^hide\b/.test(token)) return setVisible(nodes, false);
   if (/^show\b/.test(token)) return setVisible(nodes, true);
   if (/^frame\b/.test(token)) { frameNodes(nodes); return; }
+  if (/^alfh\b/.test(token)) { autoLayoutFrame(nodes, 'HORIZONTAL'); return; }
+  if (/^alfv\b/.test(token)) { autoLayoutFrame(nodes, 'VERTICAL'); return; }
   if (/^alf\b/.test(token)) { autoLayoutFrame(nodes); return; }
   if (/^rename\b/.test(token)) return renameNodes(token, value, nodes);
   notifyError({ type: ErrorType.INVALID_CMD, message: param });

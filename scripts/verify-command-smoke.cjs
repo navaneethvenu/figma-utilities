@@ -57,23 +57,23 @@ async function main() {
     return output;
   };
 
-  const each = parse('each-loop', 'parse each range', 'each1..3(h$n)');
+  const each = parse('each-loop', 'parse each range', 'each1..3:(h$n)');
   assert.strictEqual(each[0].eachCommand, true);
-  assert.strictEqual(each[0].raw, 'each1..3(h$n)');
+  assert.strictEqual(each[0].raw, 'each1..3:(h$n)');
 
   const eachNode = { id: 'n1', name: 'Node', type: 'RECTANGLE', width: 10, height: 10, resize(w, h) { this.width = w; this.height = h; } };
   figma.currentPage.selection = [eachNode];
   try {
-    await setProperties({ smoke: 'each1..3(h$n)' });
+    await setProperties({ smoke: 'each1..3:(h$n)' });
     record('each-loop', 'range expansion heights', { height: eachNode.height, notifications });
     assert.strictEqual(eachNode.height, 3);
   } catch (error) {
     failures.push(`each-loop execution: ${error.message}`);
     console.log(`[each-loop] FAIL-REAL-BUG: ${error.message}`);
   }
-  for (const [variable, expected] of [['$i', 2], ['$name', 3], ['$id', 3]]) {
+  for (const [variable, expected] of [['$n', 3], ['$N', 1]]) {
     eachNode.height = 10;
-    await setProperties({ smoke: `each1..3(h${variable})` });
+    await setProperties({ smoke: `each1..3:(h${variable})` });
     record('each-loop', `${variable} range expansion`, eachNode.height);
     assert.strictEqual(eachNode.height, expected);
   }
@@ -98,13 +98,11 @@ async function main() {
   }
   parse('text-edit', 'parse text commands', 'pre:+t:"x" +t:"y" t:"x"=>"z"');
 
-  const rewriteNode = { ...textNode, characters: 'Hello WORLD.' };
-  for (const [token, expected] of [['upper', 'HELLO WORLD.'], ['lower', 'hello world.'], ['title', 'Hello World.'], ['sentence', 'Hello world.']]) {
-    rewriteNode.characters = 'Hello WORLD.';
-    await applyTextCommand(token, [rewriteNode]);
-    record('text-style', token, rewriteNode.characters);
-    assert.strictEqual(rewriteNode.characters, expected);
+  for (const token of ['upper', 'lower', 'title', 'sentence']) {
+    await assert.rejects(() => applyTextCommand(token, [{ ...textNode, characters: 'Hello WORLD.' }]), /Invalid Command/, `removed alias ${token} must refuse`);
   }
+  record('text-style', 'removed aliases refuse', 'upper/lower/title/sentence -> Invalid Command; rewrites on ucr/lcr/tcr/senr (see test-text-format.cjs)');
+  for (const token of ['ucr', 'tcr', 'senr']) parse('text-style', `parse ${token}`, token);
   for (const token of ['fw700', 'lh24', 'lhp', 'lc', 'lcr', 'ts16']) parse('text-style', `parse ${token}`, token);
   parse('text-style', 'parse ts14', 'ts14');
   assert.throws(() => parseParameters({ smoke: 'fs14' }), /Invalid Value|Invalid Command/);

@@ -1,0 +1,13 @@
+const fs = require('fs');
+const app = fs.readFileSync('src/app/components/App.tsx', 'utf8');
+const ctl = fs.readFileSync('src/plugin/controller.ts', 'utf8');
+let fail = 0;
+const check = (name, ok) => { if (!ok) { fail++; console.error('FAIL', name); } };
+check('Enter sends keepOpen from Shift', /command: toRun, keepOpen: e\.shiftKey/.test(app));
+check('success without keepOpen closes', /payload\.ok && !payload\.keepOpen\) \{[\s\S]{0,200}hotkey-close/.test(app));
+check('success with keepOpen keeps window', /\} else if \(payload\.ok\) \{/.test(app));
+check('controller forwards keepOpen only on success', /ok: true, command, keepOpen: message\.keepOpen === true/.test(ctl));
+check('error message has no keepOpen', !/ok: false,[^}]*keepOpen/.test(ctl));
+check('click keeps window open by default', /execute = \(item: Suggestion, keepOpen = true\)/.test(app));
+if (fail) process.exit(1);
+console.log('enter-close: 6 checks passed');
