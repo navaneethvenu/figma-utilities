@@ -1146,6 +1146,23 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
   if (!query) return [];
   const commands = commandCatalog;
   const typo = typoSuggestion(query);
+  const modifierExamples = query.trim();
+  if (/^each:?$/i.test(modifierExamples)) {
+    return [
+      { data: 'each:h100', name: 'each:h100 - Run one command once per selected layer' },
+      { data: 'each:(h100 w50)', name: 'each:(h100 w50) - Run a command chain per layer' },
+      { data: 'each1..3:(h$$n)', name: 'each1..3:(h$$n) - Repeat a numeric loop; $n is its value and $$n is the outer loop value' },
+    ];
+  }
+  if (modifierExamples.toLowerCase() === 'sel:') {
+    return [
+      { data: 'sel:xy24,40', name: 'sel:xy24,40 - Move the shared selection bounds and keep spacing' },
+      { data: 'sel:al', name: 'sel:al - Align layers to the shared selection bounds' },
+    ];
+  }
+  if (/^(?:tl|tr|bl|br|t|l|c|r|b):$/i.test(modifierExamples)) {
+    return [{ data: `${modifierExamples}(x24 y30)`, name: `${modifierExamples}(x24 y30) - Apply the origin to both commands` }];
+  }
   if (/^sc([wh]).*$/i.test(query.trim())) {
     const axis = query.trim().slice(2, 3).toLowerCase();
     const normalized = `sc:${axis}${query.trim().slice(3)}`;
@@ -1251,7 +1268,7 @@ export default function getSuggestions({ query }: getSuggestionsProps): Suggesti
     return buildErrorSuggestion(query, `Invalid earlier command or value "${token}"`);
   }
   if (/^each/.test(last) && !canExecute(last))
-    return buildErrorSuggestion(query, 'Complete each(commands) or each1..3(commands)');
+    return buildErrorSuggestion(query, 'Use each:command, each:(command chain), or each1..3:(command chain)');
   if (last) {
     try {
       const parsed = parseParameters({ last });

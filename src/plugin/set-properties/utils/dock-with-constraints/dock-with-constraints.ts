@@ -1,7 +1,8 @@
 import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 import { supportedNodes, SupportedNodes } from './supported-nodes';
-import { ensureAbsolutePositioning, parseFiniteNumber } from '../node-safety';
+import { ensureAbsolutePositioning } from '../node-safety';
+import { resolveDockDistance } from './resolve-dock-distance';
 
 interface dockProps {
   param: string;
@@ -10,8 +11,12 @@ interface dockProps {
 }
 
 export default function dockWithConstraints({ param, nodes, value }: dockProps) {
-  const offset = parseFiniteNumber(value);
-  if (offset === null) {
+  const direction = param.slice(1);
+  const distances = nodes.map((node) => ({
+    horizontal: /l|r/.test(direction) ? resolveDockDistance(value, node, 'x') : null,
+    vertical: /t|b/.test(direction) ? resolveDockDistance(value, node, 'y') : null,
+  }));
+  if (distances.some((item) => (/l|r/.test(direction) && item.horizontal === null) || (/t|b/.test(direction) && item.vertical === null))) {
     notifyError({
       type: ErrorType.INVALID_VAL,
       message: param,
@@ -19,7 +24,10 @@ export default function dockWithConstraints({ param, nodes, value }: dockProps) 
     return;
   }
 
-  for (const node of nodes) {
+  for (let index = 0; index < nodes.length; index++) {
+    const node = nodes[index];
+    const offsetX = distances[index].horizontal;
+    const offsetY = distances[index].vertical;
     const nodeCheck = supportedNodes.find((type) => node.type === type);
     let assertedNode = node as SupportedNodes;
 
@@ -44,28 +52,28 @@ export default function dockWithConstraints({ param, nodes, value }: dockProps) 
         ensureAbsolutePositioning(assertedNode);
 
         if (param.includes('l')) {
-          assertedNode.x = offset;
+          assertedNode.x = offsetX as number;
           assertedNode.constraints = {
             horizontal: 'MIN',
             vertical: assertedNode.constraints.vertical,
           };
         }
         if (param.includes('r')) {
-          assertedNode.x = (parentNode as SupportedNodes).width - offset - assertedNode.width;
+          assertedNode.x = (parentNode as SupportedNodes).width - (offsetX as number) - assertedNode.width;
           assertedNode.constraints = {
             horizontal: 'MAX',
             vertical: assertedNode.constraints.vertical,
           };
         }
         if (param.includes('t')) {
-          assertedNode.y = offset;
+          assertedNode.y = offsetY as number;
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,
             vertical: 'MIN',
           };
         }
         if (param.includes('b')) {
-          assertedNode.y = (parentNode as SupportedNodes).height - offset - assertedNode.height;
+          assertedNode.y = (parentNode as SupportedNodes).height - (offsetY as number) - assertedNode.height;
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,
             vertical: 'MAX',

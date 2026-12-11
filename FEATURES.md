@@ -1,5 +1,12 @@
 # Version 24 candidate scope, unreleased
 
+## Approved grammar candidate (y, additive to v27 + x)
+
+- Modifier groups use balanced parentheses. `each:(h100 w50)` runs both commands per selected layer; `each:h100` is the compact one-command form; `each1..3:(h$$n)` runs a numeric loop. Legacy `each(...)` is rejected. `$n`/`$N` are forward/reverse loop values, `$name`/`$id` are available only in selected-layer loops, nested dollar depth addresses enclosing loops, and `$i` is retired. Source and harness verified; native Figma execution is not verified.
+- Origins group commands with forms such as `c:(x24 y30)`. `sel:` applies x/y/xy to shared selection bounds while preserving spacing, or aligns the shared selection using the existing alignment commands. `sel:l0` and `sel:c0` are not supported. Group movement currently rejects mixed parents, rotated nodes, and Auto Layout parents before moving layers. Source/mock verified; mixed-coordinate-space support and native behavior are not verified.
+- All 11 alignment commands remain. Alignment now updates Figma edge/center constraints; plain `x`, `y`, and `xy` remain unpinned. All 16 dock-in and dock-out commands take a value. Docking accepts numbers and parent-relative percentages; size-reference forms use the matching axis (`w` horizontally, `h` vertically) with an optional `*number` multiplier. Source/mock verified only; native constraint behavior is not verified.
+- Public-release command parity compares against tag `v27`. The 13 approved x spelling migrations are explicit in `scripts/verify-public-release-gate.cjs`; every other V27 executable command must remain available. The gate also runs parser, split-transaction, and modifier-grammar checks.
+
 This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482c243b0e16d46af`. Native Figma evidence is recorded only for the earlier focused runner surfaces; the current expanded source changes require fresh native smoke.
 
 ## Included
@@ -28,7 +35,7 @@ This candidate is based on published Version 23 main `96ea3df4cee3a5709f284e3482
 
 - Bare `inv` covers safe SOLID, GRADIENT_LINEAR/RADIAL/ANGULAR/DIAMOND, and IMAGE fills. Alpha, opacity, gradient-stop positions, transforms, blend mode, visibility, and unrelated paint metadata are preserved. Mixed fills, variable-bound paints, style-backed fills, unsupported paint types, unavailable images, UI failures, and assignment failures are skipped or reported without claiming success. This expanded behavior is source/mock verified only until native smoke.
 - Supported paint capabilities distinguish fills from strokes: Boolean operation nodes support both, Section nodes support fills, and Group nodes remain unsupported for direct paint edits. This source-level audit is mock verified only until native smoke.
-- Restored built command families include fill and stroke paint editing, node creation and text duplication, Auto Layout behavior, text case/formatting, `each(...)` selection/range loops, and `split` text cloning. `split` supports a default space delimiter and quoted delimiters, preserves source selection order, skips unsupported selected nodes, and reports font/clone failures without claiming a complete split. Evidence is in the restored utility modules, parser, command smoke suite, and feature-loss guard.
+- Restored built command families include fill and stroke paint editing, node creation and text duplication, Auto Layout behavior, text case/formatting, the grouped `each:` selection/range loops, and `split` text cloning. `split` supports a default space delimiter and quoted delimiters, preserves source selection order, skips unsupported selected nodes, and reports font/clone failures without claiming a complete split. Evidence is in the restored utility modules, parser, command smoke suite, and feature-loss guard.
 - Text utility audit: parser-only mutations (`t`, `replace`, `replaceall`, `append`, `prepend`, legacy `+t`/`pre:+t`/`post:+t`, `*t`, and `split`) are executable through the parser but intentionally excluded from the generated command catalog; focused parser coverage now guards that boundary. Case/format commands are catalogued and executor-tested; the duplicate word aliases were removed Dec 8, 2026 (see top bullet).
 
 ## Catalog and exclusions

@@ -13,6 +13,7 @@ export interface ParsedParameter {
   originModifier?: boolean;
   textCommand?: boolean;
   eachCommand?: boolean;
+  modifierGroup?: { kind: 'origin' | 'each' | 'sel'; start?: number; end?: number; body: string };
 }
 
 const commandCatalog = flattenCommands(propList, {});
@@ -21,55 +22,46 @@ const sortedCommands = Object.values(commandCatalog).sort((a, b) => b.shortcut.l
 const OP_PREFIX_RE = /^(\+\+|--|\*\*|\/\/|\+|-|\*|\/)?/;
 const TEXT_QUOTED = '"((?:\\\\.|[^"\\\\])*)"';
 
-function parseEachCommandToken(token: string): ParsedParameter | null {
-  if (!token.startsWith('each')) return null;
-
-  let index = 4;
-  if (token[index] !== '(') {
-    const rangeMatch = token.slice(index).match(/^(-?\d+)\.\.(-?\d+)\(/);
-    if (!rangeMatch) return null;
-    index += rangeMatch[0].length - 1;
-  }
-
-  if (token[index] !== '(' || !token.endsWith(')')) return null;
-
+function modifierBody(token: string, prefix: string): string | null {
+  const tail = token.slice(prefix.length);
+  if (!tail.startsWith('(')) return tail.trim() || null;
+  if (!tail.endsWith(')')) return null;
+  let depth = 0;
   let inQuotes = false;
   let escaped = false;
-  let depth = 0;
-  let closeIndex = -1;
-
-  for (let i = index; i < token.length; i++) {
-    const ch = token[i];
-    if (escaped) {
-      escaped = false;
-      continue;
-    }
-    if (ch === '\\') {
-      escaped = true;
-      continue;
-    }
-    if (ch === '"') {
-      inQuotes = !inQuotes;
-      continue;
-    }
+  for (let i = 0; i < tail.length; i++) {
+    const ch = tail[i];
+    if (escaped) { escaped = false; continue; }
+    if (ch === '\\') { escaped = true; continue; }
+    if (ch === '"') { inQuotes = !inQuotes; continue; }
     if (inQuotes) continue;
-
     if (ch === '(') depth++;
-    else if (ch === ')') {
-      depth--;
-      if (depth === 0) {
-        closeIndex = i;
-        break;
-      }
-      if (depth < 0) return null;
-    }
+    else if (ch === ')' && --depth === 0 && i !== tail.length - 1) return null;
+    else if (depth < 0) return null;
   }
+  return depth === 0 ? tail.slice(1, -1).trim() || null : null;
+}
 
-  if (closeIndex !== token.length - 1) return null;
-  const body = token.slice(index + 1, closeIndex).trim();
-  if (body === '') return null;
-
-  return { param: token, value: '', raw: token, eachCommand: true };
+function parseModifierToken(token: string): ParsedParameter | null {
+  const eachMatch = token.match(/^each(?:(-?\d+)\.\.(-?\d+))?:/);
+  if (eachMatch) {
+    if (eachMatch[1] !== undefined && (!Number.isSafeInteger(Number(eachMatch[1])) || !Number.isSafeInteger(Number(eachMatch[2])))) return null;
+    const body = modifierBody(token, eachMatch[0]);
+    if (!body) return null;
+    return { param: token, value: '', raw: token, eachCommand: true,
+      modifierGroup: { kind: 'each', start: eachMatch[1] === undefined ? undefined : Number(eachMatch[1]), end: eachMatch[2] === undefined ? undefined : Number(eachMatch[2]), body } };
+  }
+  if (token.startsWith('sel:')) {
+    const body = modifierBody(token, 'sel:');
+    return body ? { param: token, value: '', raw: token, modifierGroup: { kind: 'sel', body } } : null;
+  }
+  if (/^each\b/.test(token) || token.startsWith('each(')) return null;
+  const originMatch = token.match(/^(tl|tr|bl|br|t|l|c|r|b):/);
+  if (originMatch && token.slice(originMatch[0].length).startsWith('(')) {
+    const body = modifierBody(token, originMatch[0]);
+    return body ? { param: token, value: '', raw: token, modifierGroup: { kind: 'origin', body } } : null;
+  }
+  return null;
 }
 
 function parseTextCommandToken(token: string): ParsedParameter | null {
@@ -167,10 +159,15 @@ export default function parseParameters(parameters: { [key: string]: string }): 
       if (value === 'rotate' && next === 'positions') return 'rotate';
       return value;
     }).filter((value, index) => !(rawValues[index - 1] === 'reverse' && value === 'positions') && !(rawValues[index - 1] === 'rotate' && value === 'positions'))
-      .flatMap((value) => splitOriginPrefixedToken(value))
       .filter((value) => value.trim() !== '');
 
     for (const value of values) {
+      const parsedModifier = parseModifierToken(value);
+      if (parsedModifier) {
+        parsedParams.push(parsedModifier);
+        continue;
+      }
+
       const parsedOrigin = parseOriginToken(value);
       if (parsedOrigin) {
         parsedParams.push({ param: value, value: '', raw: value, originModifier: true });
@@ -183,13 +180,28 @@ export default function parseParameters(parameters: { [key: string]: string }): 
         continue;
       }
 
-      const parsedEachCommand = parseEachCommandToken(value);
-      if (parsedEachCommand) {
-        parsedParams.push(parsedEachCommand);
-        continue;
-      }
       if (value.startsWith('each')) {
         throw new Error(`Invalid Value: ${value}`);
+      }
+
+      const compactOrigin = splitOriginPrefixedToken(value);
+      if (compactOrigin.length > 1) {
+        for (const part of compactOrigin) {
+          const parsedOriginPart = parseOriginToken(part);
+          if (parsedOriginPart) parsedParams.push({ param: part, value: '', raw: part, originModifier: true });
+          else {
+            const partMayBeModified = part.includes('..') || part.startsWith('sc:') || /^[+\-*/]/.test(part);
+            const parsedModifiedPart = partMayBeModified ? parseModifiedToken(part) : null;
+            if (parsedModifiedPart && isModifierEnabledCommand(parsedModifiedPart.command)) {
+              parsedParams.push({ param: part, value: '', raw: part, modified: true });
+            } else {
+              const parsedPart = parseToken(part);
+              if (!parsedPart) throw new Error(`Invalid Command: ${part}`);
+              parsedParams.push(parsedPart);
+            }
+          }
+        }
+        continue;
       }
 
       const mayBeModified =

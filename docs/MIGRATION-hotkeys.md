@@ -4,6 +4,13 @@ Old forms listed here are removed outright. There is no alias, no fallback and n
 
 The tables below are the map from old spelling to new spelling, for people reading old notes and messages. The last column is kept only as a record of what the old form used to mean.
 
+## Version 28 grammar candidate
+
+- Replace `each(command)` with `each:command`, or group a chain as `each:(command command)`. Numeric ranges use `each1..3:(command)`. `$i` is retired; use `$n`/`$N` for forward/reverse loop values. `$name` and `$id` are available only while iterating selected layers.
+- Dock commands now require a distance, for example `dl24` or `dor10%`. Bare `dl`, `dr`, `dt`, `db`, `dtl`, `dtr`, `dbl`, `dbr`, `dol`, `dor`, `dot`, `dob`, `dotl`, `dotr`, `dobl`, and `dobr` no longer run without a value.
+- `sel:` makes shared-selection targeting explicit for placement and peer alignment. `sel:xy24,40` moves the shared bounds and preserves layer spacing; `sel:al` aligns to shared bounds. The proposed `sel:l0` and `sel:c0` forms are not supported.
+- Alignment commands remain available. Alignment and docking set edge or center constraints; plain position commands `x`, `y`, and `xy` do not.
+
 ## Dock out: now lowercase
 
 Case no longer carries meaning. Dock out gets a lowercase `do` prefix.

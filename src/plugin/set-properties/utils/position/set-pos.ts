@@ -40,6 +40,52 @@ function resolveCoordinate(raw: string, node: SceneNode, axis: Axis, origin?: Tr
   return Number.isFinite(target) ? target : null;
 }
 
+export function validateGroupPosition(param: string, value: string, nodes: readonly SceneNode[], origin?: TransformOrigin) {
+  const parent = nodes[0]?.parent;
+  if (!nodes.length || !parent || nodes.some((node) => node.parent !== parent || !('x' in node) || !('y' in node) || !('width' in node) || !('height' in node) || ('rotation' in node && node.rotation !== 0))) {
+    throw new Error(`${ErrorType.UNSUPPORTED_PROP}: sel position requires unrotated layers in one coordinate space`);
+  }
+  if ('layoutMode' in parent && parent.layoutMode !== 'NONE') {
+    throw new Error(`${ErrorType.UNSUPPORTED_PROP}: sel position is not supported in Auto Layout`);
+  }
+  const parts = value.split(',').map((part) => part.trim());
+  if (parts.some((part) => parseNumberWithOptionalUnit(part, ['px', '%']) === null)) {
+    throw new Error(`${ErrorType.INVALID_VAL}: ${param}${value}`);
+  }
+  const left = Math.min(...nodes.map((node) => node.x));
+  const top = Math.min(...nodes.map((node) => node.y));
+  const right = Math.max(...nodes.map((node) => node.x + node.width));
+  const bottom = Math.max(...nodes.map((node) => node.y + node.height));
+  const { ax, ay } = getOriginFactors(origin ?? 'tl');
+  const resolveGroup = (raw: string, axis: Axis, size: number, anchor: number) => {
+    const numeric = parseNumberWithOptionalUnit(raw, ['px', '%']);
+    if (numeric === null) return null;
+    let target = numeric;
+    if (raw.endsWith('%')) {
+      const parentExtent = parentSize(nodes[0], axis);
+      if (parentExtent === null) return null;
+      target = parentExtent * numeric / 100;
+    }
+    return Number.isFinite(target - size * anchor) ? target - size * anchor : null;
+  };
+  const nextX = param === 'x' || param === 'xy' ? resolveGroup(parts[0], 'x', right - left, ax) : null;
+  const nextY = param === 'y' || param === 'xy' ? resolveGroup(param === 'xy' ? parts[1] ?? parts[0] : parts[0], 'y', bottom - top, ay) : null;
+  if ((param === 'x' || param === 'xy') && nextX === null) throw new Error(`${ErrorType.INVALID_VAL}: ${param}${value}`);
+  if ((param === 'y' || param === 'xy') && nextY === null) throw new Error(`${ErrorType.INVALID_VAL}: ${param}${value}`);
+  const dx = nextX === null ? 0 : nextX - left;
+  const dy = nextY === null ? 0 : nextY - top;
+  return { dx, dy };
+}
+
+export function setGroupPosition(param: string, value: string, nodes: readonly SceneNode[], origin?: TransformOrigin) {
+  const { dx, dy } = validateGroupPosition(param, value, nodes, origin);
+  for (const node of nodes) {
+    ensureAbsolutePositioning(node);
+    node.x += dx;
+    node.y += dy;
+  }
+}
+
 export default function setPosition({ param, value, nodes, origin }: SetPositionProps) {
   const parts = value.split(',').map((v) => v.trim());
 

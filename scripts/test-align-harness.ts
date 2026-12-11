@@ -6,7 +6,7 @@ function frame(width = 400, height = 300): MockNode {
   return { id: 'frame', type: 'FRAME', layoutMode: 'NONE', width, height, children: [], parent: null };
 }
 function node(name: string, parent: MockNode, x: number, y: number, width = 100, height = 50, rotation = 0): MockNode {
-  const n: MockNode = { id: name, type: 'RECTANGLE', name, parent, x, y, width, height, rotation };
+  const n: MockNode = { id: name, type: 'RECTANGLE', name, parent, x, y, width, height, rotation, constraints: { horizontal: 'MIN', vertical: 'MIN' } };
   parent.children.push(n); return n;
 }
 let passed = 0;

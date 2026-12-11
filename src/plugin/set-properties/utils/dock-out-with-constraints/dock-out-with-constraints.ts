@@ -1,7 +1,8 @@
 import notifyError from '../../../utils/error';
 import { ErrorType } from '../../../utils/errorType';
 import { supportedNodes, SupportedNodes } from './supported-nodes';
-import { ensureAbsolutePositioning, parseFiniteNumber } from '../node-safety';
+import { ensureAbsolutePositioning } from '../node-safety';
+import { resolveDockDistance } from '../dock-with-constraints/resolve-dock-distance';
 
 interface dockProps {
   param: string;
@@ -11,8 +12,13 @@ interface dockProps {
 
 export default function dockOutWithConstraints({ param, nodes, value }: dockProps) {
   const direction = param.slice(2); // dol dor dot dotl dotr dob dobl dobr
-  const offset = parseFiniteNumber(value);
-  if (offset === null) {
+  const hasHorizontal = /l|r/.test(direction);
+  const hasVertical = /t|b/.test(direction);
+  const distances = nodes.map((node) => ({
+    horizontal: hasHorizontal ? resolveDockDistance(value, node, 'x') : null,
+    vertical: hasVertical ? resolveDockDistance(value, node, 'y') : null,
+  }));
+  if (distances.some((item) => (hasHorizontal && item.horizontal === null) || (hasVertical && item.vertical === null))) {
     notifyError({
       type: ErrorType.INVALID_VAL,
       message: param,
@@ -20,7 +26,10 @@ export default function dockOutWithConstraints({ param, nodes, value }: dockProp
     return;
   }
 
-  for (const node of nodes) {
+  for (let index = 0; index < nodes.length; index++) {
+    const node = nodes[index];
+    const offsetX = distances[index].horizontal;
+    const offsetY = distances[index].vertical;
     const nodeCheck = supportedNodes.find((type) => node.type === type);
     let assertedNode = node as SupportedNodes;
 
@@ -45,28 +54,28 @@ export default function dockOutWithConstraints({ param, nodes, value }: dockProp
         ensureAbsolutePositioning(assertedNode);
 
         if (direction.includes('l')) {
-          assertedNode.x = -offset - assertedNode.width;
+          assertedNode.x = -(offsetX as number) - assertedNode.width;
           assertedNode.constraints = {
             horizontal: 'MIN',
             vertical: assertedNode.constraints.vertical,
           };
         }
         if (direction.includes('r')) {
-          assertedNode.x = (parentNode as SupportedNodes).width + offset;
+          assertedNode.x = (parentNode as SupportedNodes).width + (offsetX as number);
           assertedNode.constraints = {
             horizontal: 'MAX',
             vertical: assertedNode.constraints.vertical,
           };
         }
         if (direction.includes('t')) {
-          assertedNode.y = -offset - assertedNode.height;
+          assertedNode.y = -(offsetY as number) - assertedNode.height;
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,
             vertical: 'MIN',
           };
         }
         if (direction.includes('b')) {
-          assertedNode.y = (parentNode as SupportedNodes).height + offset;
+          assertedNode.y = (parentNode as SupportedNodes).height + (offsetY as number);
           assertedNode.constraints = {
             horizontal: assertedNode.constraints.horizontal,
             vertical: 'MAX',
